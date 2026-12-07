@@ -1,0 +1,128 @@
+<UserControl x:Class="GamerControlPanel.App.Views.Pages.ProfilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GamerControlPanel.App.Localization"
+             xmlns:ed="clr-namespace:GamerControlPanel.App.Views.Editors">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="{l:Tr Profiles.Title}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Tr Profiles.Subtitle}" Style="{StaticResource PageSubtitle}" />
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="230" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Profile list -->
+            <Border Style="{StaticResource Card}" Padding="10">
+                <DockPanel>
+                    <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="0,0,0,10">
+                        <Button Content="{l:Tr Profiles.New}" Command="{Binding NewProfileCommand}" Style="{StaticResource AccentButton}" Padding="4,6" Margin="0,0,3,0" />
+                        <Button Content="{l:Tr Profiles.Duplicate}" Command="{Binding DuplicateCommand}" Padding="4,6" Margin="3,0" />
+                        <Button Content="{l:Tr Profiles.Delete}" Command="{Binding DeleteCommand}" Style="{StaticResource DangerButton}" Padding="4,6" Margin="3,0,0,0" />
+                    </UniformGrid>
+                    <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Profiles">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource Badge}"
+                                            Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="{l:Tr Profiles.DefaultBadge}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.AccentHover}" />
+                                    </Border>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Editor -->
+            <DockPanel Grid.Column="2">
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{l:Tr Profiles.Name}" Style="{StaticResource FieldLabel}" Margin="0,0,12,0" />
+                    <TextBox Grid.Column="1" MaxWidth="360" HorizontalAlignment="Stretch" MaxLength="64"
+                             Text="{Binding Selected.Name, UpdateSourceTrigger=PropertyChanged}" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="{l:Tr Profiles.Saving}" Style="{StaticResource Caption}"
+                                   Visibility="{Binding IsSaving, Converter={StaticResource BoolToVisibility}}" />
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsSaved, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" Foreground="{StaticResource Brush.Success}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="{l:Tr Profiles.Saved}" Style="{StaticResource Caption}" />
+                        </StackPanel>
+                        <TextBlock Text="{l:Tr Profiles.SaveFailed}" Style="{StaticResource Caption}" Foreground="{StaticResource Brush.Danger}"
+                                   Visibility="{Binding IsSaveFailed, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock DockPanel.Dock="Bottom" Text="{l:Tr Profiles.NotAppliedYet}" Style="{StaticResource Hint}" Margin="0,10,0,0" />
+
+                <TabControl SelectedIndex="{Binding SelectedTab}">
+                    <TabItem Header="{l:Tr Tab.Display}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,10,0">
+                                <Border Style="{StaticResource Card}">
+                                    <ed:DisplayEditor DataContext="{Binding Selected.Display}" />
+                                </Border>
+                                <Button Content="{l:Tr Editor.Reset}" Command="{Binding ResetSectionCommand}" CommandParameter="display" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="{l:Tr Tab.Crosshair}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,10,0">
+                                <Border Style="{StaticResource Card}">
+                                    <ed:CrosshairEditor DataContext="{Binding Selected.Crosshair}" />
+                                </Border>
+                                <Button Content="{l:Tr Editor.Reset}" Command="{Binding ResetSectionCommand}" CommandParameter="crosshair" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="{l:Tr Tab.Overlay}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,10,0">
+                                <Border Style="{StaticResource Card}">
+                                    <ed:OverlayEditor DataContext="{Binding Selected.Overlay}" />
+                                </Border>
+                                <Button Content="{l:Tr Editor.Reset}" Command="{Binding ResetSectionCommand}" CommandParameter="overlay" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="{l:Tr Tab.Boost}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,10,0">
+                                <Border Style="{StaticResource Card}">
+                                    <ed:BoostEditor DataContext="{Binding Selected.Boost}" />
+                                </Border>
+                                <Button Content="{l:Tr Editor.Reset}" Command="{Binding ResetSectionCommand}" CommandParameter="boost" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="{l:Tr Tab.Graphics}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,10,0">
+                                <Border Style="{StaticResource Card}">
+                                    <ed:GraphicsEditor DataContext="{Binding Selected.Graphics}" />
+                                </Border>
+                                <Button Content="{l:Tr Editor.Reset}" Command="{Binding ResetSectionCommand}" CommandParameter="graphics" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</UserControl>

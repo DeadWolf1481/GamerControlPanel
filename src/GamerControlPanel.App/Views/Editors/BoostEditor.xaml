@@ -1,0 +1,33 @@
+<UserControl x:Class="GamerControlPanel.App.Views.Editors.BoostEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GamerControlPanel.App.Localization">
+    <StackPanel>
+        <CheckBox Content="{l:Tr Boost.Enabled}" IsChecked="{Binding Enabled}" />
+        <TextBlock Text="{l:Tr Boost.Hint}" Style="{StaticResource Hint}" />
+
+        <StackPanel IsEnabled="{Binding Enabled}" Margin="0,6,0,0">
+            <CheckBox Content="{l:Tr Boost.PowerPlan}" IsChecked="{Binding HighPerformancePowerPlan}" />
+            <CheckBox Content="{l:Tr Boost.GameMode}" IsChecked="{Binding WindowsGameMode}" />
+            <CheckBox Content="{l:Tr Boost.Notifications}" IsChecked="{Binding SilenceNotifications}" />
+            <CheckBox Content="{l:Tr Boost.LowerApps}" IsChecked="{Binding LowerBackgroundApps}" />
+            <CheckBox Content="{l:Tr Boost.CloseApps}" IsChecked="{Binding CloseApprovedApps}" />
+            <CheckBox Content="{l:Tr Boost.CleanTemp}" IsChecked="{Binding CleanTempFiles}" />
+            <CheckBox Content="{l:Tr Boost.PurgeStandby}" IsChecked="{Binding PurgeStandbyMemory}" />
+            <CheckBox Content="{l:Tr Boost.RaisePriority}" IsChecked="{Binding RaiseGamePriority}" />
+            <Grid Margin="48,4,0,0" IsEnabled="{Binding RaiseGamePriority}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="240" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{l:Tr Boost.PriorityLevel}" Style="{StaticResource FieldLabel}" Margin="0,0,12,0" />
+                <ComboBox Grid.Column="1" ItemsSource="{x:Static l:Options.GamePriorities}"
+                          SelectedValuePath="Value" SelectedValue="{Binding GamePriority}" />
+            </Grid>
+        </StackPanel>
+
+        <Border Style="{StaticResource WarningBox}" Margin="0,14,0,0">
+            <TextBlock Text="{l:Tr Boost.AntiCheatNote}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" />
+        </Border>
+    </StackPanel>
+</UserControl>

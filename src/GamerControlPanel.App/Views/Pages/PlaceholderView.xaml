@@ -1,0 +1,18 @@
+<UserControl x:Class="GamerControlPanel.App.Views.Pages.PlaceholderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GamerControlPanel.App.Localization">
+    <StackPanel>
+        <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
+        <Border Style="{StaticResource Card}" Margin="0,20,0,0" HorizontalAlignment="Left" MaxWidth="560">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE823;" Style="{StaticResource Glyph}" FontSize="22" VerticalAlignment="Top"
+                           Foreground="{StaticResource Brush.Accent}" />
+                <StackPanel Margin="14,0,0,0">
+                    <TextBlock Text="{l:Tr Placeholder.Title}" Style="{StaticResource SectionTitle}" Margin="0" />
+                    <TextBlock Text="{Binding Message}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" MaxWidth="460" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

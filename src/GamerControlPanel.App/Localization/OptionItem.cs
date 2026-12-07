@@ -1,0 +1,54 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using GamerControlPanel.Core.Localization;
+using GamerControlPanel.Core.Models;
+
+namespace GamerControlPanel.App.Localization;
+
+/// <summary>
+/// A choice in a ComboBox whose text follows the current language.
+/// Instances are long-lived (static lists or app-lifetime view models), so the
+/// subscription to the localizer never leaks.
+/// </summary>
+public class OptionItem : ObservableObject
+{
+    private readonly Func<string> _display;
+
+    public OptionItem(Func<string> display)
+    {
+        _display = display;
+        Localizer.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(Display));
+    }
+
+    public string Display => _display();
+
+    public override string ToString() => Display;
+}
+
+public sealed class OptionItem<T> : OptionItem
+{
+    public OptionItem(T value, Func<string> display)
+        : base(display)
+    {
+        Value = value;
+    }
+
+    public T Value { get; }
+}
+
+/// <summary>Localized choices for enum settings. Keys: "&lt;Prefix&gt;.&lt;EnumName&gt;".</summary>
+public static class Options
+{
+    public static IReadOnlyList<OptionItem<ColorFilterMode>> ColorFilters { get; } = ForEnum<ColorFilterMode>("ColorFilter");
+
+    public static IReadOnlyList<OptionItem<CrosshairShape>> CrosshairShapes { get; } = ForEnum<CrosshairShape>("CrosshairShape");
+
+    public static IReadOnlyList<OptionItem<OverlayPosition>> OverlayPositions { get; } = ForEnum<OverlayPosition>("OverlayPosition");
+
+    public static IReadOnlyList<OptionItem<GraphicsPreset>> GraphicsPresets { get; } = ForEnum<GraphicsPreset>("GraphicsPreset");
+
+    public static IReadOnlyList<OptionItem<GamePriorityLevel>> GamePriorities { get; } = ForEnum<GamePriorityLevel>("GamePriority");
+
+    private static OptionItem<T>[] ForEnum<T>(string prefix)
+        where T : struct, Enum =>
+        Enum.GetValues<T>().Select(v => new OptionItem<T>(v, () => Localizer.Get($"{prefix}.{v}"))).ToArray();
+}

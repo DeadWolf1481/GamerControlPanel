@@ -1,0 +1,28 @@
+<UserControl x:Class="GamerControlPanel.App.Views.Editors.DisplayEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GamerControlPanel.App.Localization"
+             xmlns:c="clr-namespace:GamerControlPanel.App.Controls">
+    <StackPanel>
+        <CheckBox Content="{l:Tr Display.Enabled}" IsChecked="{Binding Enabled}" />
+        <TextBlock Text="{l:Tr Display.Hint}" Style="{StaticResource Hint}" />
+
+        <StackPanel IsEnabled="{Binding Enabled}" Margin="0,6,0,0">
+            <c:LabeledSlider Label="{l:Tr Display.Brightness}" Minimum="50" Maximum="150" Unit="Percent" Value="{Binding Brightness}" />
+            <c:LabeledSlider Label="{l:Tr Display.Contrast}" Minimum="50" Maximum="150" Unit="Percent" Value="{Binding Contrast}" />
+            <c:LabeledSlider Label="{l:Tr Display.Gamma}" Minimum="0.5" Maximum="2.5" Step="0.05" Decimals="2" Value="{Binding Gamma}" />
+            <c:LabeledSlider Label="{l:Tr Display.NightLight}" Minimum="0" Maximum="100" Unit="Percent" Value="{Binding NightLight}" />
+            <c:LabeledSlider Label="{l:Tr Display.Saturation}" Minimum="0" Maximum="200" Unit="Percent" Value="{Binding Saturation}" />
+
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                    <ColumnDefinition Width="280" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{l:Tr Display.ColorFilter}" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Column="1" ItemsSource="{x:Static l:Options.ColorFilters}"
+                          SelectedValuePath="Value" SelectedValue="{Binding ColorFilter}" />
+            </Grid>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

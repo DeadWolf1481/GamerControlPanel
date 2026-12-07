@@ -1,0 +1,85 @@
+<UserControl x:Class="GamerControlPanel.App.Views.Editors.CrosshairEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GamerControlPanel.App.Localization"
+             xmlns:c="clr-namespace:GamerControlPanel.App.Controls"
+             xmlns:ed="clr-namespace:GamerControlPanel.App.Views.Editors">
+    <StackPanel>
+        <!-- Top: switch + rules warning on the left, live preview on the right -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <CheckBox Content="{l:Tr Crosshair.Enabled}" IsChecked="{Binding Enabled}" />
+                <Border Style="{StaticResource WarningBox}" Margin="0,8,0,0">
+                    <TextBlock Text="{l:Tr Crosshair.Warning}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" />
+                </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                <TextBlock Text="{l:Tr Crosshair.Preview}" Style="{StaticResource Caption}" />
+                <Border Width="150" Height="150" CornerRadius="8" Margin="0,6,0,0" ClipToBounds="True">
+                    <Border.Background>
+                        <!-- A game-like backdrop (sky, horizon, ground) to judge contrast -->
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="#6E8BA8" />
+                            <GradientStop Offset="0.52" Color="#B9C2C9" />
+                            <GradientStop Offset="0.53" Color="#5B6148" />
+                            <GradientStop Offset="1" Color="#2F3326" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <c:CrosshairPreview Settings="{Binding}" />
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel IsEnabled="{Binding Enabled}" Margin="0,14,0,0">
+            <Grid Margin="0,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                    <ColumnDefinition Width="200" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{l:Tr Crosshair.Shape}" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Column="1" ItemsSource="{x:Static l:Options.CrosshairShapes}"
+                          SelectedValuePath="Value" SelectedValue="{Binding Shape}" />
+            </Grid>
+
+            <Grid Margin="0,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{l:Tr Crosshair.Color}" Style="{StaticResource FieldLabel}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Border Width="26" Height="26" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource Brush.InputBorder}"
+                            Background="{Binding Color, Converter={StaticResource HexToBrush}}" Margin="0,0,8,0" />
+                    <TextBox Width="96" MaxLength="7" Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <ItemsControl Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center"
+                              ItemsSource="{x:Static ed:CrosshairEditor.PresetColors}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource SwatchButton}" Tag="{Binding}" ToolTip="{Binding}" Click="OnPresetColorClick"
+                                    Background="{Binding Converter={StaticResource HexToBrush}}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+
+            <c:LabeledSlider Label="{l:Tr Crosshair.Size}" Minimum="2" Maximum="100" Unit="Pixels" Value="{Binding Size}" />
+            <c:LabeledSlider Label="{l:Tr Crosshair.Thickness}" Minimum="1" Maximum="10" Unit="Pixels" Value="{Binding Thickness}" />
+            <c:LabeledSlider Label="{l:Tr Crosshair.Gap}" Minimum="0" Maximum="30" Unit="Pixels" Value="{Binding Gap}" />
+            <c:LabeledSlider Label="{l:Tr Crosshair.Opacity}" Minimum="10" Maximum="100" Unit="Percent" Value="{Binding Opacity}" />
+            <c:LabeledSlider Label="{l:Tr Crosshair.OffsetX}" Minimum="-200" Maximum="200" Unit="Pixels" Value="{Binding OffsetX}" />
+            <c:LabeledSlider Label="{l:Tr Crosshair.OffsetY}" Minimum="-200" Maximum="200" Unit="Pixels" Value="{Binding OffsetY}" />
+            <CheckBox Content="{l:Tr Crosshair.Outline}" IsChecked="{Binding Outline}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

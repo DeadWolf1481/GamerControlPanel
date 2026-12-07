@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>GamerControlPanel</AssemblyName>
+    <RootNamespace>GamerControlPanel.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+
+    <!-- Low-footprint runtime: the app must never compete with a running game. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+
+    <!-- Also run on a newer .NET (11, 12...) when .NET 10 itself is not installed,
+         so fewer users have to download a runtime. -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 0-9: higher values make the GC work harder to keep the heap small. -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GamerControlPanel.Core\GamerControlPanel.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Built-in languages live inside the exe, so the single-file download works on its own. -->
+    <EmbeddedResource Include="Languages\*.json" LogicalName="Languages.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

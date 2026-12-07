@@ -1,0 +1,23 @@
+using System.Windows.Controls;
+
+namespace GamerControlPanel.App.Views.Pages;
+
+public partial class DashboardView : UserControl
+{
+    public DashboardView() => InitializeComponent();
+}
+
+public partial class ProfilesView : UserControl
+{
+    public ProfilesView() => InitializeComponent();
+}
+
+public partial class SettingsView : UserControl
+{
+    public SettingsView() => InitializeComponent();
+}
+
+public partial class PlaceholderView : UserControl
+{
+    public PlaceholderView() => InitializeComponent();
+}

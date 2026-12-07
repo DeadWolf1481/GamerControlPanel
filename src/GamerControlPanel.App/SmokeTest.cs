@@ -1,0 +1,105 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using GamerControlPanel.App.ViewModels;
+using GamerControlPanel.Core.Localization;
+
+namespace GamerControlPanel.App;
+
+/// <summary>
+/// Developer check (--smoke-test &lt;dir&gt;): opens every page and every profile tab in both
+/// languages, saves a PNG of each, and exits with 0 on success or 1 on any error. Catches
+/// XAML problems that only appear at runtime (missing resources, broken templates).
+/// </summary>
+internal static class SmokeTest
+{
+    public static async Task RunAsync(AppHost host, string outputDirectory)
+    {
+        try
+        {
+            Directory.CreateDirectory(outputDirectory);
+            var window = host.ShowMainWindow();
+            var vm = host.MainViewModel;
+            var originalLanguage = Localizer.Instance.CurrentLanguage;
+
+            foreach (var language in new[] { "tr", "en" })
+            {
+                Localizer.Instance.SetLanguage(language);
+                for (var i = 0; i < vm.NavItems.Count; i++)
+                {
+                    vm.SelectedNav = vm.NavItems[i];
+                    await Capture(window, outputDirectory, $"{language}-{i}-{vm.NavItems[i].TitleKey}");
+
+                    if (vm.NavItems[i].Page is ProfilesViewModel profiles)
+                    {
+                        for (var tab = 0; tab < 5; tab++)
+                        {
+                            profiles.SelectedTab = tab;
+                            await Capture(window, outputDirectory, $"{language}-{i}-profiles-tab{tab}");
+                        }
+
+                        profiles.SelectedTab = 0;
+                    }
+                }
+            }
+
+            Localizer.Instance.SetLanguage(originalLanguage);
+            await File.WriteAllTextAsync(Path.Combine(outputDirectory, "result.txt"), "OK");
+            host.Shutdown(0);
+        }
+        catch (Exception ex)
+        {
+            Fail(outputDirectory, ex);
+            Application.Current.Shutdown(1);
+        }
+    }
+
+    public static void Fail(string outputDirectory, Exception ex)
+    {
+        try
+        {
+            Directory.CreateDirectory(outputDirectory);
+            File.WriteAllText(Path.Combine(outputDirectory, "result.txt"), "FAILED" + Environment.NewLine + ex);
+        }
+        catch
+        {
+            // The exit code still reports the failure.
+        }
+    }
+
+    private static async Task Capture(Window window, string directory, string name)
+    {
+        await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        window.UpdateLayout();
+
+        if (window.Content is not FrameworkElement root || root.ActualWidth <= 0)
+        {
+            throw new InvalidOperationException($"Nothing was rendered for '{name}'.");
+        }
+
+        var dpi = VisualTreeHelper.GetDpi(window);
+        var width = root.ActualWidth;
+        var height = root.ActualHeight;
+
+        var background = new DrawingVisual();
+        using (var dc = background.RenderOpen())
+        {
+            dc.DrawRectangle(window.Background, null, new Rect(0, 0, width, height));
+        }
+
+        // Render the real visual tree at its real size (no scaling), on top of the background.
+        var bitmap = new RenderTargetBitmap(
+            (int)Math.Ceiling(width * dpi.DpiScaleX), (int)Math.Ceiling(height * dpi.DpiScaleY),
+            dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+        bitmap.Render(background);
+        bitmap.Render(root);
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        var safeName = string.Concat(name.Split(Path.GetInvalidFileNameChars()));
+        await using var file = File.Create(Path.Combine(directory, safeName + ".png"));
+        encoder.Save(file);
+    }
+}

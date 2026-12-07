@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GamerControlPanel.Core/GamerControlPanel.Core.csproj" />
+    <Project Path="src/GamerControlPanel.App/GamerControlPanel.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GamerControlPanel.Core.Tests/GamerControlPanel.Core.Tests.csproj" />
+  </Folder>
+</Solution>
