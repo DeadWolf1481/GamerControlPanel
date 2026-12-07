@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using GamerControlPanel.Core.Detection;
 using GamerControlPanel.Core.Diagnostics;
 using GamerControlPanel.Core.Models;
 
@@ -12,6 +13,8 @@ public enum AddGameError
     NameTooLong,
     NotAnExe,
     AlreadyListed,
+    SystemProgram,
+    Launcher,
 }
 
 /// <summary>
@@ -23,6 +26,7 @@ public sealed partial class GameCatalog
     private readonly string _customFile;
     private readonly List<GameDefinition> _builtIn = [];
     private readonly List<GameDefinition> _custom = [];
+    private readonly List<string> _removedNonGames = [];
 
     public GameCatalog(string customGamesFile)
     {
@@ -31,18 +35,32 @@ public sealed partial class GameCatalog
         {
             foreach (var game in file.Games ?? [])
             {
-                if (IsValid(game, custom: true))
+                if (!IsValid(game, custom: true))
+                {
+                    Log.Warn($"Skipping invalid entry '{game.Id}' in {customGamesFile}.");
+                }
+                else if (game.Executables.Exists(e => NonGamePrograms.Classify(e) != NonGameKind.None))
+                {
+                    // Added by mistake with an older version (e.g. explorer.exe = the desktop itself).
+                    Log.Warn($"Removing '{game.Name}' ({string.Join(", ", game.Executables)}): not a game.");
+                    _removedNonGames.Add(game.Id);
+                }
+                else
                 {
                     game.IsCustom = true;
                     _custom.Add(game);
                 }
-                else
-                {
-                    Log.Warn($"Skipping invalid entry '{game.Id}' in {customGamesFile}.");
-                }
+            }
+
+            if (_removedNonGames.Count > 0)
+            {
+                SaveCustom();
             }
         }
     }
+
+    /// <summary>Custom entries dropped on load because they are not games (their profiles can go too).</summary>
+    public IReadOnlyList<string> RemovedNonGames => _removedNonGames;
 
     public event EventHandler? Changed;
 
@@ -144,6 +162,14 @@ public sealed partial class GameCatalog
         if (!exeName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || exeName.Length <= 4)
         {
             return (null, AddGameError.NotAnExe);
+        }
+
+        switch (NonGamePrograms.Classify(exeName))
+        {
+            case NonGameKind.System:
+                return (null, AddGameError.SystemProgram);
+            case NonGameKind.Launcher:
+                return (null, AddGameError.Launcher);
         }
 
         if (IsKnownExecutable(exeName))

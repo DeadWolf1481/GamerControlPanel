@@ -15,6 +15,7 @@
                     <TextBlock Text="{l:Tr Games.NotDetectedText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                     <DockPanel Margin="0,12,0,0" Visibility="{Binding HasLastSeen, Converter={StaticResource BoolToVisibility}}">
                         <Button DockPanel.Dock="Right" Content="{l:Tr Games.UseLastSeen}" Command="{Binding UseLastSeenCommand}"
+                                Visibility="{Binding CanUseLastSeen, Converter={StaticResource BoolToVisibility}}"
                                 Style="{StaticResource AccentButton}" VerticalAlignment="Center" Margin="12,0,0,0" />
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock>
@@ -27,6 +28,9 @@
                                        Visibility="{Binding LastSeenKnownAs, Converter={StaticResource NullToCollapsed}}">
                                 <Run Text="{l:Tr Games.AlreadyKnownAs}" /><Run Text=" " /><Run Text="{Binding LastSeenKnownAs, Mode=OneWay}" FontWeight="SemiBold" />
                             </TextBlock>
+                            <TextBlock Text="{l:Tr Games.LastSeenLauncher}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap"
+                                       Foreground="{StaticResource Brush.Warning}"
+                                       Visibility="{Binding LastSeenIsLauncher, Converter={StaticResource BoolToVisibility}}" />
                         </StackPanel>
                     </DockPanel>
                     <TextBlock Text="{l:Tr Games.NothingSeenYet}" Style="{StaticResource Hint}" Margin="0,10,0,0"
@@ -97,7 +101,8 @@
                                             <TextBlock Text="{l:Tr Games.Custom}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.AccentHover}" />
                                         </Border>
                                         <Border Style="{StaticResource Badge}" Background="{StaticResource Brush.WarningSoft}"
-                                                Visibility="{Binding AntiCheat, Converter={StaticResource BoolToVisibility}}">
+                                                Visibility="{Binding AntiCheat, Converter={StaticResource BoolToVisibility}}"
+                                                ToolTip="{l:Tr Games.AntiCheatTip}">
                                             <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.Warning}">
                                                 <Run Text="{l:Tr Games.AntiCheatBadge}" /><Run Text=" " /><Run Text="{Binding AntiCheatName, Mode=OneWay}" />
                                             </TextBlock>
@@ -108,7 +113,7 @@
                                         </Border>
                                         <Border Style="{StaticResource Badge}" Background="{StaticResource Brush.Hover}"
                                                 Visibility="{Binding LowConfidence, Converter={StaticResource BoolToVisibility}}"
-                                                ToolTip="{Binding Note}">
+                                                ToolTip="{l:Tr Games.UnconfirmedTip}">
                                             <TextBlock Text="{l:Tr Games.Unconfirmed}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.TextSecondary}" />
                                         </Border>
                                     </WrapPanel>

@@ -56,7 +56,7 @@ public sealed partial class GamesViewModel : ObservableObject
     [ObservableProperty] private string _addError = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLastSeen), nameof(LastSeenKnownAs))]
+    [NotifyPropertyChangedFor(nameof(HasLastSeen), nameof(LastSeenKnownAs), nameof(LastSeenIsLauncher), nameof(CanUseLastSeen))]
     private ForegroundApp? _lastSeen;
 
     public GamesViewModel(GameCatalog catalog, ProfilesViewModel profiles, SessionViewModel session, IDialogService dialogs, GameWatcher watcher)
@@ -67,7 +67,12 @@ public sealed partial class GamesViewModel : ObservableObject
         _dialogs = dialogs;
 
         watcher.ForegroundChanged += (_, _) => LastSeen = watcher.LastUnknownForeground;
-        _catalog.Changed += (_, _) => Refresh();
+        _catalog.Changed += (_, _) =>
+        {
+            Refresh();
+            OnPropertyChanged(nameof(LastSeenKnownAs));
+            OnPropertyChanged(nameof(CanUseLastSeen));
+        };
         _profiles.Profiles.CollectionChanged += (_, _) => UpdateRowStates();
         _session.PropertyChanged += OnSessionChanged;
         Localizer.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(SourceText));
@@ -88,6 +93,11 @@ public sealed partial class GamesViewModel : ObservableObject
     /// <summary>Name of the listed game that already uses this exe, if any (then detection should work).</summary>
     public string? LastSeenKnownAs =>
         LastSeen is { } app ? _catalog.All.FirstOrDefault(g => g.Executables.Exists(e => string.Equals(e, app.ExeName, StringComparison.OrdinalIgnoreCase)))?.Name : null;
+
+    /// <summary>Steam, Epic, Riot Client...: the game itself is another program.</summary>
+    public bool LastSeenIsLauncher => LastSeen is { } app && NonGamePrograms.Classify(app.ExeName) == NonGameKind.Launcher;
+
+    public bool CanUseLastSeen => LastSeen is not null && !LastSeenIsLauncher && LastSeenKnownAs is null;
 
     /// <summary>Adds the last program that was in front as a game (anti-cheat assumed: the safe side).</summary>
     [RelayCommand]

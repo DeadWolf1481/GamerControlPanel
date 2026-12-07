@@ -97,6 +97,12 @@ internal sealed class AppHost : IDisposable
             OverlayState = _overlayState,
             Access = _access,
         };
+        profiles.GameNameLookup = id => _games.Find(id)?.Name;
+        foreach (var gameId in _games.RemovedNonGames)
+        {
+            profiles.DeleteForGame(gameId); // e.g. "explorer" added by mistake: its profile goes to backups
+        }
+
         _session = new SessionViewModel(profiles.DefaultProfile);
         _mainViewModel = new MainViewModel(
             new DashboardViewModel(_session, load),

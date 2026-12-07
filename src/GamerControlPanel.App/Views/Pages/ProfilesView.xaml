@@ -68,9 +68,12 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{l:Tr Profiles.Name}" Style="{StaticResource FieldLabel}" Margin="0,0,12,0" />
-                    <TextBox Grid.Column="1" MaxWidth="360" HorizontalAlignment="Stretch" MaxLength="64"
-                             IsReadOnly="{Binding Selected.IsDefault}"
-                             Text="{Binding Selected.Name, UpdateSourceTrigger=PropertyChanged}" />
+                    <!-- Every profile can be renamed; the desktop profile can get its standard name back -->
+                    <DockPanel Grid.Column="1" MaxWidth="480" HorizontalAlignment="Stretch">
+                        <Button DockPanel.Dock="Right" Content="{l:Tr Profiles.ResetName}" Command="{Binding ResetNameCommand}"
+                                Margin="8,0,0,0" Padding="10,6" ToolTip="{l:Tr Profiles.ResetNameTip}" />
+                        <TextBox MaxLength="64" Text="{Binding Selected.Name, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                         <TextBlock Text="{l:Tr Profiles.Saving}" Style="{StaticResource Caption}"
                                    Visibility="{Binding IsSaving, Converter={StaticResource BoolToVisibility}}" />

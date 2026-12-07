@@ -194,6 +194,26 @@ public sealed partial class ProfilesViewModel : ObservableObject
         }
     }
 
+    /// <summary>Set by the app: the game's own name, for "standard name" on a game profile.</summary>
+    public Func<string, string?>? GameNameLookup { get; set; }
+
+    /// <summary>Gives the selected profile its standard name back (desktop, or the game's name).</summary>
+    [RelayCommand]
+    private void ResetName()
+    {
+        if (Selected is not { } profile)
+        {
+            return;
+        }
+
+        var standard = profile.IsDefault ? Localizer.Get("Profiles.DefaultName")
+            : profile.GameId is { } gameId ? GameNameLookup?.Invoke(gameId) : null;
+        if (!string.IsNullOrWhiteSpace(standard))
+        {
+            profile.Name = standard;
+        }
+    }
+
     [RelayCommand]
     private void TestOverlay()
     {

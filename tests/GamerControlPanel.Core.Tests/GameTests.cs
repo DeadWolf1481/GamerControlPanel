@@ -94,6 +94,37 @@ public class GameCatalogTests
         Assert.DoesNotContain(LoadShipped(temp).All, g => g.IsCustom);
     }
 
+    [Theory]
+    [InlineData(@"C:\Windows\explorer.exe", AddGameError.SystemProgram)]
+    [InlineData("EXPLORER.EXE", AddGameError.SystemProgram)]
+    [InlineData(@"C:\Program Files\Gamer Control Panel\GamerControlPanel.exe", AddGameError.SystemProgram)]
+    [InlineData(@"C:\Program Files (x86)\Steam\steam.exe", AddGameError.Launcher)]
+    [InlineData("steamwebhelper.exe", AddGameError.Launcher)]
+    [InlineData(@"C:\Riot Games\Riot Client\RiotClientServices.exe", AddGameError.Launcher)]
+    public void Windows_parts_and_launchers_cannot_be_added_as_games(string exe, AddGameError expected)
+    {
+        using var temp = new TempFolder();
+        Assert.Equal(expected, LoadShipped(temp).AddCustom("Not a game", exe, antiCheat: true).Error);
+    }
+
+    [Fact]
+    public void A_non_game_saved_by_an_older_version_is_removed_on_load()
+    {
+        using var temp = new TempFolder();
+        File.WriteAllText(temp.File("custom-games.json"), """
+            { "games": [
+                { "id": "c-explorer", "name": "explorer", "executables": ["explorer.exe"] },
+                { "id": "c-eldenrng", "name": "Elden Ring", "executables": ["eldenring.exe"] } ] }
+            """);
+
+        var catalog = LoadShipped(temp);
+
+        Assert.Equal(["c-explorer"], catalog.RemovedNonGames);
+        Assert.Null(catalog.Match("explorer.exe", () => ""));
+        Assert.Equal("Elden Ring", catalog.Match("eldenring.exe", () => "")?.Name);
+        Assert.Empty(LoadShipped(temp).RemovedNonGames); // the file was cleaned up
+    }
+
     [Fact]
     public void Game_profiles_get_a_predictable_id_and_link_to_the_game()
     {
@@ -267,6 +298,21 @@ public class GameWatcherTests
 
         desktop.Launch(801, "cs2.exe", 61);
         watcher.OnForegroundChanged(61); // a known game does not overwrite it
+        Assert.Equal("TslGame_Custom.exe", watcher.LastUnknownForeground?.ExeName);
+    }
+
+    [Fact]
+    public void The_desktop_is_never_offered_as_an_unrecognized_game()
+    {
+        using var temp = new TempFolder();
+        var (watcher, desktop, _) = Create(temp);
+        using var __ = watcher;
+
+        desktop.Launch(900, "TslGame_Custom.exe", 70, "PUBG");
+        watcher.OnForegroundChanged(70);
+        desktop.Launch(901, "explorer.exe", 71, "");  // clicking the desktop or taskbar
+        watcher.OnForegroundChanged(71);
+
         Assert.Equal("TslGame_Custom.exe", watcher.LastUnknownForeground?.ExeName);
     }
 

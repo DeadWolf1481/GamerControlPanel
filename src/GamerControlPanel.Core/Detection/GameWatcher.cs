@@ -146,8 +146,9 @@ public sealed class GameWatcher : IDisposable
         {
             BeginSession(game, processId, exeName, window);
         }
-        else
+        else if (NonGamePrograms.Classify(exeName) != NonGameKind.System)
         {
+            // Windows' own windows (desktop, taskbar, Start) are never offered as a game.
             LastUnknownForeground = new ForegroundApp(exeName, _desktop.GetWindowTitle(window));
         }
     }
