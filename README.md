@@ -82,7 +82,7 @@ while open).
 - The Performance Test page measures this app's own processor and memory use in the situations
   it has during a game: idle, crosshair on, performance overlay with sensors on (5 seconds each,
   test windows shown in the middle of the screen; it refuses to run while a game is open).
-  Before each step the app gets up to 6 seconds to settle, so one-time work (.NET optimizing its
+  Before each step the app gets up to 10 seconds to settle, so one-time work (.NET optimizing its
   code right after start, opening the sensors) is not counted; a load that stays high still is.
 - Results are shown as share of the whole processor and as processor milliseconds per second,
   rated *very light* (≤ 0.3 % of all cores), *light* (≤ 1 %) or *higher than expected* (also when
@@ -263,6 +263,16 @@ in a `Languages` folder next to `GamerControlPanel.exe`; it is loaded on start.
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | MVVM helpers | MIT |
 | [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | GPU/CPU sensors (unmodified; source at the link) | MPL-2.0 |
 | [Microsoft.Diagnostics.Tracing.TraceEvent](https://github.com/microsoft/perfview) | Reading the Direct3D frame events (FPS) | MIT |
+| [BlackSharp.Core](https://github.com/Blacktempel/BlackSharp), [DiskInfoToolkit](https://github.com/Blacktempel/DiskInfoToolkit) | Used by LibreHardwareMonitorLib (unmodified) | MPL-2.0 |
+| [HidSharp](https://software.seekye.com/hidsharp) | Used by LibreHardwareMonitorLib | Apache-2.0 |
+
+All are included unmodified. Copyright lines and license texts: [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt)
+(installed next to the app as well).
+
+## License
+
+[MIT](LICENSE) © 2026 DeadWolf1481. Anyone may use, change and share the app and its code,
+also commercially, as long as the copyright notice and the license text are kept.
 
 ## Roadmap
 
@@ -309,3 +319,5 @@ boştayken hiçbir şeyi yoklamaz.
   `dotnet run --project src/GamerControlPanel.App`. Release dosyaları: `tools\publish.ps1`.
 - Arayüz Türkçe ve İngilizce. Yeni dil eklemek için `Languages/en.json` dosyasını kopyalayıp
   çevirmek yeterli.
+- **Lisans:** [MIT](LICENSE) © 2026 DeadWolf1481. Herkes uygulamayı ve kodunu kullanabilir,
+  değiştirebilir ve paylaşabilir; telif satırı ve lisans metni korunmak şartıyla.

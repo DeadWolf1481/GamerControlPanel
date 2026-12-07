@@ -7,7 +7,9 @@
 
     <Version>0.8.0</Version>
     <Product>Gamer Control Panel</Product>
-    <Copyright>Gamer Control Panel contributors</Copyright>
+    <Copyright>Copyright (c) 2026 DeadWolf1481</Copyright>
+    <Authors>DeadWolf1481</Authors>
+    <Company>DeadWolf1481</Company>
 
     <!-- Copy only English satellite resources of NuGet packages: keeps the download small. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

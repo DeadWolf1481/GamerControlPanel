@@ -20,7 +20,8 @@
 AppId={{3ED90D9D-E5BB-43B2-8C95-448CD98618F6}
 AppName=Gamer Control Panel
 AppVersion={#AppVersion}
-AppPublisher=Gamer Control Panel contributors
+AppPublisher=DeadWolf1481
+AppCopyright=Copyright (c) 2026 DeadWolf1481
 UninstallDisplayName={cm:AppName}
 UninstallDisplayIcon={app}\{#AppExe}
 DefaultDirName={autopf}\GamerControlPanel
@@ -57,6 +58,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "{#AppExe}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{cm:AppName}"; Filename: "{app}\{#AppExe}"

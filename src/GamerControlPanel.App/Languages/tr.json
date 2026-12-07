@@ -418,7 +418,7 @@
     "PerfTest.Title": "Performans Testi",
     "PerfTest.Subtitle": "Bu uygulamanın kendi işlemci ve bellek kullanımı. Hedef: oyunda FPS kaybı olmaması.",
     "PerfTest.SelfTest": "Şimdi ölç",
-    "PerfTest.SelfTestText": "Uygulamanın yükünü oyundaki durumlarla ölçer: boşta, nişangah açıkken ve performans overlay'i sensörlerle açıkken (her biri 5 saniye). Test pencereleri ekranın ortasında görünür; 20–40 saniye sürer. Oyun açıkken çalışmaz.",
+    "PerfTest.SelfTestText": "Uygulamanın yükünü oyundaki durumlarla ölçer: boşta, nişangah açıkken ve performans overlay'i sensörlerle açıkken (her biri 5 saniye). Test pencereleri ekranın ortasında görünür; 20–60 saniye sürer. Oyun açıkken çalışmaz.",
     "PerfTest.Run": "Testi başlat",
     "PerfTest.Measuring": "Ölçülüyor: {0} ({1}/{2})…",
     "PerfTest.Done": "Test bitti ({0}).",
@@ -437,7 +437,7 @@
     "PerfTest.Summary.VeryLight": "Sonuç: çok hafif. Uygulamanın yükü FPS'i etkilemeyecek kadar az.",
     "PerfTest.Summary.Light": "Sonuç: hafif. Oyunla birlikte rahatça çalışır; overlay'de gösterdiğin satırları azaltırsan daha da hafifler.",
     "PerfTest.Summary.High": "Sonuç: beklenenden yüksek. Başka bir program bu uygulamayı yavaşlatıyor olabilir; testi tekrarla. Devam ederse günlük dosyasıyla bildir.",
-    "PerfTest.HowToRead": "ms/sn: uygulamanın her saniyede kullandığı işlemci süresi (1000 ms = bir çekirdeğin tamamı). Uygulama düşük öncelikte çalıştığı için oyun işlemciye her zaman önce erişir. Ölçüm sırasında bu pencere açık olduğundan sonuç oyundakinden biraz yüksektir. Her adımdan önce uygulamanın oturması beklenir (en fazla 6 sn): açılıştan hemen sonraki tek seferlik hazırlık işi ve sensörlerin ilk açılışı ölçüme dahil değildir; sürekli yüksek kalan bir yük ise yine ölçülür.",
+    "PerfTest.HowToRead": "ms/sn: uygulamanın her saniyede kullandığı işlemci süresi (1000 ms = bir çekirdeğin tamamı). Uygulama düşük öncelikte çalıştığı için oyun işlemciye her zaman önce erişir. Ölçüm sırasında bu pencere açık olduğundan sonuç oyundakinden biraz yüksektir. Her adımdan önce uygulamanın oturması beklenir (en fazla 10 sn): açılıştan hemen sonraki tek seferlik hazırlık işi ve sensörlerin ilk açılışı ölçüme dahil değildir; sürekli yüksek kalan bir yük ise yine ölçülür.",
     "PerfTest.InGame": "Son oyunda ölçülen",
     "PerfTest.InGameEmpty": "Desteklenen bir oyunu oynayıp kapattığında, uygulamanın o oturumdaki ortalama işlemci kullanımı ve en yüksek belleği burada görünür.",
     "PerfTest.InGameCpu": "Ortalama işlemci",
@@ -449,6 +449,8 @@
     "PerfTest.Why3": "• Sensörler yalnızca oyun açıkken okunur (overlay ekrandayken 1-2 sn, oyun geçmişi için 5 sn) ve oyun kapanınca bırakılır.",
     "PerfTest.Why4": "• Overlay görüntüsü yalnızca bir değer değişince yeniden çizilir; nişangah hiç değişmeyen ayrı bir penceredir.",
     "PerfTest.Why5": "• FPS, Windows'un kendi olaylarıyla (ETW) sayılır; oyuna hiçbir şey eklenmez, dokunulmaz.",
-    "PerfTest.Why6": "• Oyun kapanınca ve pencere kapalıyken kullanılmayan bellek Windows'a geri verilir."
+    "PerfTest.Why6": "• Oyun kapanınca ve pencere kapalıyken kullanılmayan bellek Windows'a geri verilir.",
+    "Settings.Copyright": "© 2026 DeadWolf1481 · MIT lisansıyla açık kaynak",
+    "Settings.ThirdParty": "Kullanılan bileşenler: CommunityToolkit.Mvvm ve TraceEvent (MIT), LibreHardwareMonitorLib, BlackSharp.Core ve DiskInfoToolkit (MPL-2.0, değiştirilmeden), HidSharp (Apache-2.0). Lisans metinleri kurulum klasöründeki LICENSE.txt ve THIRD-PARTY-NOTICES.txt dosyalarında."
   }
 }

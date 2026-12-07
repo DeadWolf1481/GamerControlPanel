@@ -418,7 +418,7 @@
     "PerfTest.Title": "Performance Test",
     "PerfTest.Subtitle": "This app's own processor and memory use. The goal: no FPS loss in games.",
     "PerfTest.SelfTest": "Measure now",
-    "PerfTest.SelfTestText": "Measures the app's load in the situations it has in a game: idle, with the crosshair on, and with the performance overlay and its sensors on (5 seconds each). The test windows show in the middle of the screen; it takes 20–40 seconds. It does not run while a game is open.",
+    "PerfTest.SelfTestText": "Measures the app's load in the situations it has in a game: idle, with the crosshair on, and with the performance overlay and its sensors on (5 seconds each). The test windows show in the middle of the screen; it takes 20–60 seconds. It does not run while a game is open.",
     "PerfTest.Run": "Start the test",
     "PerfTest.Measuring": "Measuring: {0} ({1}/{2})…",
     "PerfTest.Done": "Test finished ({0}).",
@@ -437,7 +437,7 @@
     "PerfTest.Summary.VeryLight": "Result: very light. The app's load is too small to affect FPS.",
     "PerfTest.Summary.Light": "Result: light. It runs fine next to a game; showing fewer overlay lines makes it lighter still.",
     "PerfTest.Summary.High": "Result: higher than expected. Another program may be slowing this app down; run the test again. If it stays high, report it with the log file.",
-    "PerfTest.HowToRead": "ms/s: processor time the app uses each second (1000 ms = one whole core). The app runs at low priority, so the game always gets the processor first. This window is open while measuring, so the result is a little higher than in a game. Before each step the app is given time to settle (up to 6 s): the one-time work right after it starts and opening the sensors the first time are not measured; a load that stays high is still measured.",
+    "PerfTest.HowToRead": "ms/s: processor time the app uses each second (1000 ms = one whole core). The app runs at low priority, so the game always gets the processor first. This window is open while measuring, so the result is a little higher than in a game. Before each step the app is given time to settle (up to 10 s): the one-time work right after it starts and opening the sensors the first time are not measured; a load that stays high is still measured.",
     "PerfTest.InGame": "Measured in the last game",
     "PerfTest.InGameEmpty": "After you play and close a supported game, the app's average processor use and highest memory in that session show up here.",
     "PerfTest.InGameCpu": "Average processor",
@@ -449,6 +449,8 @@
     "PerfTest.Why3": "• Sensors are read only while a game runs (every 1-2 s while the overlay is on screen, every 5 s for the play history) and released when it closes.",
     "PerfTest.Why4": "• The overlay picture is redrawn only when a value changes; the crosshair is a separate window that never changes.",
     "PerfTest.Why5": "• FPS is counted from Windows' own events (ETW); nothing is added to or touched in the game.",
-    "PerfTest.Why6": "• When a game closes and while the window is closed, unused memory is given back to Windows."
+    "PerfTest.Why6": "• When a game closes and while the window is closed, unused memory is given back to Windows.",
+    "Settings.Copyright": "© 2026 DeadWolf1481 · open source under the MIT License",
+    "Settings.ThirdParty": "Components used: CommunityToolkit.Mvvm and TraceEvent (MIT), LibreHardwareMonitorLib, BlackSharp.Core and DiskInfoToolkit (MPL-2.0, unmodified), HidSharp (Apache-2.0). The license texts are in LICENSE.txt and THIRD-PARTY-NOTICES.txt in the install folder."
   }
 }

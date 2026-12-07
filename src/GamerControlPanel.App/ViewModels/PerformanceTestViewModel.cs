@@ -38,7 +38,10 @@ public sealed partial class PerformanceTestViewModel : ObservableObject
     /// page opens, .NET still optimizes code in the background for a few seconds; that one-time work
     /// is not what runs next to a game, so it is not measured. A load that stays high is still measured.
     /// </summary>
-    public static readonly TimeSpan SettleLimit = TimeSpan.FromSeconds(6);
+    public static readonly TimeSpan SettleLimit = TimeSpan.FromSeconds(10);
+
+    /// <summary>Processor time per second (ms) under which the app counts as settled, on any number of cores.</summary>
+    public const double SettledMillisecondsPerSecond = 50;
 
     private readonly SessionStatsCoordinator _stats;
     private readonly IReadOnlyList<PerfPhase> _phases;
@@ -161,7 +164,10 @@ public sealed partial class PerformanceTestViewModel : ObservableObject
         return (cpu, peak);
     }
 
-    /// <summary>Waits until one second passes with at most a light load, or <see cref="SettleLimit"/>.</summary>
+    /// <summary>
+    /// Waits until one second passes with less than <see cref="SettledMillisecondsPerSecond"/> of
+    /// processor time, or <see cref="SettleLimit"/>.
+    /// </summary>
     private static async Task SettleAsync(Action? keepShown)
     {
         var clock = Stopwatch.StartNew();
@@ -170,8 +176,9 @@ public sealed partial class PerformanceTestViewModel : ObservableObject
             var cpuStart = AppLoadMonitor.ProcessCpuTime();
             var second = Stopwatch.StartNew();
             await Task.Delay(1000);
+            var settled = (AppLoadMonitor.ProcessCpuTime() - cpuStart).TotalMilliseconds / second.Elapsed.TotalSeconds <= SettledMillisecondsPerSecond;
             keepShown?.Invoke();
-            if (LoadVerdict.CpuPercent(AppLoadMonitor.ProcessCpuTime() - cpuStart, second.Elapsed, Environment.ProcessorCount) <= LoadVerdict.LightPercent)
+            if (settled)
             {
                 return;
             }
