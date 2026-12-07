@@ -30,6 +30,7 @@
     <!-- Built-in languages live inside the exe, so the single-file download works on its own. -->
     <EmbeddedResource Include="Languages\*.json" LogicalName="Languages.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Data\games.json" LogicalName="Data.games.json" />
+    <EmbeddedResource Include="Data\graphics.json" LogicalName="Data.graphics.json" />
   </ItemGroup>
 
 </Project>

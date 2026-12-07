@@ -32,6 +32,7 @@ public sealed partial class MainViewModel : ObservableObject
         ProfilesViewModel profiles,
         GamesViewModel games,
         GameModeViewModel gameMode,
+        GraphicsViewModel graphics,
         SettingsViewModel settings,
         AppLoadViewModel load)
     {
@@ -43,7 +44,7 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("Nav.Profiles", "", profiles),
             new NavItem("Nav.Games", "", games),
             new NavItem("Nav.GameMode", "", gameMode),
-            new NavItem("Nav.Graphics", "", new PlaceholderViewModel("Nav.Graphics", 7)),
+            new NavItem("Nav.Graphics", "", graphics),
             new NavItem("Nav.PerfTest", "", new PlaceholderViewModel("Nav.PerfTest", 8)),
             new NavItem("Nav.Settings", "", settings),
         ];
@@ -52,6 +53,11 @@ public sealed partial class MainViewModel : ObservableObject
         profiles.OpenGamesRequested = () => SelectedNav = NavItems.First(n => n.Page == games);
         profiles.OpenSettingsRequested = () => SelectedNav = NavItems.First(n => n.Page == settings);
         profiles.OpenGameModeRequested = () => SelectedNav = NavItems.First(n => n.Page == gameMode);
+        profiles.OpenGraphicsRequested = gameId =>
+        {
+            SelectedNav = NavItems.First(n => n.Page == graphics);
+            graphics.SelectGame(gameId);
+        };
     }
 
     public IReadOnlyList<NavItem> NavItems { get; }
@@ -62,12 +68,19 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string VersionText => "v" + AppVersion.Display;
 
-    /// <summary>The Game Mode page lists the running apps when it is opened (not in the background).</summary>
+    /// <summary>
+    /// Pages that read something (Game Mode: running apps; Graphics: the hardware) do it when
+    /// they are opened, never in the background.
+    /// </summary>
     partial void OnSelectedNavChanged(NavItem value)
     {
         if (value.Page is GameModeViewModel gameMode)
         {
             gameMode.RefreshAppsCommand.Execute(null);
+        }
+        else if (value.Page is GraphicsViewModel graphics)
+        {
+            graphics.OnShown();
         }
     }
 
@@ -77,6 +90,10 @@ public sealed partial class MainViewModel : ObservableObject
         if (SelectedNav.Page is GameModeViewModel gameMode)
         {
             gameMode.RefreshAppsCommand.Execute(null);
+        }
+        else if (SelectedNav.Page is GraphicsViewModel graphics)
+        {
+            graphics.OnShown();
         }
     }
 

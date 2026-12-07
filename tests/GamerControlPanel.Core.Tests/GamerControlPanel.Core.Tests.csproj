@@ -13,6 +13,7 @@
     <!-- The real language files, so tests catch missing translations. -->
     <None Include="..\..\src\GamerControlPanel.App\Languages\*.json" Link="Languages\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\src\GamerControlPanel.App\Data\games.json" Link="Data\games.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\GamerControlPanel.App\Data\graphics.json" Link="Data\graphics.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -214,7 +214,7 @@
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,0,10,0">
                                 <Border Style="{StaticResource Card}">
-                                    <ed:GraphicsEditor DataContext="{Binding Selected.Graphics}" />
+                                    <ed:GraphicsEditor /> <!-- needs the profile list (opens the Graphics page) -->
                                 </Border>
                                 <Button Content="{l:Tr Editor.Reset}" Command="{Binding ResetSectionCommand}" CommandParameter="graphics" HorizontalAlignment="Left" Margin="0,12,0,0" />
                             </StackPanel>

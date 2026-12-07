@@ -46,3 +46,11 @@ public enum GpuVendorPreference
     Amd,
     Intel,
 }
+
+/// <summary>How strong the PC is, for graphics recommendations (stage 7).</summary>
+public enum HardwareTier
+{
+    Entry,
+    Mid,
+    High,
+}

@@ -21,6 +21,9 @@ public class OptionItem : ObservableObject
 
     public string Display => _display();
 
+    /// <summary>The text depends on something besides the language (e.g. a detected value).</summary>
+    public void RefreshDisplay() => OnPropertyChanged(nameof(Display));
+
     public override string ToString() => Display;
 }
 

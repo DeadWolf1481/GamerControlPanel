@@ -35,6 +35,9 @@ public partial class AppSettings : ObservableObject
 
     [ObservableProperty] private GpuVendorPreference _gpuVendor = GpuVendorPreference.Auto;
 
+    /// <summary>PC level for graphics recommendations. Empty: detected from the hardware.</summary>
+    [ObservableProperty] private HardwareTier? _graphicsTier;
+
     /// <summary>How often the overlay reads sensors while a game runs: 1 or 2 seconds.</summary>
     [ObservableProperty] private int _sensorIntervalSeconds = 1;
 
@@ -59,6 +62,11 @@ public partial class AppSettings : ObservableObject
         if (!Enum.IsDefined(GpuVendor))
         {
             GpuVendor = GpuVendorPreference.Auto;
+        }
+
+        if (GraphicsTier is { } tier && !Enum.IsDefined(tier))
+        {
+            GraphicsTier = null;
         }
     }
 }

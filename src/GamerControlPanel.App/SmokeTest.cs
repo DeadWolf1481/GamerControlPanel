@@ -34,10 +34,15 @@ internal static class SmokeTest
                     {
                         await Task.Delay(1000); // the running apps are listed in the background
                     }
+                    else if (vm.NavItems[i].Page is GraphicsViewModel graphicsPage)
+                    {
+                        await graphicsPage.HardwareReady; // read in the background on first open
+                    }
 
                     await Capture(window, outputDirectory, $"{language}-{i}-{vm.NavItems[i].TitleKey}");
 
-                    if (vm.NavItems[i].Page is SettingsViewModel or GameModeViewModel && FindChild<System.Windows.Controls.ScrollViewer>(window) is { } scroller)
+                    if (vm.NavItems[i].Page is SettingsViewModel or GameModeViewModel or GraphicsViewModel
+                        && FindChild<System.Windows.Controls.ScrollViewer>(window) is { } scroller)
                     {
                         // Long pages: capture the lower parts too.
                         for (var part = 1; part <= 3; part++)
@@ -76,8 +81,18 @@ internal static class SmokeTest
                 }
             }
 
+            // Graphics tab of a game profile: preference, notes, "see the advice".
+            if (gamesPage.Games.FirstOrDefault(g => g.Game.Id == "cs2") is { } cs2)
+            {
+                vm.ShowProfile(vm.Profiles.GetOrCreateForGame(cs2.Game));
+                vm.Profiles.SelectedTab = 4;
+                await Capture(window, outputDirectory, "graphics-tab");
+            }
+
             vm.Profiles.SelectedTab = 0;
             vm.Profiles.Selected = vm.Profiles.DefaultProfile;
+
+            await CheckGraphicsAsync(host, window, outputDirectory);
 
             // Best Mode: turn it on and off once with the default options (power mode, Game Mode).
             // Everything it changes is put back by "off".
@@ -253,6 +268,106 @@ internal static class SmokeTest
         {
             Fail(outputDirectory, ex);
             Application.Current.Shutdown(1);
+        }
+    }
+
+    /// <summary>
+    /// Graphics tips: the detected PC, advice for games with their own guide (high and medium
+    /// confidence) and for one without (general tips), every preference, notes, and a
+    /// hand-picked PC level. Writes graphics.txt; fails if a game shows no advice.
+    /// </summary>
+    private static async Task CheckGraphicsAsync(AppHost host, Window window, string outputDirectory)
+    {
+        var vm = host.MainViewModel;
+        var graphics = (GraphicsViewModel)vm.NavItems.First(n => n.Page is GraphicsViewModel).Page;
+        var (custom, addError) = host.Games.AddCustom("Smoke Custom Game", @"C:\Games\SmokeCustom\smokecustom.exe", antiCheat: true);
+        vm.SelectedNav = vm.NavItems.First(n => n.Page == graphics);
+        await graphics.HardwareReady;
+
+        var report = new System.Text.StringBuilder();
+        report.AppendLine($"gpu: {graphics.GpuText}");
+        report.AppendLine($"cpu: {graphics.CpuText}");
+        report.AppendLine($"memory: {graphics.MemoryText}");
+        report.AppendLine($"screen: {graphics.ScreenText}");
+        report.AppendLine($"tier: {graphics.TierText} (used: {graphics.EffectiveTier})");
+        report.AppendLine($"custom game: {custom?.Id ?? addError.ToString()}");
+        var problems = new List<string>();
+
+        foreach (var id in new[] { "valorant", "cs2", "fortnite", "minecraft", custom?.Id })
+        {
+            if (id is null)
+            {
+                continue;
+            }
+
+            graphics.SelectGame(id);
+            if (graphics.SelectedGame?.Game.Id != id)
+            {
+                problems.Add($"{id}: not in the list");
+                continue;
+            }
+
+            foreach (var preset in Enum.GetValues<Core.Models.GraphicsPreset>())
+            {
+                graphics.Preset = preset;
+                report.AppendLine($"== {graphics.SelectedGame.Name} / {preset} / {(graphics.IsGeneral ? "general" : "specific")} {graphics.ShiftText}");
+                foreach (var row in graphics.Rows)
+                {
+                    report.AppendLine($"   {row.Name}: {row.Value}");
+                }
+
+                if (graphics.Rows.Count == 0)
+                {
+                    problems.Add($"{id} / {preset}: no advice");
+                }
+            }
+
+            graphics.Preset = Core.Models.GraphicsPreset.Balanced;
+            await Capture(window, outputDirectory, $"graphics-{id}");
+            if (FindChild<System.Windows.Controls.ScrollViewer>(window) is { } scroller)
+            {
+                scroller.ScrollToVerticalOffset(scroller.ViewportHeight * 0.8);
+                await Capture(window, outputDirectory, $"graphics-{id}-advice");
+                scroller.ScrollToTop();
+            }
+        }
+
+        if (custom is not null && !graphics.IsGeneral)
+        {
+            problems.Add("a game without its own guide did not get the general tips");
+        }
+
+        // Notes land in the game's profile.
+        graphics.SelectGame("cs2");
+        graphics.Notes = "Smoke note";
+        if (vm.Profiles.FindForGame("cs2")?.Graphics.Notes != "Smoke note")
+        {
+            problems.Add("notes were not stored in the profile");
+        }
+
+        // A hand-picked level moves the advice one step.
+        graphics.TierOverride = Core.Models.HardwareTier.Entry;
+        graphics.Preset = Core.Models.GraphicsPreset.QualityFirst;
+        report.AppendLine($"entry + quality first: {graphics.ShiftText}");
+        if (!graphics.HasShift)
+        {
+            problems.Add("no note when the entry level lightens the advice");
+        }
+
+        await Capture(window, outputDirectory, "graphics-entry-override");
+        graphics.TierOverride = null;
+        graphics.Preset = Core.Models.GraphicsPreset.Balanced;
+        graphics.Notes = "";
+        if (custom is not null)
+        {
+            host.Games.RemoveCustom(custom.Id);
+        }
+
+        report.AppendLine(problems.Count == 0 ? "OK" : "PROBLEMS: " + string.Join("; ", problems));
+        await File.WriteAllTextAsync(Path.Combine(outputDirectory, "graphics.txt"), report.ToString());
+        if (problems.Count > 0)
+        {
+            throw new InvalidOperationException("Graphics tips: " + string.Join("; ", problems));
         }
     }
 

@@ -213,6 +213,12 @@ public sealed partial class ProfilesViewModel : ObservableObject
     [RelayCommand]
     private void OpenGameMode() => OpenGameModeRequested?.Invoke();
 
+    /// <summary>Set by the main view model: opens the Graphics page for a game (its id, or null).</summary>
+    public Action<string?>? OpenGraphicsRequested { get; set; }
+
+    [RelayCommand]
+    private void OpenGraphics() => OpenGraphicsRequested?.Invoke(Selected?.GameId);
+
     /// <summary>Gives the selected profile its standard name back (desktop, or the game's name).</summary>
     [RelayCommand]
     private void ResetName()

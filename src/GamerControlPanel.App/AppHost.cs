@@ -10,6 +10,7 @@ using GamerControlPanel.Core.Boost;
 using GamerControlPanel.Core.Detection;
 using GamerControlPanel.Core.Diagnostics;
 using GamerControlPanel.Core.Display;
+using GamerControlPanel.Core.Graphics;
 using GamerControlPanel.Core.Localization;
 using GamerControlPanel.Core.Models;
 using GamerControlPanel.Core.Overlay;
@@ -117,6 +118,7 @@ internal sealed class AppHost : IDisposable
             profiles,
             new GamesViewModel(_games, profiles, _session, _dialogs, _watcher),
             _gameMode,
+            new GraphicsViewModel(LoadGraphicsGuide, _games, profiles, _session, _settings),
             new SettingsViewModel(_settings, _paths, _displayState, _crosshairState, _overlayState, _access),
             load);
         _display = new DisplayCoordinator(displayController, _session, _mainViewModel, _displayState);
@@ -127,6 +129,9 @@ internal sealed class AppHost : IDisposable
     }
 
     public MainViewModel MainViewModel => _mainViewModel;
+
+    /// <summary>For the smoke test.</summary>
+    internal GameCatalog Games => _games;
 
     public DisplayStateViewModel DisplayState => _displayState;
 
@@ -441,6 +446,32 @@ internal sealed class AppHost : IDisposable
         var title = Localizer.Get("App.Title");
         var text = _session.CurrentGame is { } game ? Localizer.Format("Tray.TooltipInGame", title, game.Name) : title;
         _tray?.SetTooltip(_gameMode.IsActive ? text + " · " + Localizer.Get("Tray.BestModeOn") : text);
+    }
+
+    /// <summary>
+    /// The graphics advice. Like games.json, a graphics.json in a "Data" folder next to the exe
+    /// replaces the built-in one.
+    /// </summary>
+    private static GraphicsCatalog LoadGraphicsGuide()
+    {
+        var catalog = new GraphicsCatalog();
+        var external = Path.Combine(AppContext.BaseDirectory, "Data", "graphics.json");
+        if (File.Exists(external))
+        {
+            using var file = File.OpenRead(external);
+            if (catalog.Load(file, external))
+            {
+                return catalog;
+            }
+        }
+
+        using var embedded = typeof(AppHost).Assembly.GetManifestResourceStream("Data.graphics.json");
+        if (embedded is not null)
+        {
+            catalog.Load(embedded, "embedded graphics.json");
+        }
+
+        return catalog;
     }
 
     private static void LoadBuiltInGames(GameCatalog catalog)

@@ -1,0 +1,148 @@
+<UserControl x:Class="GamerControlPanel.App.Views.Pages.GraphicsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GamerControlPanel.App.Localization"
+             xmlns:g="clr-namespace:GamerControlPanel.Core.Graphics;assembly=GamerControlPanel.Core">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,8,0" MaxWidth="860" HorizontalAlignment="Left">
+            <TextBlock Text="{l:Tr Graphics.Title}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Tr Graphics.Subtitle}" Style="{StaticResource PageSubtitle}" />
+
+            <!-- This PC -->
+            <Border x:Name="HardwareCard" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Graphics.YourPc}" Style="{StaticResource SectionTitle}" />
+                    <Grid Margin="0,2,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{l:Tr Graphics.Gpu}" Style="{StaticResource FieldLabel}" Margin="0,3" />
+                        <TextBlock Grid.Column="1" Text="{Binding GpuText}" TextWrapping="Wrap" Margin="0,3" />
+                        <TextBlock Grid.Row="1" Text="{l:Tr Graphics.Cpu}" Style="{StaticResource FieldLabel}" Margin="0,3" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CpuText}" TextWrapping="Wrap" Margin="0,3" />
+                        <TextBlock Grid.Row="2" Text="{l:Tr Graphics.Memory}" Style="{StaticResource FieldLabel}" Margin="0,3" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding MemoryText}" Margin="0,3" />
+                        <TextBlock Grid.Row="3" Text="{l:Tr Graphics.Screen}" Style="{StaticResource FieldLabel}" Margin="0,3" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ScreenText}" Margin="0,3" />
+                    </Grid>
+                    <TextBlock Text="{Binding TierText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="240" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Tr Graphics.Tier}" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding TierChoices}" SelectedValuePath="Value" SelectedValue="{Binding TierOverride}" />
+                    </Grid>
+                    <TextBlock Text="{l:Tr Graphics.TierHint}" Style="{StaticResource Hint}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Game and preference -->
+            <Border x:Name="ChoiceCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Graphics.NoGames}" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                               Visibility="{Binding HasNoGames, Converter={StaticResource BoolToVisibility}}" />
+                    <Grid Margin="0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Tr Graphics.Game}" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}" DisplayMemberPath="Name" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <Border Style="{StaticResource Badge}" Background="#1F3A2A"
+                                    Visibility="{Binding IsSpecific, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="{l:Tr Graphics.Specific}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.Success}" />
+                            </Border>
+                            <Border Style="{StaticResource Badge}" Visibility="{Binding IsGeneral, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="{l:Tr Graphics.General}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.AccentHover}" />
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,5" IsEnabled="{Binding HasGame}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="240" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Tr Graphics.Preset}" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{x:Static l:Options.GraphicsPresets}" SelectedValuePath="Value" SelectedValue="{Binding Preset}" />
+                    </Grid>
+                    <TextBlock Text="{l:Tr Graphics.PresetHint}" Style="{StaticResource Hint}" Margin="0,4,0,0" />
+
+                    <TextBlock Text="{Binding ShiftText}" Style="{StaticResource Caption}" Foreground="{StaticResource Brush.AccentHover}" TextWrapping="Wrap"
+                               Margin="0,10,0,0" Visibility="{Binding HasShift, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding MenuPathText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0"
+                               Visibility="{Binding HasMenuPath, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding GuideNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Visibility="{Binding HasGuideNote, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{l:Tr Graphics.MediumConfidence}" Style="{StaticResource Caption}" Foreground="{StaticResource Brush.Warning}"
+                               TextWrapping="Wrap" Margin="0,6,0,0"
+                               Visibility="{Binding IsMediumConfidence, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- The advice -->
+            <Border x:Name="AdviceCard" Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="{Binding HasRows, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Graphics.Advice}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{l:Tr Graphics.AdviceHint}" Style="{StaticResource Hint}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type g:GraphicsRecommendation}">
+                                <Border BorderBrush="{StaticResource Brush.CardBorder}" BorderThickness="0,1,0,0" Padding="0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Why}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" Foreground="{StaticResource Brush.AccentHover}"
+                                                   TextWrapping="Wrap" VerticalAlignment="Top" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- The user's own notes for this game -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="{Binding HasGame, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Graphics.Notes}" Style="{StaticResource SectionTitle}" />
+                    <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                             MinHeight="80" MaxHeight="220" VerticalScrollBarVisibility="Auto" MaxLength="{Binding MaxNotesLength, Mode=OneTime}" />
+                    <TextBlock Text="{l:Tr Graphics.NotesHint}" Style="{StaticResource Hint}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Safety and display mode -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xEA18;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top"
+                               Foreground="{StaticResource Brush.Accent}" />
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock Text="{l:Tr Graphics.Safety}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                        <TextBlock Text="{l:Tr Graphics.SafetyText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        <TextBlock Text="{l:Tr Graphics.DisplayModeText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="{Binding SourceText}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="2,12,0,4" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

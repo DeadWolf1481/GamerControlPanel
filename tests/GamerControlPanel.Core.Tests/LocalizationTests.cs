@@ -178,6 +178,7 @@ public class LanguageFileTests
             .Concat(Enum.GetNames<Overlay.OverlayStatus>().Select(n => "OverlayState." + n))
             .Concat(Enum.GetNames<GpuVendorPreference>().Select(n => "GpuVendor." + n))
             .Concat(Enum.GetNames<BackgroundAppAction>().Select(n => "AppAction." + n))
+            .Concat(Enum.GetNames<HardwareTier>().Select(n => "HardwareTier." + n))
             .Concat(Enum.GetNames<Boost.BestModeItem>().Select(n => "BestMode.Item." + n))
             .Concat(Enum.GetNames<Boost.BestModeResult>().Select(n => "BestMode.Result." + n));
 

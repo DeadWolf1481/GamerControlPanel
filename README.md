@@ -9,8 +9,8 @@ back to Windows (about 3 MB in Task Manager while in the tray). Its window is dr
 not the GPU: it never shares the graphics card with your game (and uses ~45 MB instead of ~190 MB
 while open).
 
-> Status: **stage 6 of 8** (profiles, tray, TR/EN UI, game detection, display adjustments,
-> crosshair, FPS / temperature overlay, Best Mode). See the roadmap.
+> Status: **stage 7 of 8** (profiles, tray, TR/EN UI, game detection, display adjustments,
+> crosshair, FPS / temperature overlay, Best Mode, graphics tips). See the roadmap.
 
 ## Game Mode: "Best Mode" (one click, fully reversible)
 
@@ -36,6 +36,25 @@ while open).
 - Notifications are not changed by the app: Windows 11 silences them by itself while a game is
   played ("Do not disturb" → "when playing a game"); the page links to that setting.
 - After each run the page lists what was done, skipped or already set.
+
+## Graphics tips (shown only, never applied)
+
+- The Graphics Tips page shows, setting by setting, what to choose in a game's **own** settings
+  menu, with a short reason for each. The user makes the changes in the game. The app writes
+  nothing to any game file, game settings file or the game itself, so there is nothing for
+  anti-cheat to object to.
+- The advice follows the user's preference per game (*FPS first*, *Balanced*, *Quality first*,
+  stored in the game's profile) and the PC's level (*Entry*, *Mid*, *High*). A weaker PC moves
+  one step towards FPS; a stronger one gets the quality values for "Balanced".
+- The level is a rough guess from the graphics card model (read with DXGI, the standard Windows
+  adapter list), lowered when memory or the processor would hold games back. The user can pick
+  the level by hand. The hardware is read once, when the page is first opened.
+- Advice for the 10 built-in games and general tips for every other game:
+  [`src/GamerControlPanel.App/Data/graphics.json`](src/GamerControlPanel.App/Data/graphics.json),
+  with its source and review date. Setting names are as in each game's English menu; games
+  whose menus change often are marked "medium confidence". A `graphics.json` in a `Data` folder
+  next to the exe replaces the built-in one.
+- Each game profile has a notes field for what the user changed and what worked.
 
 ## Performance overlay (FPS, temperatures, usage)
 
@@ -103,6 +122,8 @@ while open).
   check every 2 seconds sees whether its window still exists; with no game, nothing runs.
 - Games with anti-cheat are never touched: no process access, no file writes, no priority
   changes.
+- No game's settings files are ever written (not even for games without anti-cheat): graphics
+  tips are only shown, the user applies them in the game.
 - Every system change is written to a restore journal *before* it is made and is reverted when
   the game closes, on exit, or on the next start after a crash.
 - Runs as a normal user. Features that need administrator rights say so and ask only when
@@ -164,7 +185,8 @@ Useful command-line options:
 src/GamerControlPanel.Core    UI-independent logic: models, storage, restore journal,
                               localization, process tuning, crosshair geometry,
                               sensors (LibreHardwareMonitor), FPS counter (ETW),
-                              Best Mode (power mode, priorities, app closing, cleanup)
+                              Best Mode (power mode, priorities, app closing, cleanup),
+                              hardware level (DXGI), graphics advice
 src/GamerControlPanel.App     WPF (MVVM) UI, tray icon, dark theme, language files
 tests/GamerControlPanel.Core.Tests
 installer/GamerControlPanel.iss   Inno Setup installer script
@@ -213,7 +235,7 @@ in a `Languages` folder next to `GamerControlPanel.exe`; it is loaded on start.
 4. ✅ Crosshair overlay
 5. ✅ FPS and temperature overlay
 6. ✅ Game mode and FPS boost (safe, reversible)
-7. Per-game graphics recommendations
+7. ✅ Per-game graphics recommendations (shown only)
 8. Performance overhead test and optimization
 
 ---
@@ -231,6 +253,10 @@ boştayken hiçbir şeyi yoklamaz.
   performans"a alır, seçtiğin arka plan uygulamalarının önceliğini düşürür veya kapatır, istersen
   geçici dosyaları temizler. Her değişiklik önce kaydedilir ve kapatınca geri alınır. Oyun profili
   isterse oyun açılınca kendiliğinden açılır. Anti-cheat'li oyunlara hiç dokunulmaz.
+- **Grafik Önerileri:** 10 oyun için (diğer oyunlara genel öneri) oyunun kendi ayar menüsünde
+  neyi seçmen gerektiğini, nedeniyle birlikte gösterir. Tercihin (FPS öncelikli / Dengeli / Kalite
+  öncelikli) ve bilgisayarının seviyesi (Giriş / Orta / Üst, elle de seçilebilir) dikkate alınır.
+  Uygulama oyun dosyalarına hiçbir şey yazmaz; ayarları oyunun içinden sen yaparsın, ban riski yok.
 - **İndirmek için:** Releases sayfasından `GamerControlPanel-Setup-vX.Y.Z.exe` dosyasını
   (yaklaşık 4 MB) indir, çift tıkla, kurulumu tamamla. Bilgisayarda .NET 10 yoksa kurulum onu
   Microsoft'tan bir kez indirir. SmartScreen uyarısı çıkarsa: **Ek bilgi → Yine de çalıştır**.

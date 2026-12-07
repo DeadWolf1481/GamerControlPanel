@@ -31,3 +31,8 @@ public partial class GameModeView : UserControl
 {
     public GameModeView() => InitializeComponent();
 }
+
+public partial class GraphicsView : UserControl
+{
+    public GraphicsView() => InitializeComponent();
+}
