@@ -27,5 +27,8 @@ public partial class AppSettings : ObservableObject
     /// <summary>Global shortcut that turns display adjustments off and on again. Empty: none.</summary>
     [ObservableProperty] private string _displayToggleHotkey = "Ctrl+Alt+F9";
 
+    /// <summary>Global shortcut that hides and shows the crosshair. Empty: none.</summary>
+    [ObservableProperty] private string _crosshairToggleHotkey = "Ctrl+Alt+F10";
+
     public void Normalize() => Language ??= "";
 }

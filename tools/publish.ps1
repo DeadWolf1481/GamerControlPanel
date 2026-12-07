@@ -52,8 +52,23 @@ $appExe = Join-Path $appDir 'GamerControlPanel.exe'
 Copy-Item $appExe (Join-Path $Output "GamerControlPanel-v$version-portable.exe")
 
 Write-Host 'Building the installer...'
-& $iscc /Qp "/DAppVersion=$version" "/DSourceExe=$appExe" "/O$Output" $installerScript
-if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed (exit code $LASTEXITCODE)." }
+# Compiled into a temporary folder first, with a few retries: antivirus software sometimes locks
+# the new setup file while Inno Setup is still writing its resources.
+$setupDir = Join-Path ([IO.Path]::GetTempPath()) ("gcp-setup-" + [Guid]::NewGuid().ToString('N'))
+$built = $false
+for ($attempt = 1; $attempt -le 4 -and -not $built; $attempt++) {
+    & $iscc /Qp "/DAppVersion=$version" "/DSourceExe=$appExe" "/O$setupDir" $installerScript
+    if ($LASTEXITCODE -eq 0) {
+        $built = $true
+    }
+    else {
+        Write-Host "Inno Setup attempt $attempt failed (exit code $LASTEXITCODE); retrying..."
+        Start-Sleep -Seconds (3 * $attempt)
+    }
+}
+if (-not $built) { throw 'Inno Setup failed. If this keeps happening, exclude the temp folder from antivirus scanning.' }
+Copy-Item (Join-Path $setupDir '*.exe') $Output -Force
+Remove-Item -Recurse -Force $setupDir
 
 Remove-Item -Recurse -Force $work
 

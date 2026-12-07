@@ -72,6 +72,29 @@ internal static class SmokeTest
 
             await File.WriteAllTextAsync(Path.Combine(outputDirectory, "display.txt"), $"preview state: {appliedState}");
 
+            // Crosshair: the "show on screen" test must create the click-through window and
+            // Windows must accept its pixels. Shown for ~0.3 s.
+            var overlay = host.Crosshair.Overlay;
+            profilePage.SelectedTab = 1;
+            host.Crosshair.ShowTest(new Core.Models.CrosshairSettings { Enabled = true });
+            await Task.Delay(300);
+            var crosshairShown = overlay.IsVisible && overlay.LastUpdateSucceeded;
+            var bounds = overlay.Window is { } w && w.TryGetBounds(out var bx, out var by, out var bw, out var bh) ? $"{bw}x{bh} at {bx},{by}" : "none";
+            await Capture(window, outputDirectory, "crosshair-test-status");
+            host.Crosshair.CancelTest();
+            await Task.Delay(100);
+            if (!crosshairShown)
+            {
+                throw new InvalidOperationException("The crosshair window could not be shown.");
+            }
+
+            if (overlay.IsVisible)
+            {
+                throw new InvalidOperationException("The crosshair stayed on screen after the test.");
+            }
+
+            await File.WriteAllTextAsync(Path.Combine(outputDirectory, "crosshair.txt"), $"crosshair window: {bounds}");
+
             // Memory with the window open on the dashboard, after it has settled.
             vm.SelectedNav = vm.NavItems[0];
             await Task.Delay(TimeSpan.FromSeconds(4));

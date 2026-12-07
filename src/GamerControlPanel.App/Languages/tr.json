@@ -92,7 +92,7 @@
     "ColorFilter.Tritanopia": "Tritanopi (mavi zayıflığı)",
     "ColorFilter.Grayscale": "Gri tonlama",
     "Crosshair.Enabled": "Crosshair'i göster",
-    "Crosshair.Warning": "Bazı rekabetçi platformlar ve turnuvalar crosshair overlay'lerine izin vermez. Oynadığın oyunun ve platformun kurallarını kontrol et.",
+    "Crosshair.Warning": "Bazı rekabetçi platformlar ve turnuvalar crosshair overlay'lerine izin vermez: oynadığın oyunun kurallarını kontrol et. Crosshair ayrı bir penceredir: kenarlıksız ve pencere modundaki oyunlarda görünür, özel tam ekranda görünmez.",
     "Crosshair.Shape": "Şekil",
     "Crosshair.Color": "Renk",
     "Crosshair.Size": "Boyut",
@@ -176,7 +176,7 @@
     "DisplayState.Suspended": "Kısayolla kapatıldı. Tekrar açmak için {0} tuşlarına bas.",
     "DisplayState.Applied": "Ekrana uygulanıyor.",
     "DisplayState.GammaFailed": "Ekran gamma ayarı değiştirilemedi. HDR açıkken veya bazı uzak/sanal ekranlarda böyle olur.",
-    "Profiles.NotAppliedYet": "Görüntü ayarları artık etkin. Crosshair, overlay, oyun modu ve grafik ayarları 4-7. aşamalarda gelecek.",
+    "Profiles.NotAppliedYet": "Görüntü ve crosshair ayarları artık etkin. Overlay, oyun modu ve grafik ayarları 5-7. aşamalarda gelecek.",
     "DisplayState.Off": "Bu profilde ekranda hiçbir şey değiştirilmiyor.",
     "Hotkey.Active": "{0}: görüntü ayarlarını kapatır ve açar (oyun içinde de çalışır).",
     "Settings.HotkeyHint": "Kutuya tıkla ve Ctrl, Alt, Shift veya Win içeren bir kombinasyona bas. Silmek için Backspace. Kısayollar klavye hook'u değil, RegisterHotKey kullanır.",
@@ -185,6 +185,16 @@
     "Settings.DisplayHotkey": "Görüntü ayarlarını aç/kapat",
     "Hotkey.Taken": "{0} başka bir program tarafından kullanılıyor: Ayarlar'dan başka bir kısayol seç.",
     "DisplayState.ColorFailed": "Parlaklık ve gamma uygulandı ama renk filtresi veya doygunluk uygulanamadı (Windows Büyüteç açık olabilir).",
-    "Display.Hint": "Parlaklık, kontrast, gamma ve gece modu ekranın gamma tablosuyla uygulanır: FPS maliyeti yok, her oyunda çalışır. Doygunluk ve renk filtreleri tam ekran renk matrisi kullanır (Windows renk filtreleri gibi): kenarlıksız veya pencere modundaki oyunlarda görünür, özel tam ekranda görünmez."
+    "Display.Hint": "Parlaklık, kontrast, gamma ve gece modu ekranın gamma tablosuyla uygulanır: FPS maliyeti yok, her oyunda çalışır. Doygunluk ve renk filtreleri tam ekran renk matrisi kullanır (Windows renk filtreleri gibi): kenarlıksız veya pencere modundaki oyunlarda görünür, özel tam ekranda görünmez.",
+    "CrosshairState.Off": "Bu profilde crosshair kapalı.",
+    "CrosshairState.Waiting": "Bu profilin oyunu öndeyken oyunun tam ortasında gösterilir.",
+    "CrosshairState.Visible": "Şu an oyunun üzerinde gösteriliyor.",
+    "CrosshairState.VisibleDesktop": "Masaüstü profili: ana ekranın ortasında her zaman gösterilir (uygulamanın tanımadığı oyunlar için işe yarar).",
+    "CrosshairState.Background": "Oyun arka planda olduğu için crosshair gizli.",
+    "CrosshairState.Suspended": "Kısayolla gizlendi. Tekrar göstermek için {0} tuşlarına bas.",
+    "CrosshairState.Testing": "Deneme: 5 saniye boyunca ekranın ortasında gösteriliyor.",
+    "Crosshair.Test": "Ekranda 5 sn göster",
+    "Hotkey.ActiveCrosshair": "{0}: crosshair'i gizler ve gösterir (oyun içinde de çalışır).",
+    "Settings.CrosshairHotkey": "Crosshair'i göster/gizle"
   }
 }

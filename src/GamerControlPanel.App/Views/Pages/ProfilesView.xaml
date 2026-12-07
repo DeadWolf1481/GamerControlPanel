@@ -106,7 +106,7 @@
                                                    VerticalAlignment="Top" Margin="0,1,10,0" />
                                         <StackPanel>
                                             <TextBlock Text="{Binding DisplayState.StatusText}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding DisplayState.HotkeyText}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding DisplayState.Shortcut.Text}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
@@ -120,6 +120,19 @@
                     <TabItem Header="{l:Tr Tab.Crosshair}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,0,10,0">
+                                <!-- When and where this profile's crosshair shows -->
+                                <Border CornerRadius="8" Padding="14,10" Margin="0,0,0,12" Background="{StaticResource Brush.AccentSoft}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="{l:Tr Crosshair.Test}" Command="{Binding TestCrosshairCommand}"
+                                                VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <TextBlock DockPanel.Dock="Left" Text="&#xE1D2;" Style="{StaticResource Glyph}" FontSize="16"
+                                                   VerticalAlignment="Top" Margin="0,1,10,0" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding CrosshairState.StatusText}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding CrosshairState.Shortcut.Text}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
                                 <Border Style="{StaticResource Card}">
                                     <ed:CrosshairEditor DataContext="{Binding Selected.Crosshair}" />
                                 </Border>

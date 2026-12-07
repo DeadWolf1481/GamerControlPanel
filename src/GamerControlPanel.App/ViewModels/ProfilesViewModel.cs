@@ -65,6 +65,12 @@ public sealed partial class ProfilesViewModel : ObservableObject
     /// <summary>Live status of the display adjustments (shown on the Display tab).</summary>
     public DisplayStateViewModel DisplayState { get; set; } = new();
 
+    /// <summary>Crosshair status of the selected profile (shown on the Crosshair tab).</summary>
+    public CrosshairStateViewModel CrosshairState { get; set; } = new();
+
+    /// <summary>Set by the app: shows a crosshair on screen for a few seconds.</summary>
+    public Action<CrosshairSettings>? TestCrosshairRequested { get; set; }
+
     /// <summary>The desktop profile, used while no game is running.</summary>
     public GameProfile DefaultProfile { get; }
 
@@ -171,6 +177,15 @@ public sealed partial class ProfilesViewModel : ObservableObject
         if (Selected is null || Selected == target)
         {
             Selected = Profiles[Math.Clamp(index - 1, 0, Profiles.Count - 1)];
+        }
+    }
+
+    [RelayCommand]
+    private void TestCrosshair()
+    {
+        if (Selected is { } profile)
+        {
+            TestCrosshairRequested?.Invoke(profile.Crosshair);
         }
     }
 

@@ -11,6 +11,7 @@ using GamerControlPanel.Core.Diagnostics;
 using GamerControlPanel.Core.Display;
 using GamerControlPanel.Core.Localization;
 using GamerControlPanel.Core.Models;
+using GamerControlPanel.Core.Overlay;
 using GamerControlPanel.Core.Platform;
 using GamerControlPanel.Core.Restore;
 using GamerControlPanel.Core.Storage;
@@ -36,12 +37,15 @@ internal sealed class AppHost : IDisposable
     private readonly IDialogService _dialogs = new DialogService();
 
     private const int DisplayHotkeyId = 1;
+    private const int CrosshairHotkeyId = 2;
 
     private readonly GameCatalog _games;
     private readonly GameWatcher _watcher;
     private readonly SessionViewModel _session;
     private readonly DisplayStateViewModel _displayState = new();
     private readonly DisplayCoordinator _display;
+    private readonly CrosshairStateViewModel _crosshairState = new();
+    private readonly CrosshairCoordinator _crosshair;
 
     private HotkeyService? _hotkeys;
     private TrayIcon? _tray;
@@ -81,26 +85,35 @@ internal sealed class AppHost : IDisposable
         _watcher.GameStopped += OnGameStopped;
 
         var load = new AppLoadViewModel();
-        var profiles = new ProfilesViewModel(new ProfileRepository(_paths), _dialogs) { DisplayState = _displayState };
+        var profiles = new ProfilesViewModel(new ProfileRepository(_paths), _dialogs)
+        {
+            DisplayState = _displayState,
+            CrosshairState = _crosshairState,
+        };
         _session = new SessionViewModel(profiles.DefaultProfile);
         _mainViewModel = new MainViewModel(
             new DashboardViewModel(_session, load),
             profiles,
             new GamesViewModel(_games, profiles, _session, _dialogs),
-            new SettingsViewModel(_settings, _paths, _displayState),
+            new SettingsViewModel(_settings, _paths, _displayState, _crosshairState),
             load);
         _display = new DisplayCoordinator(displayController, _session, _mainViewModel, _displayState);
+        _crosshair = new CrosshairCoordinator(new CrosshairOverlay(), _session, _watcher, profiles, _crosshairState, MainWindowHandle);
+        profiles.TestCrosshairRequested = _crosshair.ShowTest;
     }
 
     public MainViewModel MainViewModel => _mainViewModel;
 
     public DisplayStateViewModel DisplayState => _displayState;
 
+    public CrosshairCoordinator Crosshair => _crosshair;
+
     public void Start()
     {
         if (_arguments.SmokeTestDirectory is { } smokeDir)
         {
             _display.Start(); // exercised by the smoke test (live preview check)
+            _crosshair.Start();
             _ = SmokeTest.RunAsync(this, smokeDir);
             return;
         }
@@ -131,10 +144,19 @@ internal sealed class AppHost : IDisposable
             {
                 _display.ToggleSuspended();
             }
+            else if (id == CrosshairHotkeyId)
+            {
+                _crosshair.ToggleSuspended();
+            }
         };
-        _hotkeys.DisplayChanged += (_, _) => _display.OnDisplayChanged();
-        RegisterDisplayHotkey();
+        _hotkeys.DisplayChanged += (_, _) =>
+        {
+            _display.OnDisplayChanged();
+            _crosshair.OnDisplayChanged();
+        };
+        RegisterHotkeys();
         _display.Start(); // applies the active profile's display settings
+        _crosshair.Start();
 
         if (_arguments.StartInTray || _settings.Current.StartMinimized)
         {
@@ -186,6 +208,7 @@ internal sealed class AppHost : IDisposable
     {
         _watcher.Stop();
         _display.Dispose();  // screen back to its original gamma and colors
+        _crosshair.Dispose(); // crosshair window closed
         _hotkeys?.Dispose();
         _hotkeys = null;
         _mainViewModel.Profiles.FlushPendingSaves();
@@ -276,8 +299,8 @@ internal sealed class AppHost : IDisposable
             _window.Close();
         }
 
-        // The display coordinator follows ActiveProfile by itself (gamma, colors).
-        // Stages 4-6 add crosshair, overlay and boost here.
+        // The display and crosshair coordinators follow ActiveProfile by themselves.
+        // Stages 5-6 add the performance overlay and boost here.
     }
 
     private void OnGameStopped(object? sender, GameSession session)
@@ -286,8 +309,8 @@ internal sealed class AppHost : IDisposable
         _session.ActiveProfile = _mainViewModel.Profiles.DefaultProfile;
         UpdateTrayTooltip();
 
-        // The display coordinator switches back to the desktop profile by itself.
-        // Stages 4-6 revert crosshair, overlay and boost here.
+        // The display and crosshair coordinators switch back to the desktop profile by themselves.
+        // Stages 5-6 revert the performance overlay and boost here.
     }
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
@@ -301,34 +324,44 @@ internal sealed class AppHost : IDisposable
                 _watcher.Stop();
                 break;
             case nameof(AppSettings.DisplayToggleHotkey):
-                RegisterDisplayHotkey();
+            case nameof(AppSettings.CrosshairToggleHotkey):
+                RegisterHotkeys();
                 break;
         }
     }
 
-    private void RegisterDisplayHotkey()
+    private void RegisterHotkeys()
+    {
+        RegisterHotkey(DisplayHotkeyId, _settings.Current.DisplayToggleHotkey, _displayState.Shortcut);
+        RegisterHotkey(CrosshairHotkeyId, _settings.Current.CrosshairToggleHotkey, _crosshairState.Shortcut);
+    }
+
+    private void RegisterHotkey(int id, string text, HotkeyStatusViewModel status)
     {
         if (_hotkeys is null)
         {
             return;
         }
 
-        if (Hotkey.TryParse(_settings.Current.DisplayToggleHotkey, out var hotkey))
+        if (Hotkey.TryParse(text, out var hotkey))
         {
-            _displayState.Hotkey = hotkey.ToString();
-            _displayState.HotkeyFailed = !_hotkeys.Register(DisplayHotkeyId, hotkey);
-            if (_displayState.HotkeyFailed)
+            status.Hotkey = hotkey.ToString();
+            status.Failed = !_hotkeys.Register(id, hotkey);
+            if (status.Failed)
             {
                 Log.Warn($"Shortcut {hotkey} is already used by another program.");
             }
         }
         else
         {
-            _hotkeys.Unregister(DisplayHotkeyId);
-            _displayState.Hotkey = "";
-            _displayState.HotkeyFailed = false;
+            _hotkeys.Unregister(id);
+            status.Hotkey = "";
+            status.Failed = false;
         }
     }
+
+    private IntPtr MainWindowHandle() =>
+        _window is null ? IntPtr.Zero : new System.Windows.Interop.WindowInteropHelper(_window).Handle;
 
     private void UpdateTrayTooltip()
     {

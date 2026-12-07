@@ -9,8 +9,20 @@ back to Windows (about 3 MB in Task Manager while in the tray). Its window is dr
 not the GPU: it never shares the graphics card with your game (and uses ~45 MB instead of ~190 MB
 while open).
 
-> Status: **stage 3 of 8** (profiles, tray, TR/EN UI, game detection, display adjustments).
-> See the roadmap.
+> Status: **stage 4 of 8** (profiles, tray, TR/EN UI, game detection, display adjustments,
+> crosshair). See the roadmap.
+
+## Crosshair
+
+- A separate, always-on-top, click-through window that never takes focus (no injection). It
+  is drawn once when a setting changes (pure C# anti-aliased rasterizer) and then costs nothing.
+- A game profile's crosshair shows only while that game is in front, at the center of the
+  game's window; Alt+Tab to another app hides it. The desktop profile's crosshair shows in the
+  middle of the main screen all the time (for games the app does not recognize).
+- **Ctrl+Alt+F10** (changeable) hides and shows it; "Show on screen for 5 s" tests it without a
+  game. The settings preview uses real screen pixels, so it matches the game at any Windows
+  display scaling.
+- Shows in borderless and windowed games, not in exclusive fullscreen.
 
 ## Display adjustments
 
@@ -131,7 +143,7 @@ in a `Languages` folder next to `GamerControlPanel.exe`; it is loaded on start.
 1. ✅ Skeleton and profile system
 2. ✅ Game list and detection (built-in list + custom games)
 3. ✅ Brightness / gamma / color filters
-4. Crosshair overlay
+4. ✅ Crosshair overlay
 5. FPS and temperature overlay
 6. Game mode and FPS boost (safe, reversible)
 7. Per-game graphics recommendations

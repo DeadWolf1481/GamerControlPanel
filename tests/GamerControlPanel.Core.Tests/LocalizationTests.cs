@@ -173,7 +173,8 @@ public class LanguageFileTests
             .Concat(Enum.GetNames<OverlayPosition>().Select(n => "OverlayPosition." + n))
             .Concat(Enum.GetNames<GraphicsPreset>().Select(n => "GraphicsPreset." + n))
             .Concat(Enum.GetNames<GamePriorityLevel>().Select(n => "GamePriority." + n))
-            .Concat(Enum.GetNames<Storage.AddGameError>().Where(n => n != "None").Select(n => "Games.Error." + n));
+            .Concat(Enum.GetNames<Storage.AddGameError>().Where(n => n != "None").Select(n => "Games.Error." + n))
+            .Concat(Enum.GetNames<Overlay.CrosshairStatus>().Select(n => "CrosshairState." + n));
 
         var missing = expected.Where(k => !english.ContainsKey(k)).ToList();
         Assert.True(missing.Count == 0, "Missing labels: " + string.Join(", ", missing));

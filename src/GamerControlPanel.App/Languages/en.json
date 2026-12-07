@@ -92,7 +92,7 @@
     "ColorFilter.Tritanopia": "Tritanopia (blue-weak)",
     "ColorFilter.Grayscale": "Grayscale",
     "Crosshair.Enabled": "Show crosshair",
-    "Crosshair.Warning": "Some competitive platforms and tournaments do not allow crosshair overlays. Check the rules of the game and platform you play on.",
+    "Crosshair.Warning": "Some competitive platforms and tournaments do not allow crosshair overlays: check the rules of the game you play. The crosshair is a separate window: it shows in borderless and windowed games, not in exclusive fullscreen.",
     "Crosshair.Shape": "Shape",
     "Crosshair.Color": "Color",
     "Crosshair.Size": "Size",
@@ -176,7 +176,7 @@
     "DisplayState.Suspended": "Turned off with the shortcut. Press {0} to turn it back on.",
     "DisplayState.Applied": "Applied to the screen.",
     "DisplayState.GammaFailed": "The screen gamma could not be changed. This happens when HDR is on, or on some remote or virtual displays.",
-    "Profiles.NotAppliedYet": "Display settings take effect now. Crosshair, overlay, game mode and graphics settings arrive in stages 4-7.",
+    "Profiles.NotAppliedYet": "Display and crosshair settings take effect now. Overlay, game mode and graphics settings arrive in stages 5-7.",
     "DisplayState.Off": "Nothing is changed on screen for this profile.",
     "Hotkey.Active": "{0} turns display adjustments off and on (works in games too).",
     "Settings.HotkeyHint": "Click the box and press a combination with Ctrl, Alt, Shift or Win. Backspace clears it. Shortcuts use RegisterHotKey, not a keyboard hook.",
@@ -185,6 +185,16 @@
     "Settings.DisplayHotkey": "Display adjustments on/off",
     "Hotkey.Taken": "{0} is used by another program: pick another shortcut in Settings.",
     "DisplayState.ColorFailed": "Brightness and gamma are applied, but the color filter or saturation could not be (is Windows Magnifier open?).",
-    "Display.Hint": "Brightness, contrast, gamma and night mode use the screen's gamma ramp: no FPS cost, works in every game. Saturation and color filters use a full-screen color matrix (like Windows' color filters): visible in borderless or windowed games, not in exclusive fullscreen."
+    "Display.Hint": "Brightness, contrast, gamma and night mode use the screen's gamma ramp: no FPS cost, works in every game. Saturation and color filters use a full-screen color matrix (like Windows' color filters): visible in borderless or windowed games, not in exclusive fullscreen.",
+    "CrosshairState.Off": "Crosshair is off in this profile.",
+    "CrosshairState.Waiting": "Shows in the middle of the game while this profile's game is in front.",
+    "CrosshairState.Visible": "Shown over the game now.",
+    "CrosshairState.VisibleDesktop": "Desktop profile: always shown in the middle of the main screen (handy for games the app does not recognize).",
+    "CrosshairState.Background": "The game is in the background, so the crosshair is hidden.",
+    "CrosshairState.Suspended": "Hidden with the shortcut. Press {0} to show it again.",
+    "CrosshairState.Testing": "Test: shown in the middle of the screen for 5 seconds.",
+    "Crosshair.Test": "Show on screen for 5 s",
+    "Hotkey.ActiveCrosshair": "{0} hides and shows the crosshair (works in games too).",
+    "Settings.CrosshairHotkey": "Crosshair on/off"
   }
 }

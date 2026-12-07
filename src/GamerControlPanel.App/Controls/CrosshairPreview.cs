@@ -42,9 +42,15 @@ public sealed class CrosshairPreview : FrameworkElement
         var fill = new SolidColorBrush(Color.FromRgb(rgb.R, rgb.G, rgb.B));
         fill.Freeze();
 
-        var centerX = (int)Math.Round(ActualWidth / 2) + settings.OffsetX;
-        var centerY = (int)Math.Round(ActualHeight / 2) + settings.OffsetY;
+        // Sizes are physical pixels, like the in-game overlay: undo the Windows display scaling
+        // (at 125 % a 20 px crosshair would otherwise look 25 % bigger here than in the game).
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var widthPx = ActualWidth * dpi.DpiScaleX;
+        var heightPx = ActualHeight * dpi.DpiScaleY;
+        var centerX = (int)Math.Round(widthPx / 2) + settings.OffsetX;
+        var centerY = (int)Math.Round(heightPx / 2) + settings.OffsetY;
 
+        dc.PushTransform(new ScaleTransform(1 / dpi.DpiScaleX, 1 / dpi.DpiScaleY));
         dc.PushOpacity(settings.Opacity / 100.0);
         foreach (var shape in CrosshairGeometry.Build(settings, centerX, centerY))
         {
@@ -66,7 +72,8 @@ public sealed class CrosshairPreview : FrameworkElement
             }
         }
 
-        dc.Pop();
+        dc.Pop(); // opacity
+        dc.Pop(); // scale
     }
 
     private static Point CenterOf(Rect r) => new(r.X + r.Width / 2, r.Y + r.Height / 2);

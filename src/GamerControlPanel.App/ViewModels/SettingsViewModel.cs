@@ -16,11 +16,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly SettingsService _settings;
     private readonly AppPaths _paths;
 
-    public SettingsViewModel(SettingsService settings, AppPaths paths, DisplayStateViewModel displayState)
+    public SettingsViewModel(SettingsService settings, AppPaths paths, DisplayStateViewModel displayState, CrosshairStateViewModel crosshairState)
     {
         _settings = settings;
         _paths = paths;
         DisplayState = displayState;
+        CrosshairState = crosshairState;
 
         var languages = new List<OptionItem<string>> { new("", () => Localizer.Get("Settings.LanguageAuto")) };
         languages.AddRange(Localizer.Instance.Available.Select(l => new OptionItem<string>(l.Code, () => l.Name)));
@@ -33,6 +34,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     /// <summary>Shows whether the display shortcut could be registered.</summary>
     public DisplayStateViewModel DisplayState { get; }
+
+    /// <summary>Shows whether the crosshair shortcut could be registered.</summary>
+    public CrosshairStateViewModel CrosshairState { get; }
 
     public IReadOnlyList<OptionItem<string>> Languages { get; }
 

@@ -60,6 +60,12 @@ public sealed class GameWatcher : IDisposable
 
     public event EventHandler<GameSession>? GameStopped;
 
+    /// <summary>Any window came to the foreground (used to hide overlays when the game is behind).</summary>
+    public event EventHandler<IntPtr>? ForegroundChanged;
+
+    /// <summary>The running game replaced its window (overlays re-position).</summary>
+    public event EventHandler<GameSession>? GameWindowChanged;
+
     public GameSession? Current { get; private set; }
 
     public bool IsStarted { get; private set; }
@@ -186,6 +192,7 @@ public sealed class GameWatcher : IDisposable
         if (window != IntPtr.Zero)
         {
             session.Window = window;
+            GameWindowChanged?.Invoke(this, session);
         }
     }
 
@@ -228,6 +235,7 @@ public sealed class GameWatcher : IDisposable
         try
         {
             OnForegroundChanged(window);
+            ForegroundChanged?.Invoke(this, window);
         }
         catch (Exception ex)
         {

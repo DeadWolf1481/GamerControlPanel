@@ -48,8 +48,17 @@
                         <TextBlock Text="{l:Tr Settings.DisplayHotkey}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap" />
                         <c:HotkeyBox Grid.Column="1" Hotkey="{Binding Settings.DisplayToggleHotkey}" />
                     </Grid>
-                    <TextBlock Text="{Binding DisplayState.HotkeyText}" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap" />
-                    <TextBlock Text="{l:Tr Settings.HotkeyHint}" Style="{StaticResource Hint}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding DisplayState.Shortcut.Text}" Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="220" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Tr Settings.CrosshairHotkey}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap" />
+                        <c:HotkeyBox Grid.Column="1" Hotkey="{Binding Settings.CrosshairToggleHotkey}" />
+                    </Grid>
+                    <TextBlock Text="{Binding CrosshairState.Shortcut.Text}" Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <TextBlock Text="{l:Tr Settings.HotkeyHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
                 </StackPanel>
             </Border>
 
