@@ -12,6 +12,11 @@ public partial class ProfilesView : UserControl
     public ProfilesView() => InitializeComponent();
 }
 
+public partial class GamesView : UserControl
+{
+    public GamesView() => InitializeComponent();
+}
+
 public partial class SettingsView : UserControl
 {
     public SettingsView() => InitializeComponent();

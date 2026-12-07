@@ -28,6 +28,16 @@
 
             <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
+                    <TextBlock Text="{l:Tr Settings.Games}" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Content="{l:Tr Settings.GameDetection}" IsChecked="{Binding Settings.GameDetectionEnabled}" />
+                    <CheckBox Content="{l:Tr Settings.CloseOnGameStart}" IsChecked="{Binding Settings.CloseWindowOnGameStart}"
+                              IsEnabled="{Binding Settings.GameDetectionEnabled}" />
+                    <TextBlock Text="{l:Tr Settings.GameDetectionHint}" Style="{StaticResource Hint}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
                     <TextBlock Text="{l:Tr Settings.Data}" Style="{StaticResource SectionTitle}" />
                     <TextBlock Text="{l:Tr Settings.DataFolder}" Style="{StaticResource Caption}" />
                     <DockPanel Margin="0,6,0,0">

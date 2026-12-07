@@ -6,18 +6,15 @@ namespace GamerControlPanel.App.ViewModels;
 
 public sealed class DashboardViewModel : ObservableObject
 {
-    public DashboardViewModel(ProfilesViewModel profiles, AppLoadViewModel load)
+    public DashboardViewModel(SessionViewModel session, AppLoadViewModel load)
     {
-        Profiles = profiles;
+        Session = session;
         Load = load;
     }
 
-    public ProfilesViewModel Profiles { get; }
+    public SessionViewModel Session { get; }
 
     public AppLoadViewModel Load { get; }
-
-    /// <summary>Until game detection exists (stage 2) the desktop profile is always active.</summary>
-    public GameProfile ActiveProfile => Profiles.DefaultProfile;
 
     public bool IsElevated => Elevation.IsElevated;
 }
@@ -26,7 +23,12 @@ public sealed partial class MainViewModel : ObservableObject
 {
     [ObservableProperty] private NavItem _selectedNav;
 
-    public MainViewModel(DashboardViewModel dashboard, ProfilesViewModel profiles, SettingsViewModel settings, AppLoadViewModel load)
+    public MainViewModel(
+        DashboardViewModel dashboard,
+        ProfilesViewModel profiles,
+        GamesViewModel games,
+        SettingsViewModel settings,
+        AppLoadViewModel load)
     {
         Profiles = profiles;
         Load = load;
@@ -34,13 +36,14 @@ public sealed partial class MainViewModel : ObservableObject
         [
             new NavItem("Nav.Dashboard", "", dashboard),
             new NavItem("Nav.Profiles", "", profiles),
-            new NavItem("Nav.Games", "", new PlaceholderViewModel("Nav.Games", 2)),
+            new NavItem("Nav.Games", "", games),
             new NavItem("Nav.GameMode", "", new PlaceholderViewModel("Nav.GameMode", 6)),
             new NavItem("Nav.Graphics", "", new PlaceholderViewModel("Nav.Graphics", 7)),
             new NavItem("Nav.PerfTest", "", new PlaceholderViewModel("Nav.PerfTest", 8)),
             new NavItem("Nav.Settings", "", settings),
         ];
         _selectedNav = NavItems[0];
+        games.OpenProfileRequested = ShowProfile;
     }
 
     public IReadOnlyList<NavItem> NavItems { get; }
@@ -54,4 +57,11 @@ public sealed partial class MainViewModel : ObservableObject
     public void OnWindowOpened() => Load.Start();
 
     public void OnWindowClosed() => Load.Stop();
+
+    /// <summary>Opens the Profiles page with <paramref name="profile"/> selected.</summary>
+    public void ShowProfile(GameProfile profile)
+    {
+        Profiles.Selected = profile;
+        SelectedNav = NavItems.First(n => n.Page == Profiles);
+    }
 }

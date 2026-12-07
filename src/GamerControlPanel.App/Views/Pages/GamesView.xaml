@@ -1,0 +1,107 @@
+<UserControl x:Class="GamerControlPanel.App.Views.Pages.GamesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GamerControlPanel.App.Localization"
+             x:Name="Root">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,8,0">
+            <TextBlock Text="{l:Tr Games.Title}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Tr Games.Subtitle}" Style="{StaticResource PageSubtitle}" />
+
+            <!-- Add your own game -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Games.AddTitle}" Style="{StaticResource SectionTitle}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="{l:Tr Games.Exe}" Style="{StaticResource FieldLabel}" />
+                        <TextBox Grid.Column="1" Text="{Binding NewExePath, Mode=OneWay}" IsReadOnly="True" />
+                        <Button Grid.Column="2" Content="{l:Tr Games.Browse}" Command="{Binding BrowseCommand}" Margin="10,0,0,0" />
+
+                        <TextBlock Grid.Row="1" Text="{l:Tr Games.Name}" Style="{StaticResource FieldLabel}" Margin="0,10,0,0" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" MaxLength="64"
+                                 Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock Grid.Row="2" Text="{l:Tr Games.AntiCheat}" Style="{StaticResource FieldLabel}" Margin="0,10,0,0" />
+                        <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" HorizontalAlignment="Left" MinWidth="300"
+                                  ItemsSource="{x:Static l:Options.AntiCheatChoices}"
+                                  SelectedValuePath="Value" SelectedValue="{Binding NewHasAntiCheat}" />
+                    </Grid>
+                    <TextBlock Text="{l:Tr Games.AntiCheatHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="{l:Tr Games.Add}" Command="{Binding AddGameCommand}" Style="{StaticResource AccentButton}" />
+                        <TextBlock Text="{Binding AddError}" Foreground="{StaticResource Brush.Danger}" VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Known games -->
+            <TextBlock Text="{l:Tr Games.ListTitle}" Style="{StaticResource SectionTitle}" Margin="0,20,0,6" />
+            <TextBlock Text="{l:Tr Games.DetectionHint}" Style="{StaticResource Hint}" />
+            <ItemsControl ItemsSource="{Binding Games}" Margin="0,6,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE7FC;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Center"
+                                           Foreground="{StaticResource Brush.Accent}" Margin="2,0,14,0" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Border Style="{StaticResource Badge}" Background="#1F3A2A"
+                                                Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="{l:Tr Games.Running}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.Success}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Badge}" Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="{l:Tr Games.Custom}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.AccentHover}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Badge}" Background="{StaticResource Brush.WarningSoft}"
+                                                Visibility="{Binding AntiCheat, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.Warning}">
+                                                <Run Text="{l:Tr Games.AntiCheatBadge}" /><Run Text=" " /><Run Text="{Binding AntiCheatName, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </Border>
+                                        <Border Style="{StaticResource Badge}" Background="{StaticResource Brush.Hover}"
+                                                Visibility="{Binding NoAntiCheat, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="{l:Tr Games.NoAntiCheat}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.TextSecondary}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Badge}" Background="{StaticResource Brush.Hover}"
+                                                Visibility="{Binding LowConfidence, Converter={StaticResource BoolToVisibility}}"
+                                                ToolTip="{Binding Note}">
+                                            <TextBlock Text="{l:Tr Games.Unconfirmed}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.TextSecondary}" />
+                                        </Border>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding ExecutablesText}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="{l:Tr Games.OpenProfile}" Padding="12,6"
+                                            Command="{Binding DataContext.OpenProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    <Button Content="{l:Tr Games.Remove}" Style="{StaticResource DangerButton}" Padding="12,6" Margin="8,0,0,0"
+                                            Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}"
+                                            Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{Binding SourceText}" Style="{StaticResource Hint}" Margin="0,4,0,0" ToolTip="{Binding SourceDetails}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

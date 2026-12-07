@@ -18,5 +18,11 @@ public partial class AppSettings : ObservableObject
 
     [ObservableProperty] private bool _trayHintShown;
 
+    /// <summary>Recognize running games and switch to their profile.</summary>
+    [ObservableProperty] private bool _gameDetectionEnabled = true;
+
+    /// <summary>Close the main window when a game starts, so nothing is drawn while playing.</summary>
+    [ObservableProperty] private bool _closeWindowOnGameStart = true;
+
     public void Normalize() => Language ??= "";
 }

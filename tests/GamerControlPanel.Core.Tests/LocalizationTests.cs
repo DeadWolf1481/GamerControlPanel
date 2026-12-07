@@ -152,7 +152,8 @@ public class LanguageFileTests
                 foreach (Match match in pattern.Matches(text))
                 {
                     var key = match.Groups[1].Value;
-                    if (!key.Contains('{') && !english.ContainsKey(key))
+                    // Keys ending in "." are prefixes completed at runtime (checked by the enum test).
+                    if (!key.Contains('{') && !key.EndsWith('.') && !english.ContainsKey(key))
                     {
                         missing.Add($"{Path.GetFileName(file)}: {key}");
                     }
@@ -171,7 +172,8 @@ public class LanguageFileTests
             .Concat(Enum.GetNames<CrosshairShape>().Select(n => "CrosshairShape." + n))
             .Concat(Enum.GetNames<OverlayPosition>().Select(n => "OverlayPosition." + n))
             .Concat(Enum.GetNames<GraphicsPreset>().Select(n => "GraphicsPreset." + n))
-            .Concat(Enum.GetNames<GamePriorityLevel>().Select(n => "GamePriority." + n));
+            .Concat(Enum.GetNames<GamePriorityLevel>().Select(n => "GamePriority." + n))
+            .Concat(Enum.GetNames<Storage.AddGameError>().Where(n => n != "None").Select(n => "Games.Error." + n));
 
         var missing = expected.Where(k => !english.ContainsKey(k)).ToList();
         Assert.True(missing.Count == 0, "Missing labels: " + string.Join(", ", missing));

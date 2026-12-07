@@ -37,6 +37,19 @@
                                             Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock Text="{l:Tr Profiles.DefaultBadge}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.AccentHover}" />
                                     </Border>
+                                    <!-- Gamepad icon for profiles that belong to a game -->
+                                    <TextBlock DockPanel.Dock="Left" Text="&#xE7FC;" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"
+                                               Foreground="{StaticResource Brush.TextSecondary}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding GameId}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 </DockPanel>
                             </DataTemplate>

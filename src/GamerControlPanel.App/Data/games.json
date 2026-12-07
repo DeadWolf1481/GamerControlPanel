@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-07",
+  "source": "Process names as commonly found in each game's install folder, compiled on the date above. They were not re-checked against fresh installs: entries with confidence \"low\" especially need confirmation. Anti-cheat names are the publicly announced systems.",
+  "games": [
+    {
+      "id": "roblox",
+      "name": "Roblox",
+      "executables": [ "RobloxPlayerBeta.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Hyperion",
+      "confidence": "high"
+    },
+    {
+      "id": "pubg",
+      "name": "PUBG: Battlegrounds",
+      "executables": [ "TslGame.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "BattlEye",
+      "confidence": "high"
+    },
+    {
+      "id": "lol",
+      "name": "League of Legends",
+      "executables": [ "League of Legends.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Vanguard",
+      "confidence": "high",
+      "note": "Matches the in-match game process, not the launcher (LeagueClient.exe)."
+    },
+    {
+      "id": "valorant",
+      "name": "Valorant",
+      "executables": [ "VALORANT-Win64-Shipping.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Vanguard",
+      "confidence": "high"
+    },
+    {
+      "id": "cs2",
+      "name": "Counter-Strike 2",
+      "executables": [ "cs2.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "VAC",
+      "confidence": "high"
+    },
+    {
+      "id": "fortnite",
+      "name": "Fortnite",
+      "executables": [ "FortniteClient-Win64-Shipping.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat / BattlEye",
+      "confidence": "high"
+    },
+    {
+      "id": "gtav",
+      "name": "Grand Theft Auto V",
+      "executables": [ "GTA5.exe", "GTA5_Enhanced.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "BattlEye",
+      "confidence": "low",
+      "note": "GTA5_Enhanced.exe (Enhanced edition, 2025) is not confirmed yet."
+    },
+    {
+      "id": "minecraft",
+      "name": "Minecraft",
+      "executables": [ "javaw.exe", "Minecraft.Windows.exe" ],
+      "windowTitleContains": "Minecraft",
+      "antiCheat": false,
+      "confidence": "low",
+      "note": "Java edition runs as javaw.exe like any Java program, so the window title must contain \"Minecraft\". The Bedrock exe name is not confirmed yet."
+    },
+    {
+      "id": "apex",
+      "name": "Apex Legends",
+      "executables": [ "r5apex.exe", "r5apex_dx12.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat",
+      "confidence": "low",
+      "note": "r5apex_dx12.exe (DirectX 12 mode) is not confirmed yet."
+    },
+    {
+      "id": "dota2",
+      "name": "Dota 2",
+      "executables": [ "dota2.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "VAC",
+      "confidence": "high"
+    }
+  ]
+}

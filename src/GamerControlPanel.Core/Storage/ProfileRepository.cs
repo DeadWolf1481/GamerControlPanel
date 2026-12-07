@@ -29,6 +29,22 @@ public sealed partial class ProfileRepository
 
     public static GameProfile CreateNew(string name) => new() { Id = NewId(), Name = name };
 
+    /// <summary>
+    /// A fresh profile for a game (all features off until the user turns them on), with id
+    /// "g-&lt;gameId&gt;" unless that id is already taken.
+    /// </summary>
+    public static GameProfile CreateForGame(string gameId, string gameName, IEnumerable<string> existingIds)
+    {
+        var id = "g-" + gameId;
+        if (!IsValidId(id) || existingIds.Contains(id, StringComparer.Ordinal))
+        {
+            id = NewId();
+        }
+
+        var name = gameName.Length > GameProfile.MaxNameLength ? gameName[..GameProfile.MaxNameLength] : gameName;
+        return new GameProfile { Id = id, Name = name, GameId = gameId };
+    }
+
     public static GameProfile Duplicate(GameProfile source, string name)
     {
         var copy = JsonFile.Clone(source);

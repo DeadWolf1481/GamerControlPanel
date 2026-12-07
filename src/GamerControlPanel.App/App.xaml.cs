@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 
 namespace GamerControlPanel.App;
 
@@ -10,6 +12,15 @@ public partial class App : Application
     {
         base.OnStartup(e);
         var arguments = AppArguments.Parse(e.Args);
+
+        // The UI is drawn by the CPU instead of the GPU (Direct3D). A Direct3D device makes the
+        // graphics driver reserve a lot of memory inside our process, and it would share the GPU
+        // with the game. Our UI is simple and mostly static, so software drawing is cheap.
+        // GCP_HARDWARE_RENDERING=1 switches back (for comparisons in the performance test).
+        if (Environment.GetEnvironmentVariable("GCP_HARDWARE_RENDERING") != "1")
+        {
+            RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+        }
 
         if (arguments.Exit)
         {

@@ -6,6 +6,7 @@ using GamerControlPanel.App.Services;
 using GamerControlPanel.App.Tray;
 using GamerControlPanel.App.ViewModels;
 using GamerControlPanel.App.Views;
+using GamerControlPanel.Core.Detection;
 using GamerControlPanel.Core.Diagnostics;
 using GamerControlPanel.Core.Localization;
 using GamerControlPanel.Core.Platform;
@@ -32,9 +33,14 @@ internal sealed class AppHost : IDisposable
     private readonly MainViewModel _mainViewModel;
     private readonly IDialogService _dialogs = new DialogService();
 
+    private readonly GameCatalog _games;
+    private readonly GameWatcher _watcher;
+    private readonly SessionViewModel _session;
+
     private TrayIcon? _tray;
     private MainWindow? _window;
     private bool _exiting;
+    private bool _closingForGame;
 
     public AppHost(App app, AppArguments arguments)
     {
@@ -58,11 +64,19 @@ internal sealed class AppHost : IDisposable
         _restore = new RestoreCoordinator(new RestoreJournal(_paths.RestoreJournalFile), []);
         RecoverPreviousSession();
 
+        _games = new GameCatalog(_paths.CustomGamesFile);
+        LoadBuiltInGames(_games);
+        _watcher = new GameWatcher(_games, new WindowsDesktopInspector());
+        _watcher.GameStarted += OnGameStarted;
+        _watcher.GameStopped += OnGameStopped;
+
         var load = new AppLoadViewModel();
         var profiles = new ProfilesViewModel(new ProfileRepository(_paths), _dialogs);
+        _session = new SessionViewModel(profiles.DefaultProfile);
         _mainViewModel = new MainViewModel(
-            new DashboardViewModel(profiles, load),
+            new DashboardViewModel(_session, load),
             profiles,
+            new GamesViewModel(_games, profiles, _session, _dialogs),
             new SettingsViewModel(_settings, _paths),
             load);
     }
@@ -86,9 +100,15 @@ internal sealed class AppHost : IDisposable
         _tray = new TrayIcon(Localizer.Get("App.Title"));
         _tray.OpenRequested += (_, _) => ShowMainWindow();
         _tray.ExitRequested += (_, _) => Exit();
-        Localizer.Instance.LanguageChanged += (_, _) => _tray?.SetTooltip(Localizer.Get("App.Title"));
+        Localizer.Instance.LanguageChanged += (_, _) => UpdateTrayTooltip();
         SingleInstance.ListenForActivation(() => _app.Dispatcher.BeginInvoke(ShowMainWindow));
         SingleInstance.ListenForExit(() => _app.Dispatcher.BeginInvoke(Exit));
+
+        _settings.Current.PropertyChanged += OnSettingsChanged;
+        if (_settings.Current.GameDetectionEnabled)
+        {
+            _watcher.Start(); // must run on the UI thread: it uses the window message loop
+        }
 
         if (_arguments.StartInTray || _settings.Current.StartMinimized)
         {
@@ -137,6 +157,7 @@ internal sealed class AppHost : IDisposable
 
     public void Shutdown(int exitCode)
     {
+        _watcher.Stop();
         _mainViewModel.Profiles.FlushPendingSaves();
         var report = _restore.RestoreAll();
         if (!report.AllRestored)
@@ -150,12 +171,16 @@ internal sealed class AppHost : IDisposable
         _app.Shutdown(exitCode);
     }
 
-    public void Dispose() => _tray?.Dispose();
+    public void Dispose()
+    {
+        _watcher.Dispose();
+        _tray?.Dispose();
+    }
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
         _mainViewModel.Profiles.FlushPendingSaves();
-        if (!_settings.Current.CloseToTray)
+        if (!_settings.Current.CloseToTray && !_closingForGame)
         {
             _exiting = true;
         }
@@ -165,6 +190,8 @@ internal sealed class AppHost : IDisposable
     {
         _window = null;
         _mainViewModel.OnWindowClosed();
+        var closedForGame = _closingForGame;
+        _closingForGame = false;
 
         if (_exiting)
         {
@@ -172,7 +199,8 @@ internal sealed class AppHost : IDisposable
             return;
         }
 
-        if (!_settings.Current.TrayHintShown && _tray is not null)
+        // Never show a notification over a game that is starting.
+        if (!closedForGame && !_settings.Current.TrayHintShown && _tray is not null)
         {
             _tray.ShowBalloon(Localizer.Get("Tray.HintTitle"), Localizer.Get("Tray.HintText"));
             _settings.Current.TrayHintShown = true;
@@ -199,6 +227,77 @@ internal sealed class AppHost : IDisposable
             }
         };
         timer.Start();
+    }
+
+    private void OnGameStarted(object? sender, GameSession session)
+    {
+        var profile = _mainViewModel.Profiles.GetOrCreateForGame(session.Game);
+        _session.CurrentGame = session.Game;
+        _session.ActiveProfile = profile;
+        Log.Info($"Active profile: {profile.Name} ({profile.Id}).");
+        UpdateTrayTooltip();
+
+        // Nothing should be drawn while playing: close the window (the app stays in the tray).
+        if (_window is not null && _settings.Current.CloseWindowOnGameStart)
+        {
+            _closingForGame = true;
+            _window.Close();
+        }
+
+        // Stages 3-6 apply the profile's display, crosshair, overlay and boost settings here.
+    }
+
+    private void OnGameStopped(object? sender, GameSession session)
+    {
+        _session.CurrentGame = null;
+        _session.ActiveProfile = _mainViewModel.Profiles.DefaultProfile;
+        UpdateTrayTooltip();
+
+        // Stages 3-6 revert everything the game profile changed here (restore journal).
+    }
+
+    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(_settings.Current.GameDetectionEnabled))
+        {
+            return;
+        }
+
+        if (_settings.Current.GameDetectionEnabled)
+        {
+            _watcher.Start();
+        }
+        else
+        {
+            _watcher.Stop();
+        }
+    }
+
+    private void UpdateTrayTooltip()
+    {
+        var title = Localizer.Get("App.Title");
+        _tray?.SetTooltip(_session.CurrentGame is { } game ? Localizer.Format("Tray.TooltipInGame", title, game.Name) : title);
+    }
+
+    private static void LoadBuiltInGames(GameCatalog catalog)
+    {
+        // A games.json in a "Data" folder next to the exe replaces the built-in list
+        // (lets the list be updated without a new build).
+        var external = Path.Combine(AppContext.BaseDirectory, "Data", "games.json");
+        if (File.Exists(external))
+        {
+            using var file = File.OpenRead(external);
+            if (catalog.LoadBuiltIn(file, external))
+            {
+                return;
+            }
+        }
+
+        using var embedded = typeof(AppHost).Assembly.GetManifestResourceStream("Data.games.json");
+        if (embedded is not null)
+        {
+            catalog.LoadBuiltIn(embedded, "embedded games.json");
+        }
     }
 
     private static void LoadLanguages()

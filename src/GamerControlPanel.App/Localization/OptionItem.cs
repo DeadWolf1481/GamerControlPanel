@@ -48,6 +48,13 @@ public static class Options
 
     public static IReadOnlyList<OptionItem<GamePriorityLevel>> GamePriorities { get; } = ForEnum<GamePriorityLevel>("GamePriority");
 
+    /// <summary>"Does this game have anti-cheat?" Unknown counts as yes (the safe side).</summary>
+    public static IReadOnlyList<OptionItem<bool>> AntiCheatChoices { get; } =
+    [
+        new(true, () => Localizer.Get("Games.AntiCheatYes")),
+        new(false, () => Localizer.Get("Games.AntiCheatNo")),
+    ];
+
     private static OptionItem<T>[] ForEnum<T>(string prefix)
         where T : struct, Enum =>
         Enum.GetValues<T>().Select(v => new OptionItem<T>(v, () => Localizer.Get($"{prefix}.{v}"))).ToArray();

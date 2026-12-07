@@ -27,6 +27,9 @@ public sealed class AppPaths
     /// <summary>Original values of every system change, written before the change is made.</summary>
     public string RestoreJournalFile => Path.Combine(Root, "restore-journal.json");
 
+    /// <summary>Games the user added.</summary>
+    public string CustomGamesFile => Path.Combine(Root, "custom-games.json");
+
     public void EnsureCreated()
     {
         Directory.CreateDirectory(Root);

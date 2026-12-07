@@ -11,14 +11,18 @@
                 <Border Style="{StaticResource Card}" Margin="6">
                     <StackPanel>
                         <TextBlock Text="{l:Tr Dashboard.ActiveProfile}" Style="{StaticResource Caption}" />
-                        <TextBlock Text="{Binding ActiveProfile.Name}" Style="{StaticResource BigValue}" Margin="0,6,0,0" />
+                        <TextBlock Text="{Binding Session.ActiveProfile.Name}" Style="{StaticResource BigValue}" Margin="0,6,0,0" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="6">
                     <StackPanel>
                         <TextBlock Text="{l:Tr Dashboard.DetectedGame}" Style="{StaticResource Caption}" />
-                        <TextBlock Text="—" Style="{StaticResource BigValue}" Margin="0,6,0,0" />
-                        <TextBlock Text="{l:Tr Dashboard.NoGame}" Style="{StaticResource Hint}" />
+                        <TextBlock Text="{Binding Session.CurrentGame.Name}" Style="{StaticResource BigValue}" Margin="0,6,0,0"
+                                   Visibility="{Binding Session.IsInGame, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="—" Style="{StaticResource BigValue}" Margin="0,6,0,0"
+                                   Visibility="{Binding Session.IsInGame, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <TextBlock Text="{l:Tr Dashboard.NoGame}" Style="{StaticResource Hint}"
+                                   Visibility="{Binding Session.IsInGame, Converter={StaticResource InverseBoolToVisibility}}" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="6">

@@ -90,6 +90,32 @@ public sealed partial class ProfilesViewModel : ObservableObject
         IsSaving = false;
     }
 
+    public GameProfile? FindForGame(string gameId) => Profiles.FirstOrDefault(p => p.GameId == gameId);
+
+    /// <summary>The game's profile; created (with every feature off) the first time it is needed.</summary>
+    public GameProfile GetOrCreateForGame(GameDefinition game)
+    {
+        if (FindForGame(game.Id) is { } existing)
+        {
+            return existing;
+        }
+
+        var profile = ProfileRepository.CreateForGame(game.Id, game.Name, Profiles.Select(p => p.Id));
+        Profiles.Add(profile);
+        Track(profile);
+        LastSaveFailed = !TrySave(profile);
+        return profile;
+    }
+
+    /// <summary>Removes a game's profile without asking (the caller already confirmed).</summary>
+    public void DeleteForGame(string gameId)
+    {
+        if (FindForGame(gameId) is { } profile)
+        {
+            RemoveProfile(profile);
+        }
+    }
+
     [RelayCommand]
     private void NewProfile() => Add(ProfileRepository.CreateNew(Localizer.Format("Profiles.NewName", Profiles.Count)));
 
@@ -116,11 +142,14 @@ public sealed partial class ProfilesViewModel : ObservableObject
             Localizer.Format("Profiles.DeleteMessage", target.Name),
             Localizer.Get("Dialog.Delete"),
             destructive: true);
-        if (!confirmed)
+        if (confirmed)
         {
-            return;
+            RemoveProfile(target);
         }
+    }
 
+    private void RemoveProfile(GameProfile target)
+    {
         try
         {
             _repository.Delete(target.Id);
@@ -136,7 +165,10 @@ public sealed partial class ProfilesViewModel : ObservableObject
         Untrack(target);
         var index = Profiles.IndexOf(target);
         Profiles.Remove(target);
-        Selected = Profiles[Math.Clamp(index - 1, 0, Profiles.Count - 1)];
+        if (Selected is null || Selected == target)
+        {
+            Selected = Profiles[Math.Clamp(index - 1, 0, Profiles.Count - 1)];
+        }
     }
 
     [RelayCommand]

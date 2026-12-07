@@ -5,16 +5,22 @@ crosshair and performance overlays, a reversible "Best Mode", and graphics setti
 
 **Rule #1: zero FPS cost.** The app sits in the tray while you play, runs at Below Normal
 priority with Windows 11 efficiency mode (EcoQoS), polls nothing when idle, and gives its memory
-back to Windows (about 3 MB in Task Manager while in the tray).
+back to Windows (about 3 MB in Task Manager while in the tray). Its window is drawn by the CPU,
+not the GPU: it never shares the graphics card with your game (and uses ~45 MB instead of ~190 MB
+while open).
 
-> Status: **stage 1 of 8** (skeleton, profiles, tray, TR/EN UI). See the roadmap below.
+> Status: **stage 2 of 8** (profiles, tray, TR/EN UI, game list and detection). See the roadmap.
 
 ## Safety principles
 
-- No code injection, no hooks, no DLLs in game processes. Overlays are separate,
+- No code injection, no hooks into games, no DLLs in game processes. Overlays are separate,
   click-through windows.
 - No macros or input automation. Global hotkeys use `RegisterHotKey`, not keyboard hooks.
-- No handles are opened to anti-cheat-protected games, and their files are never touched.
+- Game detection never opens a game's process: it uses Windows' foreground-window
+  notification and the process list (the same list Task Manager shows). While a game runs, one
+  check every 2 seconds sees whether its window still exists; with no game, nothing runs.
+- Games with anti-cheat are never touched: no process access, no file writes, no priority
+  changes.
 - Every system change is written to a restore journal *before* it is made and is reverted when
   the game closes, on exit, or on the next start after a crash.
 - Runs as a normal user. Features that need administrator rights say so and ask only when
@@ -81,6 +87,18 @@ tools/make-icon.ps1           Regenerates the app icon
 User data lives in `%APPDATA%\GamerControlPanel\`:
 `settings.json`, `profiles/*.json`, `backups/`, `logs/`, `restore-journal.json`.
 
+## Game list
+
+The built-in list is [`src/GamerControlPanel.App/Data/games.json`](src/GamerControlPanel.App/Data/games.json)
+(Roblox, PUBG, League of Legends, Valorant, CS2, Fortnite, GTA V, Minecraft, Apex Legends,
+Dota 2), with its source and review date. Entries with `"confidence": "low"` have an exe name
+that still needs confirming on a real install. To update the list without a new build, put a
+`games.json` in a `Data` folder next to `GamerControlPanel.exe`. Users add their own games on the
+Games page (stored in `%APPDATA%\GamerControlPanel\custom-games.json`).
+
+`dotnet test` skips the real-desktop detection test; run it with `$env:GCP_INTEGRATION=1`
+(it opens Character Map for a moment).
+
 ## Adding a language
 
 Copy `src/GamerControlPanel.App/Languages/en.json` to `<code>.json` (for example `de.json`),
@@ -93,7 +111,7 @@ in a `Languages` folder next to `GamerControlPanel.exe`; it is loaded on start.
 ## Roadmap
 
 1. ✅ Skeleton and profile system
-2. Game list and detection (built-in list + custom games)
+2. ✅ Game list and detection (built-in list + custom games)
 3. Brightness / gamma / color filters
 4. Crosshair overlay
 5. FPS and temperature overlay

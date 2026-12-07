@@ -46,6 +46,12 @@ internal static class SmokeTest
             }
 
             Localizer.Instance.SetLanguage(originalLanguage);
+
+            // Memory with the window open on the dashboard, after it has settled.
+            vm.SelectedNav = vm.NavItems[0];
+            await Task.Delay(TimeSpan.FromSeconds(4));
+            await File.WriteAllTextAsync(Path.Combine(outputDirectory, "memory.txt"), DescribeMemory());
+
             await File.WriteAllTextAsync(Path.Combine(outputDirectory, "result.txt"), "OK");
             host.Shutdown(0);
         }
@@ -54,6 +60,20 @@ internal static class SmokeTest
             Fail(outputDirectory, ex);
             Application.Current.Shutdown(1);
         }
+    }
+
+    private static string DescribeMemory()
+    {
+        var sample = new Core.Platform.AppLoadMonitor().Sample();
+        var gc = GC.GetGCMemoryInfo();
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+        const double MB = 1024 * 1024;
+        return string.Join(Environment.NewLine,
+            $"render mode: {System.Windows.Media.RenderOptions.ProcessRenderMode}",
+            $"private working set (Task Manager): {sample.PrivateWorkingSetBytes / MB:F1} MB",
+            $"working set: {sample.WorkingSetBytes / MB:F1} MB",
+            $"private bytes (commit): {process.PrivateMemorySize64 / MB:F1} MB",
+            $"managed heap: {gc.HeapSizeBytes / MB:F1} MB (committed {gc.TotalCommittedBytes / MB:F1} MB)");
     }
 
     public static void Fail(string outputDirectory, Exception ex)
