@@ -38,14 +38,18 @@ internal sealed class AppHost : IDisposable
 
     private const int DisplayHotkeyId = 1;
     private const int CrosshairHotkeyId = 2;
+    private const int OverlayHotkeyId = 3;
 
     private readonly GameCatalog _games;
     private readonly GameWatcher _watcher;
     private readonly SessionViewModel _session;
     private readonly DisplayStateViewModel _displayState = new();
     private readonly DisplayCoordinator _display;
-    private readonly CrosshairStateViewModel _crosshairState = new();
+    private readonly OverlayStateViewModel _crosshairState = OverlayStateViewModel.ForCrosshair();
     private readonly CrosshairCoordinator _crosshair;
+    private readonly OverlayStateViewModel _overlayState = OverlayStateViewModel.ForPerformance();
+    private readonly SensorAccessViewModel _access;
+    private readonly PerformanceOverlayCoordinator _overlay;
 
     private HotkeyService? _hotkeys;
     private TrayIcon? _tray;
@@ -85,21 +89,26 @@ internal sealed class AppHost : IDisposable
         _watcher.GameStopped += OnGameStopped;
 
         var load = new AppLoadViewModel();
+        _access = new SensorAccessViewModel(_settings) { RestartElevatedRequested = RestartElevated };
         var profiles = new ProfilesViewModel(new ProfileRepository(_paths), _dialogs)
         {
             DisplayState = _displayState,
             CrosshairState = _crosshairState,
+            OverlayState = _overlayState,
+            Access = _access,
         };
         _session = new SessionViewModel(profiles.DefaultProfile);
         _mainViewModel = new MainViewModel(
             new DashboardViewModel(_session, load),
             profiles,
             new GamesViewModel(_games, profiles, _session, _dialogs, _watcher),
-            new SettingsViewModel(_settings, _paths, _displayState, _crosshairState),
+            new SettingsViewModel(_settings, _paths, _displayState, _crosshairState, _overlayState, _access),
             load);
         _display = new DisplayCoordinator(displayController, _session, _mainViewModel, _displayState);
         _crosshair = new CrosshairCoordinator(new CrosshairOverlay(), _session, _watcher, profiles, _crosshairState, MainWindowHandle);
         profiles.TestCrosshairRequested = _crosshair.ShowTest;
+        _overlay = new PerformanceOverlayCoordinator(_session, _watcher, profiles, _overlayState, _settings, MainWindowHandle);
+        profiles.TestOverlayRequested = _overlay.ShowTest;
     }
 
     public MainViewModel MainViewModel => _mainViewModel;
@@ -108,20 +117,24 @@ internal sealed class AppHost : IDisposable
 
     public CrosshairCoordinator Crosshair => _crosshair;
 
+    public PerformanceOverlayCoordinator Overlay => _overlay;
+
     public void Start()
     {
         if (_arguments.SmokeTestDirectory is { } smokeDir)
         {
             _display.Start(); // exercised by the smoke test (live preview check)
             _crosshair.Start();
+            _overlay.Start();
             _ = SmokeTest.RunAsync(this, smokeDir);
             return;
         }
 
-        // Keep the startup entry pointing at the current exe, even if the app was moved.
-        if (_settings.Current.StartWithWindows)
+        // Keep the startup entry pointing at the current exe, even if the app was moved. An
+        // elevated copy also creates/removes the administrator logon task here.
+        if (_settings.Current.StartWithWindows || Elevation.IsElevated)
         {
-            StartupRegistration.TrySet(true);
+            StartupRegistration.Apply(_settings.Current.StartWithWindows, _settings.Current.RunAsAdministrator);
         }
 
         _tray = new TrayIcon(Localizer.Get("App.Title"));
@@ -148,15 +161,21 @@ internal sealed class AppHost : IDisposable
             {
                 _crosshair.ToggleSuspended();
             }
+            else if (id == OverlayHotkeyId)
+            {
+                _overlay.ToggleSuspended();
+            }
         };
         _hotkeys.DisplayChanged += (_, _) =>
         {
             _display.OnDisplayChanged();
             _crosshair.OnDisplayChanged();
+            _overlay.OnDisplayChanged();
         };
         RegisterHotkeys();
         _display.Start(); // applies the active profile's display settings
         _crosshair.Start();
+        _overlay.Start();
 
         if (_arguments.StartInTray || _settings.Current.StartMinimized)
         {
@@ -209,6 +228,7 @@ internal sealed class AppHost : IDisposable
         _watcher.Stop();
         _display.Dispose();  // screen back to its original gamma and colors
         _crosshair.Dispose(); // crosshair window closed
+        _overlay.Dispose();   // overlay window closed, FPS session and sensors released
         _hotkeys?.Dispose();
         _hotkeys = null;
         _mainViewModel.Profiles.FlushPendingSaves();
@@ -299,8 +319,8 @@ internal sealed class AppHost : IDisposable
             _window.Close();
         }
 
-        // The display and crosshair coordinators follow ActiveProfile by themselves.
-        // Stages 5-6 add the performance overlay and boost here.
+        // The display, crosshair and overlay coordinators follow ActiveProfile by themselves.
+        // Stage 6 adds the boost here.
     }
 
     private void OnGameStopped(object? sender, GameSession session)
@@ -309,8 +329,14 @@ internal sealed class AppHost : IDisposable
         _session.ActiveProfile = _mainViewModel.Profiles.DefaultProfile;
         UpdateTrayTooltip();
 
-        // The display and crosshair coordinators switch back to the desktop profile by themselves.
-        // Stages 5-6 revert the performance overlay and boost here.
+        // The display, crosshair and overlay coordinators switch back to the desktop profile by
+        // themselves. Stage 6 reverts the boost here.
+
+        // Closing the sensors and the FPS session touches memory; give it back while in the tray.
+        if (_window is null)
+        {
+            ScheduleBackgroundMode();
+        }
     }
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
@@ -325,6 +351,7 @@ internal sealed class AppHost : IDisposable
                 break;
             case nameof(AppSettings.DisplayToggleHotkey):
             case nameof(AppSettings.CrosshairToggleHotkey):
+            case nameof(AppSettings.OverlayToggleHotkey):
                 RegisterHotkeys();
                 break;
         }
@@ -334,6 +361,27 @@ internal sealed class AppHost : IDisposable
     {
         RegisterHotkey(DisplayHotkeyId, _settings.Current.DisplayToggleHotkey, _displayState.Shortcut);
         RegisterHotkey(CrosshairHotkeyId, _settings.Current.CrosshairToggleHotkey, _crosshairState.Shortcut);
+        RegisterHotkey(OverlayHotkeyId, _settings.Current.OverlayToggleHotkey, _overlayState.Shortcut);
+    }
+
+    /// <summary>
+    /// Settings → "Restart as administrator": starts an elevated copy (UAC prompt) that takes
+    /// over once this copy has exited and restored everything. False if the user said no.
+    /// </summary>
+    private bool RestartElevated()
+    {
+        _mainViewModel.Profiles.FlushPendingSaves();
+        _settings.TrySave();
+        // The new copy opens its window (the user is looking at Settings).
+        using var elevated = Privileges.StartElevated((_arguments with { StartInTray = false }).ToCommandLine(replace: true));
+        if (elevated is null)
+        {
+            return false;
+        }
+
+        Log.Info("Restarting as administrator.");
+        Exit();
+        return true;
     }
 
     private void RegisterHotkey(int id, string text, HotkeyStatusViewModel status)

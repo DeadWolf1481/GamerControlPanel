@@ -18,6 +18,25 @@ public static class StartupRegistration
         return key?.GetValue(ValueName) is string { Length: > 0 };
     }
 
+    /// <summary>
+    /// Sets how the app starts with Windows. Normally the Run key. In administrator mode an
+    /// elevated copy replaces it with a Task Scheduler task (starts elevated without a UAC
+    /// prompt); that task can only be created or removed while elevated, so a normal copy
+    /// keeps the Run key and the next elevated start switches over (or cleans the task up).
+    /// </summary>
+    public static bool Apply(bool startWithWindows, bool asAdministrator)
+    {
+        if (!Elevation.IsElevated)
+        {
+            return TrySet(startWithWindows);
+        }
+
+        var useTask = startWithWindows && asAdministrator;
+        var taskOk = Privileges.SetElevatedLogonTask(useTask);
+        var runKeyOk = TrySet(startWithWindows && !(useTask && taskOk));
+        return taskOk && runKeyOk;
+    }
+
     public static bool TrySet(bool enabled)
     {
         try

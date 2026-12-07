@@ -37,3 +37,12 @@ public enum GamePriorityLevel
     AboveNormal,
     High,
 }
+
+/// <summary>Which graphics card the overlay reads. Auto prefers a dedicated NVIDIA/AMD card.</summary>
+public enum GpuVendorPreference
+{
+    Auto,
+    Nvidia,
+    Amd,
+    Intel,
+}

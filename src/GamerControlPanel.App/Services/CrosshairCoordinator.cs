@@ -25,7 +25,7 @@ internal sealed class CrosshairCoordinator : IDisposable
     private readonly SessionViewModel _session;
     private readonly GameWatcher _watcher;
     private readonly ProfilesViewModel _profiles;
-    private readonly CrosshairStateViewModel _state;
+    private readonly OverlayStateViewModel _state;
     private readonly Func<IntPtr> _mainWindow;
     private readonly DispatcherTimer _refreshTimer;
     private readonly DispatcherTimer _testTimer;
@@ -37,7 +37,7 @@ internal sealed class CrosshairCoordinator : IDisposable
 
     public CrosshairCoordinator(
         CrosshairOverlay overlay, SessionViewModel session, GameWatcher watcher, ProfilesViewModel profiles,
-        CrosshairStateViewModel state, Func<IntPtr> mainWindow)
+        OverlayStateViewModel state, Func<IntPtr> mainWindow)
     {
         _overlay = overlay;
         _session = session;
@@ -137,26 +137,26 @@ internal sealed class CrosshairCoordinator : IDisposable
     }
 
     /// <summary>Shows or hides the window for the active profile; returns what happened.</summary>
-    private CrosshairStatus ShowOrHide(GameProfile active)
+    private OverlayStatus ShowOrHide(GameProfile active)
     {
         if (_test is not null)
         {
             var (x, y) = ScreenGeometry.MonitorCenter(_mainWindow());
             _overlay.Show(_test, x, y);
-            return CrosshairStatus.Testing;
+            return OverlayStatus.Testing;
         }
 
         var settings = active.Crosshair;
         if (!settings.Enabled)
         {
             _overlay.Hide();
-            return CrosshairStatus.Off;
+            return OverlayStatus.Off;
         }
 
         if (_suspended)
         {
             _overlay.Hide();
-            return CrosshairStatus.Suspended;
+            return OverlayStatus.Suspended;
         }
 
         // Never on the desktop: only over a running game.
@@ -164,13 +164,13 @@ internal sealed class CrosshairCoordinator : IDisposable
         if (active.IsDefault || game is null)
         {
             _overlay.Hide();
-            return CrosshairStatus.Waiting;
+            return OverlayStatus.Waiting;
         }
 
         if (ScreenGeometry.ProcessIdOf(ScreenGeometry.ForegroundWindow) != game.ProcessId)
         {
             _overlay.Hide();
-            return CrosshairStatus.Background;
+            return OverlayStatus.Background;
         }
 
         if (!ScreenGeometry.TryGetClientCenter(game.Window, out var cx, out var cy))
@@ -180,28 +180,28 @@ internal sealed class CrosshairCoordinator : IDisposable
 
         _overlay.Show(settings, cx, cy);
         _overlay.BringToTop(); // a game window may also be "always on top"
-        return CrosshairStatus.Visible;
+        return OverlayStatus.Visible;
     }
 
     /// <summary>Status text for the profile open in the editor.</summary>
-    private CrosshairStatus StatusFor(GameProfile shown, GameProfile active, CrosshairStatus activeStatus)
+    private OverlayStatus StatusFor(GameProfile shown, GameProfile active, OverlayStatus activeStatus)
     {
-        if (activeStatus == CrosshairStatus.Testing)
+        if (activeStatus == OverlayStatus.Testing)
         {
-            return CrosshairStatus.Testing;
+            return OverlayStatus.Testing;
         }
 
         if (!shown.Crosshair.Enabled)
         {
-            return CrosshairStatus.Off;
+            return OverlayStatus.Off;
         }
 
         if (_suspended)
         {
-            return CrosshairStatus.Suspended;
+            return OverlayStatus.Suspended;
         }
 
-        return shown == active ? activeStatus : CrosshairStatus.Waiting;
+        return shown == active ? activeStatus : OverlayStatus.Waiting;
     }
 
     private void Watch(ref CrosshairSettings? field, CrosshairSettings? settings)

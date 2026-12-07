@@ -45,6 +45,7 @@ public sealed partial class MainViewModel : ObservableObject
         _selectedNav = NavItems[0];
         games.OpenProfileRequested = ShowProfile;
         profiles.OpenGamesRequested = () => SelectedNav = NavItems.First(n => n.Page == games);
+        profiles.OpenSettingsRequested = () => SelectedNav = NavItems.First(n => n.Page == settings);
     }
 
     public IReadOnlyList<NavItem> NavItems { get; }

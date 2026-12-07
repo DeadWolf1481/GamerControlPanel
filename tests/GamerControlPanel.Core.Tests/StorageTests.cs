@@ -195,3 +195,47 @@ public class ProfileRepositoryTests
         Assert.NotNull(profile.Overlay);
     }
 }
+
+public class SettingsServiceTests
+{
+    [Fact]
+    public void Administrator_mode_is_off_by_default_and_read_back_when_chosen()
+    {
+        using var temp = new TempFolder();
+        var paths = new AppPaths(temp.Path);
+        paths.EnsureCreated();
+        Assert.False(SettingsService.PeekRunAsAdministrator(paths)); // no file yet
+
+        var settings = new SettingsService(paths);
+        Assert.False(settings.Current.RunAsAdministrator);
+        Assert.False(settings.Current.CpuTemperatureEnabled);
+        settings.Current.RunAsAdministrator = true;
+        Assert.True(settings.TrySave());
+
+        Assert.True(SettingsService.PeekRunAsAdministrator(paths));
+    }
+
+    [Fact]
+    public void Peeking_a_damaged_file_says_no_and_leaves_the_file_alone()
+    {
+        using var temp = new TempFolder();
+        var paths = new AppPaths(temp.Path);
+        paths.EnsureCreated();
+        File.WriteAllText(paths.SettingsFile, "{ not json");
+
+        Assert.False(SettingsService.PeekRunAsAdministrator(paths));
+        Assert.True(File.Exists(paths.SettingsFile)); // repair is left to the normal start-up
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    [InlineData(9, 2)]
+    public void Sensor_interval_is_kept_between_one_and_two_seconds(int stored, int expected)
+    {
+        var settings = new AppSettings { SensorIntervalSeconds = stored };
+        settings.Normalize();
+        Assert.Equal(expected, settings.SensorIntervalSeconds);
+    }
+}

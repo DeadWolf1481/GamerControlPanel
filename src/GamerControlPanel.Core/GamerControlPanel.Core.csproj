@@ -7,6 +7,11 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Sensors (MPL-2.0). CPU temperature needs the separately installed PawnIO driver. -->
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <!-- FPS from Windows ETW (MIT). Its build assets only copy symbol/kernel-trace helpers
+         (msdia140, KernelTraceControl: ~10 MB) that a real-time session does not use. -->
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" ExcludeAssets="build;buildTransitive" />
   </ItemGroup>
 
   <ItemGroup>

@@ -16,12 +16,20 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly SettingsService _settings;
     private readonly AppPaths _paths;
 
-    public SettingsViewModel(SettingsService settings, AppPaths paths, DisplayStateViewModel displayState, CrosshairStateViewModel crosshairState)
+    public SettingsViewModel(
+        SettingsService settings,
+        AppPaths paths,
+        DisplayStateViewModel displayState,
+        OverlayStateViewModel crosshairState,
+        OverlayStateViewModel overlayState,
+        SensorAccessViewModel access)
     {
         _settings = settings;
         _paths = paths;
         DisplayState = displayState;
         CrosshairState = crosshairState;
+        OverlayState = overlayState;
+        Access = access;
 
         var languages = new List<OptionItem<string>> { new("", () => Localizer.Get("Settings.LanguageAuto")) };
         languages.AddRange(Localizer.Instance.Available.Select(l => new OptionItem<string>(l.Code, () => l.Name)));
@@ -36,7 +44,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     public DisplayStateViewModel DisplayState { get; }
 
     /// <summary>Shows whether the crosshair shortcut could be registered.</summary>
-    public CrosshairStateViewModel CrosshairState { get; }
+    public OverlayStateViewModel CrosshairState { get; }
+
+    /// <summary>Shows whether the overlay shortcut could be registered.</summary>
+    public OverlayStateViewModel OverlayState { get; }
+
+    /// <summary>FPS permission, CPU temperature driver and administrator mode.</summary>
+    public SensorAccessViewModel Access { get; }
 
     public IReadOnlyList<OptionItem<string>> Languages { get; }
 
@@ -62,9 +76,28 @@ public sealed partial class SettingsViewModel : ObservableObject
         get => Settings.StartWithWindows;
         set
         {
-            if (value != Settings.StartWithWindows && StartupRegistration.TrySet(value))
+            if (value != Settings.StartWithWindows && StartupRegistration.Apply(value, Settings.RunAsAdministrator))
             {
                 Settings.StartWithWindows = value;
+            }
+
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>
+    /// "Always run as administrator": needed for the CPU temperature, and one of the two ways
+    /// to allow the FPS counter. Off by default; the user turns it on knowingly.
+    /// </summary>
+    public bool RunAsAdministrator
+    {
+        get => Settings.RunAsAdministrator;
+        set
+        {
+            if (value != Settings.RunAsAdministrator)
+            {
+                Settings.RunAsAdministrator = value;
+                StartupRegistration.Apply(Settings.StartWithWindows, value);
             }
 
             OnPropertyChanged();

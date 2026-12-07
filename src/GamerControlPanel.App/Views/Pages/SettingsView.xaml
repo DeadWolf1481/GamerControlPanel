@@ -58,7 +58,77 @@
                         <c:HotkeyBox Grid.Column="1" Hotkey="{Binding Settings.CrosshairToggleHotkey}" />
                     </Grid>
                     <TextBlock Text="{Binding CrosshairState.Shortcut.Text}" Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="220" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Tr Settings.OverlayHotkey}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap" />
+                        <c:HotkeyBox Grid.Column="1" Hotkey="{Binding Settings.OverlayToggleHotkey}" />
+                    </Grid>
+                    <TextBlock Text="{Binding OverlayState.Shortcut.Text}" Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
                     <TextBlock Text="{l:Tr Settings.HotkeyHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Overlay sensors: GPU choice, read interval, CPU temperature (off unless the user turns it on) -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Settings.Sensors}" Style="{StaticResource SectionTitle}" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="220" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Tr Settings.GpuVendor}" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{x:Static l:Options.GpuVendors}" SelectedValuePath="Value"
+                                  SelectedValue="{Binding Settings.GpuVendor}" />
+                    </Grid>
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="220" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Tr Settings.SensorInterval}" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{x:Static l:Options.SensorIntervals}" SelectedValuePath="Value"
+                                  SelectedValue="{Binding Settings.SensorIntervalSeconds}" />
+                    </Grid>
+                    <TextBlock Text="{l:Tr Settings.SensorHint}" Style="{StaticResource Hint}" Margin="0,4,0,12" />
+
+                    <CheckBox Content="{l:Tr Settings.CpuTemperature}" IsChecked="{Binding Settings.CpuTemperatureEnabled}" />
+                    <Border Style="{StaticResource WarningBox}" Margin="0,8,0,0">
+                        <TextBlock Text="{l:Tr Settings.CpuTemperatureWarning}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" />
+                    </Border>
+                    <DockPanel Margin="0,8,0,0">
+                        <Button DockPanel.Dock="Right" Content="{l:Tr Settings.PawnIoDownload}" Command="{Binding Access.OpenPawnIoPageCommand}"
+                                Margin="12,0,0,0" VerticalAlignment="Center"
+                                Visibility="{Binding Access.PawnIoInstalled, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <TextBlock Text="{Binding Access.CpuTempText}" Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- FPS permission: the user picks one of the ways (or none) -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Settings.Permissions}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{Binding Access.FpsText}" TextWrapping="Wrap" />
+                    <TextBlock Text="{l:Tr Settings.PermissionsIntro}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+
+                    <TextBlock Text="{l:Tr Settings.OptionOnce}" FontWeight="SemiBold" Margin="0,14,0,0" />
+                    <TextBlock Text="{l:Tr Settings.OptionOnceHint}" Style="{StaticResource Hint}" Margin="0,2,0,6" />
+                    <Button Content="{l:Tr Settings.GrantFps}" Command="{Binding Access.GrantFpsPermissionCommand}"
+                            IsEnabled="{Binding Access.CanGrantFps}" HorizontalAlignment="Left" />
+
+                    <TextBlock Text="{l:Tr Settings.OptionAdmin}" FontWeight="SemiBold" Margin="0,16,0,0" />
+                    <TextBlock Text="{l:Tr Settings.OptionAdminHint}" Style="{StaticResource Hint}" Margin="0,2,0,6" />
+                    <CheckBox Content="{l:Tr Settings.RunAsAdministrator}" IsChecked="{Binding RunAsAdministrator}" />
+                    <Button Content="{l:Tr Settings.RestartAsAdmin}" Command="{Binding Access.RestartAsAdministratorCommand}"
+                            HorizontalAlignment="Left" Margin="0,6,0,0"
+                            Visibility="{Binding Access.CanRestartElevated, Converter={StaticResource BoolToVisibility}}" />
+
+                    <TextBlock Text="{l:Tr Settings.OptionNone}" FontWeight="SemiBold" Margin="0,16,0,0" />
+                    <TextBlock Text="{l:Tr Settings.OptionNoneHint}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
                 </StackPanel>
             </Border>
 

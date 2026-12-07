@@ -65,10 +65,22 @@ public sealed partial class ProfilesViewModel : ObservableObject
     public DisplayStateViewModel DisplayState { get; set; } = new();
 
     /// <summary>Crosshair status of the selected profile (shown on the Crosshair tab).</summary>
-    public CrosshairStateViewModel CrosshairState { get; set; } = new();
+    public OverlayStateViewModel CrosshairState { get; set; } = OverlayStateViewModel.ForCrosshair();
 
     /// <summary>Set by the app: shows a crosshair on screen for a few seconds.</summary>
     public Action<CrosshairSettings>? TestCrosshairRequested { get; set; }
+
+    /// <summary>Performance overlay status of the selected profile (shown on the Overlay tab).</summary>
+    public OverlayStateViewModel OverlayState { get; set; } = OverlayStateViewModel.ForPerformance();
+
+    /// <summary>What the overlay may read on this PC (FPS permission, CPU temperature).</summary>
+    public SensorAccessViewModel? Access { get; set; }
+
+    /// <summary>Set by the app: shows the performance overlay on screen for a few seconds.</summary>
+    public Action<OverlaySettings>? TestOverlayRequested { get; set; }
+
+    /// <summary>Set by the main view model: opens the Settings page.</summary>
+    public Action? OpenSettingsRequested { get; set; }
 
     /// <summary>The desktop profile, used while no game is running.</summary>
     public GameProfile DefaultProfile { get; }
@@ -181,6 +193,18 @@ public sealed partial class ProfilesViewModel : ObservableObject
             TestCrosshairRequested?.Invoke(profile.Crosshair);
         }
     }
+
+    [RelayCommand]
+    private void TestOverlay()
+    {
+        if (Selected is { } profile)
+        {
+            TestOverlayRequested?.Invoke(profile.Overlay);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenSettings() => OpenSettingsRequested?.Invoke();
 
     [RelayCommand]
     private void ResetSection(string? section)

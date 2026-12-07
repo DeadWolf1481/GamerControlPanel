@@ -30,5 +30,30 @@ public partial class AppSettings : ObservableObject
     /// <summary>Global shortcut that hides and shows the crosshair. Empty: none.</summary>
     [ObservableProperty] private string _crosshairToggleHotkey = "Ctrl+Alt+F10";
 
-    public void Normalize() => Language ??= "";
+    /// <summary>Global shortcut that hides and shows the performance overlay. Empty: none.</summary>
+    [ObservableProperty] private string _overlayToggleHotkey = "Ctrl+Alt+F11";
+
+    [ObservableProperty] private GpuVendorPreference _gpuVendor = GpuVendorPreference.Auto;
+
+    /// <summary>How often the overlay reads sensors while a game runs: 1 or 2 seconds.</summary>
+    [ObservableProperty] private int _sensorIntervalSeconds = 1;
+
+    /// <summary>CPU temperature needs the PawnIO driver and administrator rights; off by default.</summary>
+    [ObservableProperty] private bool _cpuTemperatureEnabled;
+
+    /// <summary>Always run elevated (start with Windows through a Task Scheduler task).</summary>
+    [ObservableProperty] private bool _runAsAdministrator;
+
+    /// <summary>The user asked to be added to "Performance Log Users" (FPS without admin rights).</summary>
+    [ObservableProperty] private bool _fpsPermissionRequested;
+
+    public void Normalize()
+    {
+        Language ??= "";
+        SensorIntervalSeconds = Math.Clamp(SensorIntervalSeconds, 1, 2);
+        if (!Enum.IsDefined(GpuVendor))
+        {
+            GpuVendor = GpuVendorPreference.Auto;
+        }
+    }
 }

@@ -81,22 +81,33 @@ public sealed partial class DisplayStateViewModel : ObservableObject
     }
 }
 
-/// <summary>Crosshair status for the profile shown in the editor.</summary>
-public sealed partial class CrosshairStateViewModel : ObservableObject
+/// <summary>
+/// Status of an overlay (crosshair or performance overlay) for the profile shown in the editor.
+/// Texts: "&lt;prefix&gt;.&lt;OverlayStatus&gt;".
+/// </summary>
+public sealed partial class OverlayStateViewModel : ObservableObject
 {
+    private readonly string _textPrefix;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText))]
-    private CrosshairStatus _status;
+    private OverlayStatus _status;
 
-    public CrosshairStateViewModel()
+    public OverlayStateViewModel(string textPrefix, string hotkeyTextKey)
     {
+        _textPrefix = textPrefix;
+        Shortcut = new HotkeyStatusViewModel(hotkeyTextKey);
         Shortcut.PropertyChanged += (_, _) => OnPropertyChanged(nameof(StatusText));
         Localizer.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(StatusText));
     }
 
-    public HotkeyStatusViewModel Shortcut { get; } = new("Hotkey.ActiveCrosshair");
+    public static OverlayStateViewModel ForCrosshair() => new("CrosshairState", "Hotkey.ActiveCrosshair");
 
-    public string StatusText => Status == CrosshairStatus.Suspended
-        ? Localizer.Format("CrosshairState.Suspended", Shortcut.HotkeyOrDash)
-        : Localizer.Get("CrosshairState." + Status);
+    public static OverlayStateViewModel ForPerformance() => new("OverlayState", "Hotkey.ActiveOverlay");
+
+    public HotkeyStatusViewModel Shortcut { get; }
+
+    public string StatusText => Status == OverlayStatus.Suspended
+        ? Localizer.Format(_textPrefix + ".Suspended", Shortcut.HotkeyOrDash)
+        : Localizer.Get(_textPrefix + "." + Status);
 }

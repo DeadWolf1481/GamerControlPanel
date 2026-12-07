@@ -32,6 +32,18 @@ internal static class SmokeTest
                     vm.SelectedNav = vm.NavItems[i];
                     await Capture(window, outputDirectory, $"{language}-{i}-{vm.NavItems[i].TitleKey}");
 
+                    if (vm.NavItems[i].Page is SettingsViewModel && FindChild<System.Windows.Controls.ScrollViewer>(window) is { } scroller)
+                    {
+                        // The settings page is long: capture the lower parts too.
+                        for (var part = 1; part <= 3; part++)
+                        {
+                            scroller.ScrollToVerticalOffset(part * scroller.ViewportHeight * 0.9);
+                            await Capture(window, outputDirectory, $"{language}-{i}-settings-part{part}");
+                        }
+
+                        scroller.ScrollToTop();
+                    }
+
                     if (vm.NavItems[i].Page is ProfilesViewModel profiles)
                     {
                         for (var tab = 0; tab < 5; tab++)
@@ -107,6 +119,34 @@ internal static class SmokeTest
 
             await File.WriteAllTextAsync(Path.Combine(outputDirectory, "crosshair.txt"), $"crosshair window: {bounds}");
 
+            // Performance overlay: the test shows it with live values (sensors opened in the
+            // background), then it must disappear and release everything again.
+            profilePage.SelectedTab = 2;
+            var perf = host.Overlay;
+            var overlaySettings = new Core.Models.OverlaySettings
+            {
+                Enabled = true, ShowFps = true, ShowCpuLoad = true, ShowGpuLoad = true, ShowGpuTemp = true, ShowRam = true, ShowAppLoad = true,
+            };
+            perf.ShowTest(overlaySettings);
+            await Task.Delay(TimeSpan.FromSeconds(2.5)); // GPU sensors open in the background, then the next sample shows them
+            var perfShown = perf.IsVisible;
+            var perfBounds = perf.Window is { } pw && pw.TryGetBounds(out var px, out var py, out var pwidth, out var pheight) ? $"{pwidth}x{pheight} at {px},{py}" : "none";
+            await Capture(window, outputDirectory, "overlay-test-status");
+            await SaveOverlayBitmap(outputDirectory, overlaySettings);
+            perf.CancelTest();
+            await Task.Delay(200);
+            if (!perfShown)
+            {
+                throw new InvalidOperationException("The performance overlay could not be shown.");
+            }
+
+            if (perf.IsVisible)
+            {
+                throw new InvalidOperationException("The performance overlay stayed on screen after the test.");
+            }
+
+            await File.WriteAllTextAsync(Path.Combine(outputDirectory, "overlay.txt"), $"overlay window: {perfBounds}");
+
             // Memory with the window open on the dashboard, after it has settled.
             vm.SelectedNav = vm.NavItems[0];
             await Task.Delay(TimeSpan.FromSeconds(4));
@@ -120,6 +160,45 @@ internal static class SmokeTest
             Fail(outputDirectory, ex);
             Application.Current.Shutdown(1);
         }
+    }
+
+    private static T? FindChild<T>(DependencyObject parent)
+        where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T match && (child is not System.Windows.Controls.ScrollViewer sv || sv.ScrollableHeight > 0))
+            {
+                return match;
+            }
+
+            if (FindChild<T>(child) is { } nested)
+            {
+                return nested;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Saves what the overlay draws (sample values) so its look can be checked.</summary>
+    private static async Task SaveOverlayBitmap(string directory, Core.Models.OverlaySettings settings)
+    {
+        Overlay.OverlayLine[] lines =
+        [
+            new("FPS", "144", Highlight: true),
+            new("CPU", Localizer.Format("Format.Percent", 23) + "  61°C"),
+            new("GPU", Localizer.Format("Format.Percent", 97) + "  68°C"),
+            new("RAM", "9.4 / 16 GB"),
+            new(Localizer.Get("Overlay.LineApp"), Localizer.Format("Format.Percent", 0) + "  " + Localizer.Format("Format.Megabytes", 41)),
+        ];
+        var (width, height, pixels) = Overlay.PerformanceOverlayRenderer.Render(lines, 1.5, settings.BackgroundOpacity);
+        var bitmap = BitmapSource.Create(width, height, 96, 96, PixelFormats.Pbgra32, null, pixels.Select(p => unchecked((int)p)).ToArray(), width * 4);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        await using var file = File.Create(Path.Combine(directory, "overlay-render.png"));
+        encoder.Save(file);
     }
 
     private static string DescribeMemory()

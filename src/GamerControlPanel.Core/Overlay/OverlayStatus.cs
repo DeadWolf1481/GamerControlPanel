@@ -1,9 +1,9 @@
 namespace GamerControlPanel.Core.Overlay;
 
-/// <summary>Where the crosshair is (or why it is not shown). UI text key: "CrosshairState.&lt;name&gt;".</summary>
-public enum CrosshairStatus
+/// <summary>Where an overlay (crosshair or performance overlay) is, or why it is not shown.</summary>
+public enum OverlayStatus
 {
-    /// <summary>The profile's crosshair is turned off.</summary>
+    /// <summary>Turned off in the profile.</summary>
     Off,
 
     /// <summary>Will show when this profile's game is in front.</summary>

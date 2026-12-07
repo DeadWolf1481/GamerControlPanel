@@ -55,6 +55,15 @@ public static class Options
         new(false, () => Localizer.Get("Games.AntiCheatNo")),
     ];
 
+    public static IReadOnlyList<OptionItem<GpuVendorPreference>> GpuVendors { get; } = ForEnum<GpuVendorPreference>("GpuVendor");
+
+    /// <summary>How often the overlay reads the sensors (1 or 2 seconds).</summary>
+    public static IReadOnlyList<OptionItem<int>> SensorIntervals { get; } =
+    [
+        new(1, () => Localizer.Format("Settings.IntervalSeconds", 1)),
+        new(2, () => Localizer.Format("Settings.IntervalSeconds", 2)),
+    ];
+
     private static OptionItem<T>[] ForEnum<T>(string prefix)
         where T : struct, Enum =>
         Enum.GetValues<T>().Select(v => new OptionItem<T>(v, () => Localizer.Get($"{prefix}.{v}"))).ToArray();

@@ -16,6 +16,28 @@ public sealed class SettingsService
 
     public AppSettings Current { get; }
 
+    /// <summary>
+    /// Reads only the "always run as administrator" choice, before the app starts up properly
+    /// (no logging, no repair of a damaged file). False when unknown.
+    /// </summary>
+    public static bool PeekRunAsAdministrator(AppPaths paths)
+    {
+        try
+        {
+            if (!File.Exists(paths.SettingsFile))
+            {
+                return false;
+            }
+
+            using var stream = new FileStream(paths.SettingsFile, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return System.Text.Json.JsonSerializer.Deserialize<AppSettings>(stream, JsonFile.Options)?.RunAsAdministrator == true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public bool TrySave()
     {
         try

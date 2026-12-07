@@ -36,6 +36,10 @@ public sealed partial class GameCatalog
                     game.IsCustom = true;
                     _custom.Add(game);
                 }
+                else
+                {
+                    Log.Warn($"Skipping invalid entry '{game.Id}' in {customGamesFile}.");
+                }
             }
         }
     }

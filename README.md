@@ -9,8 +9,34 @@ back to Windows (about 3 MB in Task Manager while in the tray). Its window is dr
 not the GPU: it never shares the graphics card with your game (and uses ~45 MB instead of ~190 MB
 while open).
 
-> Status: **stage 4 of 8** (profiles, tray, TR/EN UI, game detection, display adjustments,
-> crosshair). See the roadmap.
+> Status: **stage 5 of 8** (profiles, tray, TR/EN UI, game detection, display adjustments,
+> crosshair, FPS / temperature overlay). See the roadmap.
+
+## Performance overlay (FPS, temperatures, usage)
+
+- A small separate window in the chosen corner of the game: FPS, CPU usage, GPU usage and
+  temperature, RAM, the app's own load, and (optional) CPU temperature. Shown only while that
+  game is in front; never on the desktop. **Ctrl+Alt+F11** (changeable) hides and shows it.
+- Sensors are read every 1 or 2 seconds (Settings), only while the overlay is on screen, on a
+  background thread; the text is redrawn only when a value changes. The sensor library and the
+  FPS session start when the game starts and are released when it closes.
+- **GPU** usage/temperature: LibreHardwareMonitor through the vendor's own driver interface
+  (NVIDIA NVAPI, AMD ADL, Intel). No driver install, no administrator rights. The card can be
+  chosen in Settings (automatic = dedicated card first).
+- **FPS:** counted like PresentMon does, from Windows' own Direct3D frame events (ETW). Nothing
+  touches the game. Covers DirectX 9–12 games; OpenGL and some Vulkan games show —. Windows
+  allows these events only for administrators and members of "Performance Log Users", so the
+  user picks one way in Settings:
+  1. *One-time permission (recommended):* adds the account to "Performance Log Users" through
+     one UAC prompt; works after signing out and in once. The app stays a normal-user app.
+  2. *Always run as administrator:* UAC prompt at start; with "Start with Windows" the elevated
+     copy uses a Task Scheduler task so sign-in does not prompt.
+  3. *No FPS:* everything else works without it.
+- **CPU temperature** is **off by default**. It needs the separately installed
+  [PawnIO](https://github.com/namazso/PawnIO.Setup/releases) driver and administrator rights.
+  Some anti-cheats (for example FACEIT) may refuse to run while such a driver is loaded, so the
+  app explains this and leaves the choice to the user. The app never installs a driver.
+- Like the crosshair, it shows in borderless and windowed games, not in exclusive fullscreen.
 
 ## Crosshair
 
@@ -55,12 +81,14 @@ while open).
 - Every system change is written to a restore journal *before* it is made and is reverted when
   the game closes, on exit, or on the next start after a crash.
 - Runs as a normal user. Features that need administrator rights say so and ask only when
-  turned on.
+  turned on (always through the normal Windows UAC prompt).
+- Installs no drivers. Hardware sensors are read through the GPU vendor's driver interface;
+  CPU temperature uses PawnIO only if the user installed it and turned the option on.
 
 ## Download (players)
 
 1. Open this repository's **Releases** page and download `GamerControlPanel-Setup-vX.Y.Z.exe`
-   (about 2 MB).
+   (about 4 MB).
 2. Double-click it and follow the wizard (Turkish or English). No administrator rights needed.
    If the PC does not have the .NET 10 Desktop Runtime yet, setup downloads it from Microsoft
    (about 57 MB, once); only that step asks for administrator permission.
@@ -69,7 +97,7 @@ while open).
 Windows may show "Windows protected your PC" (SmartScreen) because the app is new and not
 code-signed yet: click **More info → Run anyway**.
 
-No-install option: `GamerControlPanel-vX.Y.Z-portable.exe` (0.5 MB). It needs the
+No-install option: `GamerControlPanel-vX.Y.Z-portable.exe` (about 7 MB). It needs the
 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); if that is missing,
 Windows shows a download link when you start it.
 
@@ -102,12 +130,15 @@ Useful command-line options:
 | `--exit` | Ask the running copy to quit cleanly and wait for it (used by setup and uninstall) |
 | `--data-dir <path>` | Store data in another folder (portable use, testing) |
 | `--smoke-test <dir>` | Open every page in every language, save screenshots, exit 0 on success |
+| `--replace` | Wait for the running copy to exit, then take over (used by "Restart as administrator") |
+| `--grant-etw <sid>` | Elevated helper behind "Give permission once": adds the account to "Performance Log Users", then exits |
 
 ## Project layout
 
 ```
 src/GamerControlPanel.Core    UI-independent logic: models, storage, restore journal,
-                              localization, process tuning, crosshair geometry
+                              localization, process tuning, crosshair geometry,
+                              sensors (LibreHardwareMonitor), FPS counter (ETW)
 src/GamerControlPanel.App     WPF (MVVM) UI, tray icon, dark theme, language files
 tests/GamerControlPanel.Core.Tests
 installer/GamerControlPanel.iss   Inno Setup installer script
@@ -140,13 +171,21 @@ Settings automatically. `dotnet test` fails if a key is missing or extra.
 Built-in languages are embedded in the exe. To try a translation without building, put the file
 in a `Languages` folder next to `GamerControlPanel.exe`; it is loaded on start.
 
+## Third-party components
+
+| Component | Use | License |
+|---|---|---|
+| [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | MVVM helpers | MIT |
+| [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | GPU/CPU sensors (unmodified; source at the link) | MPL-2.0 |
+| [Microsoft.Diagnostics.Tracing.TraceEvent](https://github.com/microsoft/perfview) | Reading the Direct3D frame events (FPS) | MIT |
+
 ## Roadmap
 
 1. ✅ Skeleton and profile system
 2. ✅ Game list and detection (built-in list + custom games)
 3. ✅ Brightness / gamma / color filters
 4. ✅ Crosshair overlay
-5. FPS and temperature overlay
+5. ✅ FPS and temperature overlay
 6. Game mode and FPS boost (safe, reversible)
 7. Per-game graphics recommendations
 8. Performance overhead test and optimization
@@ -159,8 +198,11 @@ Oyuncular için hafif bir Windows yardımcı uygulaması. En önemli kural: **s�
 Oyun sırasında uygulama tepside bekler, BelowNormal öncelikte ve verimlilik modunda çalışır,
 boştayken hiçbir şeyi yoklamaz.
 
+- **Overlay:** oyunun köşesinde FPS, CPU/GPU kullanımı, GPU sıcaklığı, RAM ve uygulama yükü
+  (Ctrl+Alt+F11). FPS izni ve CPU sıcaklığı tamamen kullanıcının tercihine bırakılır; CPU
+  sıcaklığı varsayılan olarak kapalıdır (PawnIO sürücüsü + yönetici izni gerekir).
 - **İndirmek için:** Releases sayfasından `GamerControlPanel-Setup-vX.Y.Z.exe` dosyasını
-  (yaklaşık 2 MB) indir, çift tıkla, kurulumu tamamla. Bilgisayarda .NET 10 yoksa kurulum onu
+  (yaklaşık 4 MB) indir, çift tıkla, kurulumu tamamla. Bilgisayarda .NET 10 yoksa kurulum onu
   Microsoft'tan bir kez indirir. SmartScreen uyarısı çıkarsa: **Ek bilgi → Yine de çalıştır**.
 - **Geliştirmek için:** .NET 10 SDK. `dotnet build`, `dotnet test`,
   `dotnet run --project src/GamerControlPanel.App`. Release dosyaları: `tools\publish.ps1`.

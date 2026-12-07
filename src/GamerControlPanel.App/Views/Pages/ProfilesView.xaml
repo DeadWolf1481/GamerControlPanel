@@ -162,6 +162,34 @@
                     <TabItem Header="{l:Tr Tab.Overlay}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,0,10,0">
+                                <!-- Live status of the performance overlay for this profile -->
+                                <Border CornerRadius="8" Padding="14,10" Margin="0,0,0,12" Background="{StaticResource Brush.AccentSoft}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="{l:Tr Overlay.Test}" Command="{Binding TestOverlayCommand}"
+                                                VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <TextBlock DockPanel.Dock="Left" Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="16"
+                                                   VerticalAlignment="Top" Margin="0,1,10,0" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding OverlayState.StatusText}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding OverlayState.Shortcut.Text}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <!-- What this PC allows: FPS permission and CPU temperature (user's choice in Settings) -->
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="{l:Tr Overlay.OpenPermissions}" Command="{Binding OpenSettingsCommand}"
+                                                VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap">
+                                                <Run Text="{l:Tr Overlay.FpsAccess}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Access.FpsText, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                                <Run Text="{l:Tr Overlay.CpuTempAccess}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Access.CpuTempText, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
                                 <Border Style="{StaticResource Card}">
                                     <ed:OverlayEditor DataContext="{Binding Selected.Overlay}" />
                                 </Border>
