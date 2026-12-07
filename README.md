@@ -1,7 +1,142 @@
-# Gamer Control Panel (Oyuncu Kontrol Paneli)
+<div align="center">
+
+<img src="docs/images/logo.png" width="96" alt="Oyuncu Kontrol Paneli" />
+
+# Oyuncu Kontrol Paneli
+
+**Gamer Control Panel** · Windows 10 / 11
+
+Oyuncular için hafif bir yardımcı uygulama: oyun başına profiller, nişangah, FPS ve sıcaklık
+overlay'i, tek tıkla "En İyi Mod", oyun oyun grafik önerileri ve oyun geçmişi.<br/>
+**En önemli kural: sıfır FPS kaybı.**
+
+[![Son sürüm](https://img.shields.io/github/v/release/DeadWolf1481/GamerControlPanel?label=s%C3%BCr%C3%BCm&color=4f8cff)](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)
+[![İndirme](https://img.shields.io/github/downloads/DeadWolf1481/GamerControlPanel/total?label=indirme&color=4f8cff)](https://github.com/DeadWolf1481/GamerControlPanel/releases)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-2ea44f)](LICENSE)
+![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6)
+
+### [⬇️ İndir (kurulum dosyası, 4 MB)](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)
+
+[Kurulum](#kurulum-2-dakika) · [Ekran görüntüleri](#ekran-görüntüleri) · [Neler yapar?](#neler-yapar) ·
+[Ban riski var mı?](#ban-riski-var-mı) · [Sık sorulan sorular](#sık-sorulan-sorular) · [English](#english)
+
+</div>
+
+## Kurulum (2 dakika)
+
+1. **[Son sürümün sayfasını aç](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)**,
+   sayfanın altındaki **Assets** bölümünde `GamerControlPanel-Setup-v….exe` dosyasına tıkla
+   (yaklaşık 4 MB).
+2. İndirilen dosyaya çift tıkla ve kurulumu bitir. Yönetici izni gerekmez.
+   - Bilgisayarda .NET 10 Masaüstü Çalışma Zamanı yoksa kurulum onu Microsoft'tan bir kez indirir
+     (yaklaşık 57 MB). Windows yalnızca bu adım için izin ister.
+3. **"Windows bilgisayarınızı korudu"** uyarısı çıkarsa **Ek bilgi → Yine de çalıştır**'a tıkla.
+   Uygulama yeni ve henüz dijital olarak imzalı olmadığı için bu uyarı çıkar.
+4. Başlat menüsünden **Oyuncu Kontrol Paneli**'ni aç. Desteklenen bir oyunu açtığında uygulama
+   onu kendisi tanır; oyun sırasında sistem tepsisinde (saatin yanında) bekler.
+
+> **Kurulum istemiyorsan:** aynı sayfadaki `GamerControlPanel-v…-portable.exe` dosyasını indirip
+> çalıştır. Bunun için .NET 10 Masaüstü Çalışma Zamanı gerekir; yoksa Windows indirme bağlantısını
+> gösterir.
+>
+> **Kaldırmak için:** Windows Ayarları → Uygulamalar → Oyuncu Kontrol Paneli → Kaldır. Uygulamanın
+> yaptığı her değişiklik kapanırken geri alınır.
+
+## Ekran görüntüleri
+
+| Ana panel ve oyun geçmişi | Oyun Modu ("En İyi Mod") |
+|---|---|
+| ![Ana panel](docs/images/dashboard.png) | ![Oyun Modu](docs/images/game-mode.png) |
+| **Grafik önerileri** | **Performans testi** |
+| ![Grafik önerileri](docs/images/graphics.png) | ![Performans testi](docs/images/performance-test.png) |
+
+## Neler yapar?
+
+<img src="docs/images/overlay.png" align="right" width="200" alt="Performans overlay'i" />
+
+- **FPS ve sıcaklık overlay'i:** oyunun köşesinde FPS, CPU/GPU kullanımı, GPU sıcaklığı, RAM ve
+  uygulamanın kendi yükü. **Ctrl+Alt+F11** ile aç/kapat. FPS izni ve CPU sıcaklığı tamamen senin
+  tercihine bırakılır.
+- **Nişangah:** oyunun ortasında, tıklamayı geçiren ayrı bir pencere. Oyuna hiçbir şey eklenmez.
+  **Ctrl+Alt+F10** ile aç/kapat.
+- **En İyi Mod:** tek tıkla güç modunu "En iyi performans"a alır, seçtiğin arka plan
+  uygulamalarının önceliğini düşürür veya kapatır, istersen geçici dosyaları temizler. Her
+  değişiklik önce kaydedilir, kapatınca geri alınır. Oyun profili isterse oyun açılınca
+  kendiliğinden açılır.
+- **Grafik önerileri:** 20 oyun için oyunun kendi ayar menüsünde neyi seçmen gerektiğini,
+  nedeniyle birlikte gösterir. Tercihin (FPS öncelikli / Dengeli / Kalite öncelikli) ve
+  bilgisayarının seviyesi dikkate alınır. Listede olmayan oyunlar için genel öneriler çıkar;
+  oyunda seçtiğin değerleri ve kendi ayar satırlarını yazabilir, son oyun oturumunu (FPS, sıcaklık,
+  süre) tek tıkla notlarına ekleyebilirsin.
+- **Oyun profilleri:** her oyuna ayrı nişangah, overlay, ekran ayarı ve En İyi Mod. Oyun
+  açılınca kendiliğinden uygulanır, kapanınca geri alınır.
+- **Ekran ayarları:** parlaklık, kontrast, gamma, gece modu, doygunluk ve renk körlüğü filtreleri.
+  Masaüstün hiç değişmez; ayarlar yalnızca oyun açıkken geçerli olur. **Ctrl+Alt+F9** hepsini
+  kapatıp açar.
+- **Oyun geçmişi:** son oyunun açık kaldığı ve önde olduğu süre, ortalama FPS, en yüksek GPU/CPU
+  sıcaklığı, bugün ve son 7 günde oynanan süre, en çok oynanan oyunlar.
+- **Performans testi:** uygulamanın kendi işlemci ve bellek yükünü ölçer; sonuç "çok hafif /
+  hafif / beklenenden yüksek" diye gösterilir.
+- **Türkçe ve İngilizce** arayüz.
+
+**Tanıdığı oyunlar:** Roblox, PUBG: Battlegrounds, League of Legends, VALORANT, Counter-Strike 2,
+Fortnite, GTA V, Minecraft, Apex Legends, Dota 2, Marvel Rivals, Overwatch, Rainbow Six Siege X,
+Call of Duty, Rocket League, Rust, Escape from Tarkov, THE FINALS, Battlefield 6, ARC Raiders.
+Listede olmayan bir oyunu Oyunlar sayfasından tek tıkla ekleyebilirsin.
+
+## Ban riski var mı?
+
+Uygulama, anti-cheat'in sorun çıkarabileceği hiçbir şeyi yapmaz:
+
+- Oyunun içine kod, hook veya DLL eklemez. Nişangah ve overlay ayrı pencerelerdir.
+- Makro veya tuş otomasyonu yoktur.
+- Anti-cheat'li oyunlara hiç dokunmaz: oyunun işlemine erişmez, önceliğini değiştirmez,
+  dosyalarına yazmaz.
+- Hiçbir oyunun ayar dosyasına yazmaz. Grafik önerileri yalnızca gösterilir; ayarı oyunun içinden
+  sen yaparsın.
+- Sürücü kurmaz. CPU sıcaklığı için gereken PawnIO sürücüsü varsayılan olarak kapalıdır; bazı
+  anti-cheat'ler (ör. FACEIT) bu sürücü yüklüyken açılmayabilir, uygulama bunu açıkça söyler.
+
+Oyun şirketlerinin kuralları zamanla değişebilir. Bir anti-cheat uyarısı görürsen ilgili özelliği
+kapat ve bir [Issue](https://github.com/DeadWolf1481/GamerControlPanel/issues) aç.
+
+## Sık sorulan sorular
+
+**Overlay'de FPS yerine "—" görünüyor.**
+Windows FPS verisini yalnızca yöneticilere ve "Performance Log Users" grubuna açar. Ayarlar → FPS
+izni → **Tek seferlik izin ver**'e tıkla, sonra Windows oturumunu bir kez kapatıp aç. OpenGL ve bazı
+Vulkan oyunlarında FPS gösterilemez.
+
+**Nişangah veya overlay oyunda görünmüyor.**
+Oyunu **Kenarlıksız (Borderless)** ya da **Pencereli** modda çalıştır. Özel tam ekran (exclusive
+fullscreen) modunda ayrı pencereler oyunun üstünde görünemez.
+
+**Oyunum listede yok.**
+Oyunu aç, sonra uygulamada Oyunlar sayfasına dön: son açık program tek tıkla oyun olarak eklenir.
+Grafik Önerileri sayfasında bilgisayarına göre genel öneriler çıkar; kendi ayarlarını da
+ekleyebilirsin.
+
+**CPU sıcaklığı görünmüyor.**
+Varsayılan olarak kapalıdır. Açmak için PawnIO sürücüsü ve yönetici izni gerekir; Ayarlar'da
+adım adım anlatılır.
+
+**Uygulama FPS'imi düşürür mü?**
+Oyun sırasında tepside, düşük öncelikte ve verimlilik modunda bekler (yaklaşık 3 MB bellek).
+Performans Testi sayfasından kendi bilgisayarında ölçebilirsin.
+
+**Verilerim bir yere gönderiliyor mu?**
+Hayır. Ayarlar, profiller ve oyun geçmişi yalnızca bilgisayarındaki
+`%APPDATA%\GamerControlPanel` klasöründe tutulur.
+
+---
+
+<a id="english"></a>
+
+## English
 
 A lightweight Windows companion app for gamers: per-game profiles, display adjustments,
-crosshair and performance overlays, a reversible "Best Mode", and graphics setting tips.
+crosshair and performance overlays, a reversible "Best Mode", graphics setting tips and play
+history. The interface is in Turkish and English.
 
 **Rule #1: zero FPS cost.** The app sits in the tray while you play, runs at Below Normal
 priority with Windows 11 efficiency mode (EcoQoS), polls nothing when idle, and gives its memory
@@ -13,7 +148,23 @@ while open).
 > crosshair, FPS / temperature overlay, Best Mode, graphics tips, play history, performance test).
 > See the roadmap.
 
-## Game Mode: "Best Mode" (one click, fully reversible)
+### Download and install
+
+1. Open the **[latest release](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)**
+   and download `GamerControlPanel-Setup-vX.Y.Z.exe` under **Assets** (about 4 MB).
+2. Double-click it and follow the wizard (Turkish or English). No administrator rights needed.
+   If the PC does not have the .NET 10 Desktop Runtime yet, setup downloads it from Microsoft
+   (about 57 MB, once); only that step asks for administrator permission.
+3. Start it from the Start menu. Uninstall it from Windows Settings → Apps like any other app.
+
+Windows may show "Windows protected your PC" (SmartScreen) because the app is new and not
+code-signed yet: click **More info → Run anyway**.
+
+No-install option: `GamerControlPanel-vX.Y.Z-portable.exe` (about 8 MB). It needs the
+[.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); if that is missing,
+Windows shows a download link when you start it.
+
+### Game Mode: "Best Mode" (one click, fully reversible)
 
 - One button (Game Mode page, dashboard or the tray menu) gets the PC ready for a game; a game
   profile can also turn it on by itself when that game starts. Turning it off, closing the game,
@@ -38,7 +189,7 @@ while open).
   played ("Do not disturb" → "when playing a game"); the page links to that setting.
 - After each run the page lists what was done, skipped or already set.
 
-## Graphics tips (shown only, never applied)
+### Graphics tips (shown only, never applied)
 
 - The Graphics Tips page shows, setting by setting, what to choose in a game's **own** settings
   menu, with a short reason for each. The user makes the changes in the game. The app writes
@@ -65,19 +216,19 @@ while open).
   low if the overlay showed FPS, highest GPU temperature), so the effect of a change can be
   compared session by session.
 
-## Play history (dashboard)
+### Play history (dashboard)
 
 - The dashboard shows the last game played: how long it was open, how long it was actually in
   front, its average FPS (only when the overlay counted FPS), the highest GPU and CPU
   temperature, and how much load this app put on the PC meanwhile. Below: play time today and
   in the last 7 days, and the most played games. A game being played right now is shown live.
 - The temperatures are read every 5 seconds while a game is open, also with the overlay off
-  (Settings → "Record temperature for the play history"; on by default, CPU temperature only if it is
-  turned on). With the overlay on, its own readings are reused: nothing is read twice.
+  (Settings → "Record temperature for the play history"; on by default, CPU temperature only if
+  it is turned on). With the overlay on, its own readings are reused: nothing is read twice.
 - Stored only on this PC (`play-stats.json`, last 200 sessions, sessions under 10 seconds are
   ignored); "Clear history" deletes it.
 
-## Performance Test
+### Performance Test
 
 - The Performance Test page measures this app's own processor and memory use in the situations
   it has during a game: idle, crosshair on, performance overlay with sensors on (5 seconds each,
@@ -90,9 +241,10 @@ while open).
 - The page also shows what was recorded during the last real game session (from Windows' own
   process CPU counter, read at the start and end of the game: no extra measuring in the game).
 - Measured on the development PC (20 logical processors, window open, software rendering):
-  idle 12 ms/s, crosshair 6 ms/s, overlay with sensors 28 ms/s, 54–72 MB, all *very light*.
+  idle 12–18 ms/s, crosshair 3–6 ms/s, overlay with sensors 22–28 ms/s, 55–75 MB, all
+  *very light*.
 
-## Performance overlay (FPS, temperatures, usage)
+### Performance overlay (FPS, temperatures, usage)
 
 - A small separate window in the chosen corner of the game: FPS, CPU usage, GPU usage and
   temperature, RAM, the app's own load, and (optional) CPU temperature. Shown only while that
@@ -118,7 +270,7 @@ while open).
   app explains this and leaves the choice to the user. The app never installs a driver.
 - Like the crosshair, it shows in borderless and windowed games, not in exclusive fullscreen.
 
-## Crosshair
+### Crosshair
 
 - A separate, always-on-top, click-through window that never takes focus (no injection). It
   is drawn once when a setting changes (pure C# anti-aliased rasterizer) and then costs nothing.
@@ -129,7 +281,7 @@ while open).
   display scaling.
 - Shows in borderless and windowed games, not in exclusive fullscreen.
 
-## Display adjustments
+### Display adjustments
 
 - **Brightness, contrast, gamma, night mode:** the display's gamma ramp (a lookup table the GPU
   applies on the way to the monitor). No FPS cost, nothing touches the game, works in every
@@ -148,7 +300,7 @@ while open).
 - The original gamma ramp is saved in the restore journal before any change; after a crash or
   power loss, the next start puts the screen back.
 
-## Safety principles
+### Safety principles
 
 - No code injection, no hooks into games, no DLLs in game processes. Overlays are separate,
   click-through windows.
@@ -167,23 +319,9 @@ while open).
 - Installs no drivers. Hardware sensors are read through the GPU vendor's driver interface;
   CPU temperature uses PawnIO only if the user installed it and turned the option on.
 
-## Download (players)
+## For developers
 
-1. Open this repository's **Releases** page and download `GamerControlPanel-Setup-vX.Y.Z.exe`
-   (about 4 MB).
-2. Double-click it and follow the wizard (Turkish or English). No administrator rights needed.
-   If the PC does not have the .NET 10 Desktop Runtime yet, setup downloads it from Microsoft
-   (about 57 MB, once); only that step asks for administrator permission.
-3. Start it from the Start menu. Uninstall it from Windows Settings → Apps like any other app.
-
-Windows may show "Windows protected your PC" (SmartScreen) because the app is new and not
-code-signed yet: click **More info → Run anyway**.
-
-No-install option: `GamerControlPanel-vX.Y.Z-portable.exe` (about 7 MB). It needs the
-[.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); if that is missing,
-Windows shows a download link when you start it.
-
-## Build from source (developers)
+### Build from source
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Building the
 installer also needs [Inno Setup 6](https://jrsoftware.org/isinfo.php)
@@ -215,39 +353,41 @@ Useful command-line options:
 | `--replace` | Wait for the running copy to exit, then take over (used by "Restart as administrator") |
 | `--grant-etw <sid>` | Elevated helper behind "Give permission once": adds the account to "Performance Log Users", then exits |
 
-## Project layout
+### Project layout
 
 ```
 src/GamerControlPanel.Core    UI-independent logic: models, storage, restore journal,
                               localization, process tuning, crosshair geometry,
                               sensors (LibreHardwareMonitor), FPS counter (ETW),
                               Best Mode (power mode, priorities, app closing, cleanup),
-                              hardware level (DXGI), graphics advice
+                              hardware level (DXGI), graphics advice, play statistics
 src/GamerControlPanel.App     WPF (MVVM) UI, tray icon, dark theme, language files
 tests/GamerControlPanel.Core.Tests
 installer/GamerControlPanel.iss   Inno Setup installer script
 tools/publish.ps1             Builds the release files (setup + portable exe)
 tools/make-icon.ps1           Regenerates the app icon
+docs/images                   README screenshots
 ```
 
 User data lives in `%APPDATA%\GamerControlPanel\`:
 `settings.json`, `profiles/*.json`, `play-stats.json`, `backups/`, `logs/`, `restore-journal.json`.
 
-## Game list
+### Game list
 
 The built-in list is [`src/GamerControlPanel.App/Data/games.json`](src/GamerControlPanel.App/Data/games.json)
 (Roblox, PUBG, League of Legends, Valorant, CS2, Fortnite, GTA V, Minecraft, Apex Legends,
 Dota 2, Marvel Rivals, Overwatch, Rainbow Six Siege X, Call of Duty, Rocket League, Rust,
-Escape from Tarkov, THE FINALS, Battlefield 6, ARC Raiders), with its source and review date. Entries with `"confidence": "low"` have an exe name
-that still needs confirming on a real install. To update the list without a new build, put a
-`games.json` in a `Data` folder next to `GamerControlPanel.exe`. Users add their own games on the
-Games page (stored in `%APPDATA%\GamerControlPanel\custom-games.json`).
+Escape from Tarkov, THE FINALS, Battlefield 6, ARC Raiders), with its source and review date.
+Entries with `"confidence": "low"` have an exe name that still needs confirming on a real
+install. To update the list without a new build, put a `games.json` in a `Data` folder next to
+`GamerControlPanel.exe`. Users add their own games on the Games page (stored in
+`%APPDATA%\GamerControlPanel\custom-games.json`).
 
 `dotnet test` skips the tests that touch the real desktop; run them with
 `$env:GCP_INTEGRATION=1` (they open Character Map for a moment and change the screen gamma and
 colors for half a second, then restore them).
 
-## Adding a language
+### Adding a language
 
 Copy `src/GamerControlPanel.App/Languages/en.json` to `<code>.json` (for example `de.json`),
 set `code`, `name` and `englishName`, and translate the values. The language appears in
@@ -256,7 +396,7 @@ Settings automatically. `dotnet test` fails if a key is missing or extra.
 Built-in languages are embedded in the exe. To try a translation without building, put the file
 in a `Languages` folder next to `GamerControlPanel.exe`; it is loaded on start.
 
-## Third-party components
+### Third-party components
 
 | Component | Use | License |
 |---|---|---|
@@ -266,13 +406,8 @@ in a `Languages` folder next to `GamerControlPanel.exe`; it is loaded on start.
 | [BlackSharp.Core](https://github.com/Blacktempel/BlackSharp), [DiskInfoToolkit](https://github.com/Blacktempel/DiskInfoToolkit) | Used by LibreHardwareMonitorLib (unmodified) | MPL-2.0 |
 | [HidSharp](https://software.seekye.com/hidsharp) | Used by LibreHardwareMonitorLib | Apache-2.0 |
 
-All are included unmodified. Copyright lines and license texts: [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt)
-(installed next to the app as well).
-
-## License
-
-[MIT](LICENSE) © 2026 DeadWolf1481. Anyone may use, change and share the app and its code,
-also commercially, as long as the copyright notice and the license text are kept.
+All are included unmodified. Copyright lines and license texts:
+[`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) (installed next to the app as well).
 
 ## Roadmap
 
@@ -285,39 +420,10 @@ also commercially, as long as the copyright notice and the license text are kept
 7. ✅ Per-game graphics recommendations (shown only)
 8. ✅ Performance overhead test and optimization, play history
 
----
+## License / Lisans
 
-## Türkçe özet
+[MIT](LICENSE) © 2026 DeadWolf1481. Anyone may use, change and share the app and its code, also
+commercially, as long as the copyright notice and the license text are kept.
 
-Oyuncular için hafif bir Windows yardımcı uygulaması. En önemli kural: **sıfır FPS kaybı**.
-Oyun sırasında uygulama tepside bekler, BelowNormal öncelikte ve verimlilik modunda çalışır,
-boştayken hiçbir şeyi yoklamaz.
-
-- **Overlay:** oyunun köşesinde FPS, CPU/GPU kullanımı, GPU sıcaklığı, RAM ve uygulama yükü
-  (Ctrl+Alt+F11). FPS izni ve CPU sıcaklığı tamamen kullanıcının tercihine bırakılır; CPU
-  sıcaklığı varsayılan olarak kapalıdır (PawnIO sürücüsü + yönetici izni gerekir).
-- **En İyi Mod:** tek tıkla (Oyun Modu sayfası, ana ekran veya tepsi menüsü) güç modunu "En iyi
-  performans"a alır, seçtiğin arka plan uygulamalarının önceliğini düşürür veya kapatır, istersen
-  geçici dosyaları temizler. Her değişiklik önce kaydedilir ve kapatınca geri alınır. Oyun profili
-  isterse oyun açılınca kendiliğinden açılır. Anti-cheat'li oyunlara hiç dokunulmaz.
-- **Grafik Önerileri:** 20 oyun için (diğer oyunlara genel öneri) oyunun kendi ayar menüsünde
-  neyi seçmen gerektiğini, nedeniyle birlikte gösterir. Tercihin (FPS öncelikli / Dengeli / Kalite
-  öncelikli) ve bilgisayarının seviyesi (Giriş / Orta / Üst, elle de seçilebilir) dikkate alınır.
-  Uygulama oyun dosyalarına hiçbir şey yazmaz; ayarları oyunun içinden sen yaparsın, ban riski yok.
-  Her önerinin yanına oyunda gerçekte seçtiğin değeri yazabilir, kendi ayar satırlarını
-  ekleyebilirsin (listede olmayan oyunlar için de). Son oturumu (FPS, sıcaklık, süre) tek tıkla
-  notlara eklersin; ayar değişikliğinin etkisini oturum oturum karşılaştırırsın.
-- **Oyun geçmişi (ana panel):** son oyunun açık kaldığı ve önde olduğu süre, ortalama FPS, en
-  yüksek GPU/CPU sıcaklığı, bugün ve son 7 gün oynama süresi, en çok oynanan oyunlar. Veriler
-  yalnızca bu bilgisayarda tutulur.
-- **Performans Testi:** uygulamanın kendi işlemci ve bellek yükünü boşta, nişangah ve overlay
-  açıkken ölçer ve "çok hafif / hafif / beklenenden yüksek" diye gösterir.
-- **İndirmek için:** Releases sayfasından `GamerControlPanel-Setup-vX.Y.Z.exe` dosyasını
-  (yaklaşık 4 MB) indir, çift tıkla, kurulumu tamamla. Bilgisayarda .NET 10 yoksa kurulum onu
-  Microsoft'tan bir kez indirir. SmartScreen uyarısı çıkarsa: **Ek bilgi → Yine de çalıştır**.
-- **Geliştirmek için:** .NET 10 SDK. `dotnet build`, `dotnet test`,
-  `dotnet run --project src/GamerControlPanel.App`. Release dosyaları: `tools\publish.ps1`.
-- Arayüz Türkçe ve İngilizce. Yeni dil eklemek için `Languages/en.json` dosyasını kopyalayıp
-  çevirmek yeterli.
-- **Lisans:** [MIT](LICENSE) © 2026 DeadWolf1481. Herkes uygulamayı ve kodunu kullanabilir,
-  değiştirebilir ve paylaşabilir; telif satırı ve lisans metni korunmak şartıyla.
+Herkes uygulamayı ve kodunu kullanabilir, değiştirebilir ve paylaşabilir; telif satırı ve lisans
+metni korunmak şartıyla.
