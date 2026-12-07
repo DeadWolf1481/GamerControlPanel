@@ -17,15 +17,16 @@ public class GameCatalogTests
     }
 
     [Fact]
-    public void Shipped_list_has_the_ten_games_with_source_and_date()
+    public void Shipped_list_has_the_twenty_games_with_source_and_date()
     {
         using var temp = new TempFolder();
         var catalog = LoadShipped(temp);
 
-        Assert.Equal(10, catalog.All.Count);
+        Assert.Equal(20, catalog.All.Count);
         Assert.False(string.IsNullOrWhiteSpace(catalog.BuiltInSource));
         Assert.Matches(@"^\d{4}-\d{2}-\d{2}$", catalog.BuiltInUpdated);
-        foreach (var name in new[] { "Roblox", "PUBG", "League of Legends", "Valorant", "Counter-Strike 2", "Fortnite", "Grand Theft Auto V", "Minecraft", "Apex Legends", "Dota 2" })
+        foreach (var name in new[] { "Roblox", "PUBG", "League of Legends", "Valorant", "Counter-Strike 2", "Fortnite", "Grand Theft Auto V", "Minecraft", "Apex Legends", "Dota 2",
+            "Marvel Rivals", "Overwatch", "Rainbow Six Siege", "Call of Duty", "Rocket League", "Rust", "Escape from Tarkov", "THE FINALS", "Battlefield 6", "ARC Raiders" })
         {
             Assert.Contains(catalog.All, g => g.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
         }
@@ -58,6 +59,9 @@ public class GameCatalogTests
     [InlineData("CS2.EXE", "", "cs2")]                                       // case-insensitive
     [InlineData("VALORANT-WIN64-SHIPPING.EXE", "", "valorant")]                // Turkish-I safe
     [InlineData("javaw.exe", "Minecraft 1.21.4", "minecraft")]
+    [InlineData("RustClient.exe", "", "rust")]
+    [InlineData("Marvel-Win64-Shipping.exe", "", "marvelrivals")]
+    [InlineData("Overwatch Launcher.exe", "", null)]                         // the launcher is not the game
     [InlineData("javaw.exe", "Some other Java tool", null)]                   // generic host
     [InlineData("notepad.exe", "", null)]
     public void Match_finds_the_right_game(string exe, string title, string? expectedId)

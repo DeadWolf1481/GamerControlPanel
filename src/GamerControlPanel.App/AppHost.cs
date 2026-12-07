@@ -16,6 +16,7 @@ using GamerControlPanel.Core.Models;
 using GamerControlPanel.Core.Overlay;
 using GamerControlPanel.Core.Platform;
 using GamerControlPanel.Core.Restore;
+using GamerControlPanel.Core.Stats;
 using GamerControlPanel.Core.Storage;
 
 namespace GamerControlPanel.App;
@@ -52,6 +53,7 @@ internal sealed class AppHost : IDisposable
     private readonly OverlayStateViewModel _overlayState = OverlayStateViewModel.ForPerformance();
     private readonly SensorAccessViewModel _access;
     private readonly PerformanceOverlayCoordinator _overlay;
+    private readonly SessionStatsCoordinator _stats;
     private readonly GameModeViewModel _gameMode;
 
     private HotkeyService? _hotkeys;
@@ -113,18 +115,20 @@ internal sealed class AppHost : IDisposable
         _session = new SessionViewModel(profiles.DefaultProfile);
         var bestMode = new BestModeService(_restore, power, windowsGameMode, priority, inspector);
         _gameMode = new GameModeViewModel(bestMode, _settings, inspector, GameExecutables);
+        _overlay = new PerformanceOverlayCoordinator(_session, _watcher, profiles, _overlayState, _settings, MainWindowHandle);
+        _stats = new SessionStatsCoordinator(_watcher, _overlay, _session, new PlayStatsStore(_paths.PlayStatsFile));
+        _crosshair = new CrosshairCoordinator(new CrosshairOverlay(), _session, _watcher, profiles, _crosshairState, MainWindowHandle);
         _mainViewModel = new MainViewModel(
-            new DashboardViewModel(_session, load, _gameMode),
+            new DashboardViewModel(_session, load, _gameMode, new PlayStatsViewModel(_stats, _dialogs)),
             profiles,
             new GamesViewModel(_games, profiles, _session, _dialogs, _watcher),
             _gameMode,
-            new GraphicsViewModel(LoadGraphicsGuide, _games, profiles, _session, _settings),
+            new GraphicsViewModel(LoadGraphicsGuide, _games, profiles, _session, _settings, lastSessionFor: id => _stats.Store.LastFor(id)),
+            new PerformanceTestViewModel(_stats, _crosshair, _overlay, _settings, () => _watcher.Current is not null),
             new SettingsViewModel(_settings, _paths, _displayState, _crosshairState, _overlayState, _access),
             load);
         _display = new DisplayCoordinator(displayController, _session, _mainViewModel, _displayState);
-        _crosshair = new CrosshairCoordinator(new CrosshairOverlay(), _session, _watcher, profiles, _crosshairState, MainWindowHandle);
         profiles.TestCrosshairRequested = _crosshair.ShowTest;
-        _overlay = new PerformanceOverlayCoordinator(_session, _watcher, profiles, _overlayState, _settings, MainWindowHandle);
         profiles.TestOverlayRequested = _overlay.ShowTest;
     }
 
@@ -138,6 +142,8 @@ internal sealed class AppHost : IDisposable
     public CrosshairCoordinator Crosshair => _crosshair;
 
     public PerformanceOverlayCoordinator Overlay => _overlay;
+
+    internal SessionStatsCoordinator Stats => _stats;
 
     public void Start()
     {
@@ -251,6 +257,7 @@ internal sealed class AppHost : IDisposable
         _watcher.Stop();
         _display.Dispose();  // screen back to its original gamma and colors
         _crosshair.Dispose(); // crosshair window closed
+        _stats.Dispose();     // a game still running: what was played so far is kept
         _overlay.Dispose();   // overlay window closed, FPS session and sensors released
         _gameMode.ShutDown();  // Best Mode changes reverted, closed apps started again (if chosen)
         _hotkeys?.Dispose();

@@ -1,12 +1,14 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using GamerControlPanel.App.Localization;
 using GamerControlPanel.Core.Diagnostics;
 using GamerControlPanel.Core.Graphics;
 using GamerControlPanel.Core.Hardware;
 using GamerControlPanel.Core.Localization;
 using GamerControlPanel.Core.Models;
+using GamerControlPanel.Core.Stats;
 using GamerControlPanel.Core.Storage;
 
 namespace GamerControlPanel.App.ViewModels;
@@ -27,6 +29,72 @@ public sealed class GraphicsGameItem
     public string Name => Game.Name;
 }
 
+/// <summary>One advised setting, with the value the user wrote down for it (only shown, never applied).</summary>
+public sealed partial class GraphicsRowItem : ObservableObject
+{
+    private readonly Action<string, string> _save;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDifferent))]
+    private string _myValue;
+
+    public GraphicsRowItem(GraphicsRecommendation advice, string? myValue, Action<string, string> save)
+    {
+        Key = advice.Key;
+        Name = advice.Name;
+        Value = advice.Value;
+        Why = advice.Why;
+        _myValue = myValue ?? "";
+        _save = save;
+    }
+
+    public string Key { get; }
+
+    public string Name { get; }
+
+    /// <summary>The recommended value.</summary>
+    public string Value { get; }
+
+    public string Why { get; }
+
+    public int MaxLength => GraphicsSettings.MaxTextLength;
+
+    /// <summary>The user chose something other than the advice (shown so they can compare).</summary>
+    public bool IsDifferent => MyValue.Trim().Length > 0 && !string.Equals(MyValue.Trim(), Value, StringComparison.CurrentCultureIgnoreCase);
+
+    partial void OnMyValueChanged(string value) => _save(Key, value);
+}
+
+/// <summary>A setting the user added for a game (name and value they chose).</summary>
+public sealed partial class OwnSettingItem : ObservableObject
+{
+    private readonly Action<OwnSettingItem> _changed;
+    private readonly Action<OwnSettingItem> _remove;
+
+    [ObservableProperty] private string _name;
+    [ObservableProperty] private string _value;
+
+    public OwnSettingItem(OwnGraphicsSetting setting, Action<OwnSettingItem> changed, Action<OwnSettingItem> remove)
+    {
+        Setting = setting;
+        _name = setting.Name;
+        _value = setting.Value;
+        _changed = changed;
+        _remove = remove;
+    }
+
+    public OwnGraphicsSetting Setting { get; }
+
+    public int MaxLength => GraphicsSettings.MaxTextLength;
+
+    partial void OnNameChanged(string value) => _changed(this);
+
+    partial void OnValueChanged(string value) => _changed(this);
+
+    [RelayCommand]
+    private void Remove() => _remove(this);
+}
+
 /// <summary>
 /// Graphics recommendations (stage 7): what to choose in a game's own settings menu for the
 /// user's preference and PC. Only shown: nothing is written to any game file or setting, so
@@ -42,6 +110,7 @@ public sealed partial class GraphicsViewModel : ObservableObject
     private readonly SessionViewModel _session;
     private readonly SettingsService _settings;
     private readonly Func<GpuVendorPreference, HardwareInfo> _readHardware;
+    private readonly Func<string, SessionRecord?> _lastSessionFor;
     private Task? _hardwareTask;
     private bool _updatingSelection;
     private bool _loaded;
@@ -52,7 +121,7 @@ public sealed partial class GraphicsViewModel : ObservableObject
 
     [ObservableProperty] private bool _hardwareLoading;
     [ObservableProperty] private GraphicsGameItem? _selectedGame;
-    [ObservableProperty] private IReadOnlyList<GraphicsRecommendation> _rows = [];
+    [ObservableProperty] private IReadOnlyList<GraphicsRowItem> _rows = [];
 
     public GraphicsViewModel(
         Func<GraphicsCatalog> loadCatalog,
@@ -60,8 +129,10 @@ public sealed partial class GraphicsViewModel : ObservableObject
         ProfilesViewModel profiles,
         SessionViewModel session,
         SettingsService settings,
-        Func<GpuVendorPreference, HardwareInfo>? readHardware = null)
+        Func<GpuVendorPreference, HardwareInfo>? readHardware = null,
+        Func<string, SessionRecord?>? lastSessionFor = null)
     {
+        _lastSessionFor = lastSessionFor ?? (_ => null);
         _catalog = new Lazy<GraphicsCatalog>(loadCatalog);
         _games = games;
         _profiles = profiles;
@@ -195,6 +266,86 @@ public sealed partial class GraphicsViewModel : ObservableObject
 
     public int MaxNotesLength => GraphicsSettings.MaxNotesLength;
 
+    /// <summary>Settings the user added for the selected game (stored in its profile).</summary>
+    public ObservableCollection<OwnSettingItem> OwnSettings { get; } = [];
+
+    public bool CanAddOwnSetting => HasGame && OwnSettings.Count < GraphicsSettings.MaxOwnSettings;
+
+    /// <summary>What "add the last session" would write into the notes; empty if this game has none.</summary>
+    public string LastSessionText => SelectedGame is { } item && _lastSessionFor(item.Game.Id) is { } session ? DescribeSession(session) : "";
+
+    public bool HasLastSession => LastSessionText.Length > 0;
+
+    [RelayCommand]
+    private void AddOwnSetting()
+    {
+        if (SelectedGame is not { } item || _profiles.GetOrCreateForGame(item.Game).Graphics.AddOwnSetting() is null)
+        {
+            return;
+        }
+
+        RebuildOwnSettings();
+    }
+
+    /// <summary>
+    /// Writes the last session of this game (preference, play time, FPS, highest temperature)
+    /// into the notes, so the effect of a change in the game can be compared later.
+    /// </summary>
+    [RelayCommand]
+    private void AddSessionToNotes()
+    {
+        var line = LastSessionText;
+        if (line.Length == 0)
+        {
+            return;
+        }
+
+        var notes = Notes.TrimEnd();
+        Notes = notes.Length == 0 ? line : notes + Environment.NewLine + line;
+    }
+
+    private void SaveMyValue(string key, string value)
+    {
+        if (SelectedGame is { } item)
+        {
+            _profiles.GetOrCreateForGame(item.Game).Graphics.SetMyValue(key, value);
+        }
+    }
+
+    private void RebuildOwnSettings()
+    {
+        OwnSettings.Clear();
+        if (SelectedProfile?.Graphics is { } graphics)
+        {
+            foreach (var setting in graphics.OwnSettings)
+            {
+                OwnSettings.Add(new OwnSettingItem(setting, OnOwnSettingChanged, RemoveOwnSetting));
+            }
+        }
+
+        OnPropertyChanged(nameof(CanAddOwnSetting));
+    }
+
+    private void OnOwnSettingChanged(OwnSettingItem item) => SelectedProfile?.Graphics.UpdateOwnSetting(item.Setting, item.Name, item.Value);
+
+    private void RemoveOwnSetting(OwnSettingItem item)
+    {
+        SelectedProfile?.Graphics.RemoveOwnSetting(item.Setting);
+        OwnSettings.Remove(item);
+        OnPropertyChanged(nameof(CanAddOwnSetting));
+    }
+
+    private static string DescribeSession(SessionRecord session)
+    {
+        var when = session.Start.ToLocalTime().ToString("g", Localizer.Instance.Culture);
+        var preset = Enum.TryParse<GraphicsPreset>(session.Preset, out var p) ? Localizer.Get($"GraphicsPreset.{p}") : "—";
+        var played = StatsText.Duration(session.Foreground > TimeSpan.Zero ? session.Foreground : session.Open);
+        var gpu = StatsText.Temperature(session.MaxGpuTemperature);
+        return session.AverageFps is null
+            ? Localizer.Format("Graphics.SessionNoteNoFps", when, preset, played, gpu)
+            : Localizer.Format("Graphics.SessionNote", when, preset, played, StatsText.Fps(session.AverageFps), StatsText.Fps(session.LowFps), gpu);
+    }
+
     public GameGraphicsGuide? Guide => SelectedGame is { } item ? Catalog.Find(item.Game.Id) ?? Catalog.General : null;
 
     public bool IsGeneral => SelectedGame is { HasGuide: false };
@@ -264,6 +415,9 @@ public sealed partial class GraphicsViewModel : ObservableObject
         // The preference or notes may have been changed on the Profiles page meanwhile.
         OnPropertyChanged(nameof(Preset));
         OnPropertyChanged(nameof(Notes));
+        RebuildOwnSettings();
+        OnPropertyChanged(nameof(LastSessionText));
+        OnPropertyChanged(nameof(HasLastSession));
         Refresh();
         _hardwareTask ??= ReadHardwareAsync();
     }
@@ -289,11 +443,14 @@ public sealed partial class GraphicsViewModel : ObservableObject
 
         OnPropertyChanged(nameof(Preset));
         OnPropertyChanged(nameof(Notes));
+        RebuildOwnSettings();
+        OnPropertyChanged(nameof(LastSessionText));
+        OnPropertyChanged(nameof(HasLastSession));
         OnPropertyChanged(nameof(SelectedProfile));
         Refresh();
     }
 
-    partial void OnRowsChanged(IReadOnlyList<GraphicsRecommendation> value) => OnPropertyChanged(nameof(HasRows));
+    partial void OnRowsChanged(IReadOnlyList<GraphicsRowItem> value) => OnPropertyChanged(nameof(HasRows));
 
     partial void OnHardwareLoadingChanged(bool value) => OnPropertyChanged(nameof(TierText));
 
@@ -363,7 +520,10 @@ public sealed partial class GraphicsViewModel : ObservableObject
             var tokens = GraphicsAdvisor.ScreenTokens(
                 Hardware?.RefreshRate ?? 0, Hardware?.ScreenWidth ?? 0, Hardware?.ScreenHeight ?? 0,
                 Localizer.Get("Graphics.UnknownRefresh"), Localizer.Get("Graphics.UnknownResolution"));
-            Rows = GraphicsAdvisor.Recommend(guide, Preset, EffectiveTier, Language, tokens);
+            var mine = SelectedProfile?.Graphics;
+            Rows = GraphicsAdvisor.Recommend(guide, Preset, EffectiveTier, Language, tokens)
+                .Select(advice => new GraphicsRowItem(advice, mine?.MyValue(advice.Key), SaveMyValue))
+                .ToArray();
         }
         else
         {

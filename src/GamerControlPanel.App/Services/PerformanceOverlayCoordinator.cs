@@ -10,6 +10,7 @@ using GamerControlPanel.Core.Models;
 using GamerControlPanel.Core.Overlay;
 using GamerControlPanel.Core.Platform;
 using GamerControlPanel.Core.Sensors;
+using GamerControlPanel.Core.Stats;
 using GamerControlPanel.Core.Storage;
 
 namespace GamerControlPanel.App.Services;
@@ -22,12 +23,17 @@ namespace GamerControlPanel.App.Services;
 /// <item>Sensors are read every 1-2 s (setting) and only while it is visible; the FPS counter
 /// and the sensor library are started when that game starts and released when it closes.</item>
 /// <item>The bitmap is redrawn only when a shown value changes.</item>
+/// <item>For the play history (setting, on by default) the graphics card temperature is also read
+/// every 5 s while a game runs, using the same sensor instance; nothing runs without a game.</item>
 /// </list>
 /// </summary>
 internal sealed class PerformanceOverlayCoordinator : IDisposable
 {
     private static readonly TimeSpan TestDuration = TimeSpan.FromSeconds(5);
     private const int MarginPx = 12;
+
+    /// <summary>How often temperatures are read for the play history when the overlay does not read them.</summary>
+    public static readonly TimeSpan StatsInterval = TimeSpan.FromSeconds(5);
 
     private readonly SessionViewModel _session;
     private readonly GameWatcher _watcher;
@@ -43,6 +49,9 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
     private readonly SemaphoreSlim _hardwareGate = new(1, 1); // the sensor library is single-threaded
     private readonly DispatcherTimer _sampleTimer;
     private readonly DispatcherTimer _testTimer;
+    private readonly DispatcherTimer _statsTimer;
+    private DateTime _lastHardwareRead;     // UTC; the overlay and the play history share readings
+    private bool _statsSampling;
 
     private LayeredWindow? _window;
     private OverlaySettings? _watched;
@@ -73,6 +82,8 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
 
         _sampleTimer = new DispatcherTimer(DispatcherPriority.Background);
         _sampleTimer.Tick += async (_, _) => await SampleAsync();
+        _statsTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = StatsInterval };
+        _statsTimer.Tick += async (_, _) => await SampleForStatsAsync();
         _testTimer = new DispatcherTimer { Interval = TestDuration };
         _testTimer.Tick += (_, _) =>
         {
@@ -95,6 +106,9 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
         _watcher.GameWindowChanged += (_, _) => Refresh();
         _settings.Current.PropertyChanged += OnAppSettingChanged;
     }
+
+    /// <summary>A reading taken while a game runs (overlay or play-history sampling). Raised on the UI thread.</summary>
+    public event Action<PerformanceSample>? Sampled;
 
     public bool IsVisible => _window?.IsVisible == true;
 
@@ -133,6 +147,7 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
     public void Dispose()
     {
         _sampleTimer.Stop();
+        _statsTimer.Stop();
         _testTimer.Stop();
         Watch(null);
         _hardwareWanted = false;
@@ -157,15 +172,26 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
         var active = _session.ActiveProfile;
         Watch(_test ?? (active.IsDefault ? null : active.Overlay));
 
-        // Resources live while the game runs with the overlay on (or during a test).
+        // Resources live while the game runs with the overlay on (or during a test); the sensors
+        // also while a game runs and the play history records temperatures.
+        var statsWanted = game is not null && _settings.Current.RecordSessionTemperature;
         var settings = _test ?? (game is not null && !active.IsDefault && active.Overlay.Enabled ? active.Overlay : null);
         if (settings is not null)
         {
-            EnsureResources(settings, game?.ProcessId ?? 0);
+            EnsureResources(settings, game?.ProcessId ?? 0, statsWanted);
         }
         else
         {
-            ReleaseResources();
+            ReleaseResources(statsWanted);
+        }
+
+        if (statsWanted && !_statsTimer.IsEnabled)
+        {
+            _statsTimer.Start();
+        }
+        else if (!statsWanted)
+        {
+            _statsTimer.Stop();
         }
 
         var visible = VisibleNow();
@@ -218,7 +244,7 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
             : OverlayStatus.Waiting;
     }
 
-    private void EnsureResources(OverlaySettings settings, int processId)
+    private void EnsureResources(OverlaySettings settings, int processId, bool statsWanted)
     {
         _sampleTimer.Interval = TimeSpan.FromSeconds(_settings.Current.SensorIntervalSeconds);
         if (!_sampleTimer.IsEnabled)
@@ -246,18 +272,25 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
             });
         }
 
-        var needHardware = settings.ShowGpuLoad || settings.ShowGpuTemp || (settings.ShowCpuTemp && _settings.Current.CpuTemperatureEnabled);
-        if (needHardware && !_hardwareWanted)
+        SetHardwareWanted(OverlayNeedsHardware(settings) || statsWanted);
+    }
+
+    private bool OverlayNeedsHardware(OverlaySettings settings) =>
+        settings.ShowGpuLoad || settings.ShowGpuTemp || (settings.ShowCpuTemp && _settings.Current.CpuTemperatureEnabled);
+
+    private void SetHardwareWanted(bool wanted)
+    {
+        if (wanted && !_hardwareWanted)
         {
             OpenHardwareInBackground();
         }
-        else if (!needHardware && _hardwareWanted)
+        else if (!wanted && _hardwareWanted)
         {
             CloseHardwareInBackground();
         }
     }
 
-    private void ReleaseResources()
+    private void ReleaseResources(bool statsWanted)
     {
         _sampleTimer.Stop();
         if (_fpsProcess != 0)
@@ -266,10 +299,7 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
             QueueFpsWork(_fps.Stop);
         }
 
-        if (_hardwareWanted)
-        {
-            CloseHardwareInBackground();
-        }
+        SetHardwareWanted(statsWanted);
     }
 
     /// <summary>Starting/stopping the ETW session takes a moment: done off the UI thread, in order.</summary>
@@ -339,20 +369,11 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
         _sampling = true;
         try
         {
-            if (_hardware.IsOpen)
+            // Sensors are read every tick only when the overlay shows them; for the play history
+            // alone every few seconds is enough.
+            if (_hardware.IsOpen && (OverlayNeedsHardware(settings) || StatsReadDue()))
             {
-                _lastReading = await Task.Run(async () =>
-                {
-                    await _hardwareGate.WaitAsync();
-                    try
-                    {
-                        return _hardware.IsOpen ? _hardware.Read() : default;
-                    }
-                    finally
-                    {
-                        _hardwareGate.Release();
-                    }
-                });
+                _lastReading = await ReadHardwareAsync();
             }
 
             // Visibility may have changed while reading.
@@ -363,12 +384,73 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
                 return;
             }
 
-            Show(settings, BuildLines(settings), anchor.Value);
+            var lines = BuildLines(settings, out var fps);
+            if (status == OverlayStatus.Visible)
+            {
+                RaiseSampled(fps);
+            }
+
+            Show(settings, lines, anchor.Value);
         }
         finally
         {
             _sampling = false;
         }
+    }
+
+    /// <summary>Play history: reads the sensors every few seconds while a game runs, also when
+    /// the overlay is off or the game is in the background.</summary>
+    private async Task SampleForStatsAsync()
+    {
+        if (_statsSampling || _sampling || _watcher.Current is null || !_hardware.IsOpen || !StatsReadDue())
+        {
+            return;
+        }
+
+        _statsSampling = true;
+        try
+        {
+            _lastReading = await ReadHardwareAsync();
+            if (_watcher.Current is not null && _hardwareWanted)
+            {
+                RaiseSampled(fps: null);
+            }
+        }
+        finally
+        {
+            _statsSampling = false;
+        }
+    }
+
+    private bool StatsReadDue() =>
+        _settings.Current.RecordSessionTemperature && DateTime.UtcNow - _lastHardwareRead >= StatsInterval - TimeSpan.FromSeconds(1);
+
+    private Task<HardwareReading> ReadHardwareAsync()
+    {
+        _lastHardwareRead = DateTime.UtcNow;
+        return Task.Run(async () =>
+        {
+            await _hardwareGate.WaitAsync();
+            try
+            {
+                return _hardware.IsOpen ? _hardware.Read() : default;
+            }
+            finally
+            {
+                _hardwareGate.Release();
+            }
+        });
+    }
+
+    private void RaiseSampled(double? fps)
+    {
+        if (Sampled is null || _test is not null || _watcher.Current is null)
+        {
+            return;
+        }
+
+        var cpu = _settings.Current.CpuTemperatureEnabled ? _lastReading.CpuTemperature : null;
+        Sampled(new PerformanceSample(fps, _lastReading.GpuTemperature, cpu, _lastReading.GpuLoad));
     }
 
     private (int Left, int Top, int Right, int Bottom, IntPtr Window)? AnchorBounds(OverlayStatus status)
@@ -395,16 +477,18 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
         return (ml, mt, mr, mb, game.Window);
     }
 
-    private List<OverlayLine> BuildLines(OverlaySettings s)
+    private List<OverlayLine> BuildLines(OverlaySettings s, out double? fps)
     {
         var culture = Localizer.Instance.Culture;
         string Percent(double? value) => value is { } v ? Localizer.Format("Format.Percent", v.ToString("0", culture)) : "—";
         string Temp(float? value) => value is { } v ? v.ToString("0", culture) + "°C" : "—";
 
+        fps = null;
         var lines = new List<OverlayLine>(5);
         if (s.ShowFps)
         {
-            lines.Add(new OverlayLine("FPS", _fps.CurrentFps() is { } fps ? fps.ToString("0", culture) : "—", Highlight: true));
+            fps = _fps.CurrentFps();
+            lines.Add(new OverlayLine("FPS", fps is { } value ? value.ToString("0", culture) : "—", Highlight: true));
         }
 
         var cpuParts = new List<string>(2);
@@ -568,6 +652,10 @@ internal sealed class PerformanceOverlayCoordinator : IDisposable
         else if (e.PropertyName == nameof(AppSettings.SensorIntervalSeconds))
         {
             _sampleTimer.Interval = TimeSpan.FromSeconds(_settings.Current.SensorIntervalSeconds);
+        }
+        else if (e.PropertyName == nameof(AppSettings.RecordSessionTemperature))
+        {
+            Refresh();
         }
     }
 }

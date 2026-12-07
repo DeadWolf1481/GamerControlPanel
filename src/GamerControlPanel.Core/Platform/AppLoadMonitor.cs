@@ -19,6 +19,13 @@ public sealed class AppLoadMonitor
     private long _lastCpuTime;
     private long _lastTimestamp;
 
+    /// <summary>CPU time this process has used so far (kernel + user).</summary>
+    public static TimeSpan ProcessCpuTime()
+    {
+        GetProcessTimes(GetCurrentProcess(), out _, out _, out var kernel, out var user);
+        return TimeSpan.FromTicks(kernel + user);
+    }
+
     public AppLoadSample Sample()
     {
         var process = GetCurrentProcess();

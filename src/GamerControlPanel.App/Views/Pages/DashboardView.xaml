@@ -38,8 +38,101 @@
                 </Border>
             </UniformGrid>
 
+            <!-- Play history: last session, play time, most played -->
+            <Border Style="{StaticResource Card}" Margin="0,6,0,0" DataContext="{Binding PlayStats}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{l:Tr Stats.Clear}" Command="{Binding ClearCommand}" VerticalAlignment="Center"
+                                Visibility="{Binding HasHistory, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock DockPanel.Dock="Left" Text="&#xE81C;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Center"
+                                   Foreground="{StaticResource Brush.Accent}" />
+                        <TextBlock Text="{l:Tr Stats.Title}" Style="{StaticResource SectionTitle}" Margin="14,0,0,0" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <Border Background="{StaticResource Brush.AccentSoft}" CornerRadius="6" Padding="12,8" Margin="0,12,0,0"
+                            Visibility="{Binding IsPlaying, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding LiveText}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" />
+                    </Border>
+
+                    <TextBlock Text="{l:Tr Stats.Empty}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,10,0,0"
+                               Visibility="{Binding HasHistory, Converter={StaticResource InverseBoolToVisibility}}" />
+
+                    <StackPanel Visibility="{Binding HasHistory, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{l:Tr Stats.LastSession}" Style="{StaticResource Caption}" Margin="0,14,0,0" />
+                        <TextBlock Text="{Binding LastTitle}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text}" Margin="0,2,0,6" />
+                        <UniformGrid Columns="3">
+                            <StackPanel Margin="0,6,12,6">
+                                <TextBlock Text="{l:Tr Stats.Open}" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{Binding LastOpen}" Style="{StaticResource BigValue}" FontSize="18" />
+                            </StackPanel>
+                            <StackPanel Margin="0,6,12,6">
+                                <TextBlock Text="{l:Tr Stats.InFront}" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{Binding LastInFront}" Style="{StaticResource BigValue}" FontSize="18" />
+                            </StackPanel>
+                            <StackPanel Margin="0,6,12,6">
+                                <TextBlock Text="{l:Tr Stats.AvgFps}" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{Binding LastFps}" Style="{StaticResource BigValue}" FontSize="18" />
+                            </StackPanel>
+                            <StackPanel Margin="0,6,12,6">
+                                <TextBlock Text="{l:Tr Stats.MaxGpuTemp}" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{Binding LastGpuTemp}" Style="{StaticResource BigValue}" FontSize="18" />
+                            </StackPanel>
+                            <StackPanel Margin="0,6,12,6">
+                                <TextBlock Text="{l:Tr Stats.MaxCpuTemp}" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{Binding LastCpuTemp}" Style="{StaticResource BigValue}" FontSize="18" />
+                            </StackPanel>
+                            <StackPanel Margin="0,6,12,6">
+                                <TextBlock Text="{l:Tr Stats.AppLoad}" Style="{StaticResource Caption}" />
+                                <TextBlock Text="{Binding LastAppLoad}" Style="{StaticResource BigValue}" FontSize="18" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <TextBlock Text="{Binding LastFpsHint}" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                    <Style.Triggers>
+                                        <Trigger Property="Text" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <Border BorderBrush="{StaticResource Brush.CardBorder}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,12,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{l:Tr Stats.Today}" Style="{StaticResource Caption}" />
+                                    <TextBlock Text="{Binding TodayText}" Style="{StaticResource BigValue}" FontSize="18" />
+                                    <TextBlock Text="{l:Tr Stats.Week}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                                    <TextBlock Text="{Binding WeekText}" Style="{StaticResource BigValue}" FontSize="18" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{l:Tr Stats.TopGames}" Style="{StaticResource Caption}" />
+                                    <ItemsControl ItemsSource="{Binding TopGames}" Margin="0,4,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,3">
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SessionsText}" Style="{StaticResource Caption}" Margin="12,0,0,0" />
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding TimeText}" Foreground="{StaticResource Brush.Text}" FontWeight="SemiBold" Margin="12,0,0,0" />
+                                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource Brush.Text}" TextTrimming="CharacterEllipsis" />
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="{l:Tr Stats.Privacy}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
             <!-- Best Mode: status and the one-click button -->
-            <Border Style="{StaticResource Card}" Margin="0,6,0,0">
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Command="{Binding GameMode.ToggleCommand}">
                         <Button.Style>

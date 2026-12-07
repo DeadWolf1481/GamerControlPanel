@@ -6,8 +6,9 @@ namespace GamerControlPanel.App.ViewModels;
 
 public sealed class DashboardViewModel : ObservableObject
 {
-    public DashboardViewModel(SessionViewModel session, AppLoadViewModel load, GameModeViewModel gameMode)
+    public DashboardViewModel(SessionViewModel session, AppLoadViewModel load, GameModeViewModel gameMode, PlayStatsViewModel playStats)
     {
+        PlayStats = playStats;
         Session = session;
         Load = load;
         GameMode = gameMode;
@@ -17,6 +18,9 @@ public sealed class DashboardViewModel : ObservableObject
     public GameModeViewModel GameMode { get; }
 
     public SessionViewModel Session { get; }
+
+    /// <summary>Play history: last session, play time, most played games.</summary>
+    public PlayStatsViewModel PlayStats { get; }
 
     public AppLoadViewModel Load { get; }
 
@@ -33,11 +37,13 @@ public sealed partial class MainViewModel : ObservableObject
         GamesViewModel games,
         GameModeViewModel gameMode,
         GraphicsViewModel graphics,
+        PerformanceTestViewModel perfTest,
         SettingsViewModel settings,
         AppLoadViewModel load)
     {
         Profiles = profiles;
         Load = load;
+        Dashboard = dashboard;
         NavItems =
         [
             new NavItem("Nav.Dashboard", "", dashboard),
@@ -45,7 +51,7 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("Nav.Games", "", games),
             new NavItem("Nav.GameMode", "", gameMode),
             new NavItem("Nav.Graphics", "", graphics),
-            new NavItem("Nav.PerfTest", "", new PlaceholderViewModel("Nav.PerfTest", 8)),
+            new NavItem("Nav.PerfTest", "", perfTest),
             new NavItem("Nav.Settings", "", settings),
         ];
         _selectedNav = NavItems[0];
@@ -61,6 +67,8 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public IReadOnlyList<NavItem> NavItems { get; }
+
+    public DashboardViewModel Dashboard { get; }
 
     public ProfilesViewModel Profiles { get; }
 
@@ -82,11 +90,16 @@ public sealed partial class MainViewModel : ObservableObject
         {
             graphics.OnShown();
         }
+        else if (value.Page is PerformanceTestViewModel perfTest)
+        {
+            perfTest.OnShown();
+        }
     }
 
     public void OnWindowOpened()
     {
         Load.Start();
+        Dashboard.PlayStats.OnShown();
         if (SelectedNav.Page is GameModeViewModel gameMode)
         {
             gameMode.RefreshAppsCommand.Execute(null);
@@ -95,9 +108,17 @@ public sealed partial class MainViewModel : ObservableObject
         {
             graphics.OnShown();
         }
+        else if (SelectedNav.Page is PerformanceTestViewModel perfTest)
+        {
+            perfTest.OnShown();
+        }
     }
 
-    public void OnWindowClosed() => Load.Stop();
+    public void OnWindowClosed()
+    {
+        Load.Stop();
+        Dashboard.PlayStats.OnHidden();
+    }
 
     /// <summary>Opens the Profiles page with <paramref name="profile"/> selected.</summary>
     public void ShowProfile(GameProfile profile)

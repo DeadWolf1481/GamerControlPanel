@@ -9,8 +9,9 @@ back to Windows (about 3 MB in Task Manager while in the tray). Its window is dr
 not the GPU: it never shares the graphics card with your game (and uses ~45 MB instead of ~190 MB
 while open).
 
-> Status: **stage 7 of 8** (profiles, tray, TR/EN UI, game detection, display adjustments,
-> crosshair, FPS / temperature overlay, Best Mode, graphics tips). See the roadmap.
+> Status: **all 8 stages done** (profiles, tray, TR/EN UI, game detection, display adjustments,
+> crosshair, FPS / temperature overlay, Best Mode, graphics tips, play history, performance test).
+> See the roadmap.
 
 ## Game Mode: "Best Mode" (one click, fully reversible)
 
@@ -49,12 +50,47 @@ while open).
 - The level is a rough guess from the graphics card model (read with DXGI, the standard Windows
   adapter list), lowered when memory or the processor would hold games back. The user can pick
   the level by hand. The hardware is read once, when the page is first opened.
-- Advice for the 10 built-in games and general tips for every other game:
+- Advice for the 20 built-in games and general tips for every other game:
   [`src/GamerControlPanel.App/Data/graphics.json`](src/GamerControlPanel.App/Data/graphics.json),
   with its source and review date. Setting names are as in each game's English menu; games
   whose menus change often are marked "medium confidence". A `graphics.json` in a `Data` folder
   next to the exe replaces the built-in one.
-- Each game profile has a notes field for what the user changed and what worked.
+- Next to each tip there is a **"what you chose in the game"** box: the user types the value they
+  actually picked (saved in the game's profile; a value that differs from the tip is marked).
+  Users can also add **their own rows** (name + value, up to 30 per game), which is how a game the
+  app does not know gets a full list: it starts with the general tips for the PC's level, and the
+  user adds the game's own settings.
+- Each game profile has a notes field for what the user changed and what worked. One click adds
+  the last play session of that game to the notes (date, preset, play time, average FPS and 5 %
+  low if the overlay showed FPS, highest GPU temperature), so the effect of a change can be
+  compared session by session.
+
+## Play history (dashboard)
+
+- The dashboard shows the last game played: how long it was open, how long it was actually in
+  front, its average FPS (only when the overlay counted FPS), the highest GPU and CPU
+  temperature, and how much load this app put on the PC meanwhile. Below: play time today and
+  in the last 7 days, and the most played games. A game being played right now is shown live.
+- The temperatures are read every 5 seconds while a game is open, also with the overlay off
+  (Settings → "Record temperature for the play history"; on by default, CPU temperature only if it is
+  turned on). With the overlay on, its own readings are reused: nothing is read twice.
+- Stored only on this PC (`play-stats.json`, last 200 sessions, sessions under 10 seconds are
+  ignored); "Clear history" deletes it.
+
+## Performance Test
+
+- The Performance Test page measures this app's own processor and memory use in the situations
+  it has during a game: idle, crosshair on, performance overlay with sensors on (5 seconds each,
+  test windows shown in the middle of the screen; it refuses to run while a game is open).
+  Before each step the app gets up to 6 seconds to settle, so one-time work (.NET optimizing its
+  code right after start, opening the sensors) is not counted; a load that stays high still is.
+- Results are shown as share of the whole processor and as processor milliseconds per second,
+  rated *very light* (≤ 0.3 % of all cores), *light* (≤ 1 %) or *higher than expected* (also when
+  private memory goes above 250 MB).
+- The page also shows what was recorded during the last real game session (from Windows' own
+  process CPU counter, read at the start and end of the game: no extra measuring in the game).
+- Measured on the development PC (20 logical processors, window open, software rendering):
+  idle 12 ms/s, crosshair 6 ms/s, overlay with sensors 28 ms/s, 54–72 MB, all *very light*.
 
 ## Performance overlay (FPS, temperatures, usage)
 
@@ -195,13 +231,14 @@ tools/make-icon.ps1           Regenerates the app icon
 ```
 
 User data lives in `%APPDATA%\GamerControlPanel\`:
-`settings.json`, `profiles/*.json`, `backups/`, `logs/`, `restore-journal.json`.
+`settings.json`, `profiles/*.json`, `play-stats.json`, `backups/`, `logs/`, `restore-journal.json`.
 
 ## Game list
 
 The built-in list is [`src/GamerControlPanel.App/Data/games.json`](src/GamerControlPanel.App/Data/games.json)
 (Roblox, PUBG, League of Legends, Valorant, CS2, Fortnite, GTA V, Minecraft, Apex Legends,
-Dota 2), with its source and review date. Entries with `"confidence": "low"` have an exe name
+Dota 2, Marvel Rivals, Overwatch, Rainbow Six Siege X, Call of Duty, Rocket League, Rust,
+Escape from Tarkov, THE FINALS, Battlefield 6, ARC Raiders), with its source and review date. Entries with `"confidence": "low"` have an exe name
 that still needs confirming on a real install. To update the list without a new build, put a
 `games.json` in a `Data` folder next to `GamerControlPanel.exe`. Users add their own games on the
 Games page (stored in `%APPDATA%\GamerControlPanel\custom-games.json`).
@@ -236,7 +273,7 @@ in a `Languages` folder next to `GamerControlPanel.exe`; it is loaded on start.
 5. ✅ FPS and temperature overlay
 6. ✅ Game mode and FPS boost (safe, reversible)
 7. ✅ Per-game graphics recommendations (shown only)
-8. Performance overhead test and optimization
+8. ✅ Performance overhead test and optimization, play history
 
 ---
 
@@ -253,10 +290,18 @@ boştayken hiçbir şeyi yoklamaz.
   performans"a alır, seçtiğin arka plan uygulamalarının önceliğini düşürür veya kapatır, istersen
   geçici dosyaları temizler. Her değişiklik önce kaydedilir ve kapatınca geri alınır. Oyun profili
   isterse oyun açılınca kendiliğinden açılır. Anti-cheat'li oyunlara hiç dokunulmaz.
-- **Grafik Önerileri:** 10 oyun için (diğer oyunlara genel öneri) oyunun kendi ayar menüsünde
+- **Grafik Önerileri:** 20 oyun için (diğer oyunlara genel öneri) oyunun kendi ayar menüsünde
   neyi seçmen gerektiğini, nedeniyle birlikte gösterir. Tercihin (FPS öncelikli / Dengeli / Kalite
   öncelikli) ve bilgisayarının seviyesi (Giriş / Orta / Üst, elle de seçilebilir) dikkate alınır.
   Uygulama oyun dosyalarına hiçbir şey yazmaz; ayarları oyunun içinden sen yaparsın, ban riski yok.
+  Her önerinin yanına oyunda gerçekte seçtiğin değeri yazabilir, kendi ayar satırlarını
+  ekleyebilirsin (listede olmayan oyunlar için de). Son oturumu (FPS, sıcaklık, süre) tek tıkla
+  notlara eklersin; ayar değişikliğinin etkisini oturum oturum karşılaştırırsın.
+- **Oyun geçmişi (ana panel):** son oyunun açık kaldığı ve önde olduğu süre, ortalama FPS, en
+  yüksek GPU/CPU sıcaklığı, bugün ve son 7 gün oynama süresi, en çok oynanan oyunlar. Veriler
+  yalnızca bu bilgisayarda tutulur.
+- **Performans Testi:** uygulamanın kendi işlemci ve bellek yükünü boşta, nişangah ve overlay
+  açıkken ölçer ve "çok hafif / hafif / beklenenden yüksek" diye gösterir.
 - **İndirmek için:** Releases sayfasından `GamerControlPanel-Setup-vX.Y.Z.exe` dosyasını
   (yaklaşık 4 MB) indir, çift tıkla, kurulumu tamamla. Bilgisayarda .NET 10 yoksa kurulum onu
   Microsoft'tan bir kez indirir. SmartScreen uyarısı çıkarsa: **Ek bilgi → Yine de çalıştır**.

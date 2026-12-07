@@ -3,8 +3,8 @@ using GamerControlPanel.Core.Models;
 
 namespace GamerControlPanel.Core.Graphics;
 
-/// <summary>One line of advice, ready to show.</summary>
-public sealed record GraphicsRecommendation(string Name, string Value, string Why);
+/// <summary>One line of advice, ready to show. <see cref="Key"/> is the setting's English name (the same in every language).</summary>
+public sealed record GraphicsRecommendation(string Key, string Name, string Value, string Why);
 
 /// <summary>
 /// Picks the value of every setting for the user's preference and PC level. Nothing is
@@ -51,6 +51,7 @@ public static class GraphicsAdvisor
             }
 
             rows.Add(new GraphicsRecommendation(
+                setting.Name.Get("en"),
                 Fill(setting.Name.Get(language), tokens),
                 Fill(value.Get(language), tokens),
                 Fill(setting.Why?.Get(language) ?? "", tokens)));

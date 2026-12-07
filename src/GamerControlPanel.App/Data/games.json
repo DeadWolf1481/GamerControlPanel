@@ -86,6 +86,91 @@
       "antiCheat": true,
       "antiCheatName": "VAC",
       "confidence": "high"
+    },
+    {
+      "id": "marvelrivals",
+      "name": "Marvel Rivals",
+      "executables": [ "Marvel-Win64-Shipping.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "NetEase anti-cheat",
+      "confidence": "high"
+    },
+    {
+      "id": "overwatch",
+      "name": "Overwatch",
+      "executables": [ "Overwatch.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Blizzard Defense Matrix",
+      "confidence": "medium",
+      "note": "Named Overwatch 2 until February 2026. Matches the game, not \"Overwatch Launcher.exe\"."
+    },
+    {
+      "id": "r6siege",
+      "name": "Rainbow Six Siege X",
+      "executables": [ "RainbowSix.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "BattlEye",
+      "confidence": "medium",
+      "note": "RainbowSix_BE.exe only starts BattlEye; the game window belongs to RainbowSix.exe."
+    },
+    {
+      "id": "cod",
+      "name": "Call of Duty (Black Ops / Warzone)",
+      "executables": [ "cod.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "RICOCHET",
+      "confidence": "low",
+      "note": "cod.exe is the shared Call of Duty HQ game since 2024 (one source). Older yearly games used other names."
+    },
+    {
+      "id": "rocketleague",
+      "name": "Rocket League",
+      "executables": [ "RocketLeague.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat",
+      "confidence": "high"
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "executables": [ "RustClient.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat",
+      "confidence": "high"
+    },
+    {
+      "id": "tarkov",
+      "name": "Escape from Tarkov",
+      "executables": [ "EscapeFromTarkov.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "BattlEye",
+      "confidence": "high"
+    },
+    {
+      "id": "thefinals",
+      "name": "THE FINALS",
+      "executables": [ "Discovery.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat",
+      "confidence": "low",
+      "note": "Discovery is the game's project name; the exe name is not confirmed yet. If it is not recognized, add it from the Games page while it runs."
+    },
+    {
+      "id": "bf6",
+      "name": "Battlefield 6",
+      "executables": [ "bf6.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "EA Javelin",
+      "confidence": "high"
+    },
+    {
+      "id": "arcraiders",
+      "name": "ARC Raiders",
+      "executables": [ "PioneerGame.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat",
+      "confidence": "medium",
+      "note": "PioneerGame.exe is named in Embark's troubleshooting help."
     }
   ]
 }

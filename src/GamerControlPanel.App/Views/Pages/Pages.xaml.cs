@@ -36,3 +36,8 @@ public partial class GraphicsView : UserControl
 {
     public GraphicsView() => InitializeComponent();
 }
+
+public partial class PerformanceTestView : UserControl
+{
+    public PerformanceTestView() => InitializeComponent();
+}

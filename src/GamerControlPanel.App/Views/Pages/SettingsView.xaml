@@ -95,6 +95,10 @@
                     </Grid>
                     <TextBlock Text="{l:Tr Settings.SensorHint}" Style="{StaticResource Hint}" Margin="0,4,0,12" />
 
+                    <CheckBox Content="{l:Tr Settings.RecordSessionTemperature}" IsChecked="{Binding Settings.RecordSessionTemperature}" />
+                    <TextBlock Text="{l:Tr Settings.RecordSessionTemperatureHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,12" />
+
+
                     <CheckBox Content="{l:Tr Settings.CpuTemperature}" IsChecked="{Binding Settings.CpuTemperatureEnabled}" />
                     <Border Style="{StaticResource WarningBox}" Margin="0,8,0,0">
                         <TextBlock Text="{l:Tr Settings.CpuTemperatureWarning}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" />

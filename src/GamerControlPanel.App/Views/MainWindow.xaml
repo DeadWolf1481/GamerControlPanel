@@ -29,6 +29,9 @@
         <DataTemplate DataType="{x:Type vm:GraphicsViewModel}">
             <pages:GraphicsView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PerformanceTestViewModel}">
+            <pages:PerformanceTestView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
             <pages:SettingsView />
         </DataTemplate>

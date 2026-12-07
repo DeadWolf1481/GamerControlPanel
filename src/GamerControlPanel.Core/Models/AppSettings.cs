@@ -44,6 +44,9 @@ public partial class AppSettings : ObservableObject
     /// <summary>CPU temperature needs the PawnIO driver and administrator rights; off by default.</summary>
     [ObservableProperty] private bool _cpuTemperatureEnabled;
 
+    /// <summary>Read the graphics card temperature every few seconds while a game runs (for the play history).</summary>
+    [ObservableProperty] private bool _recordSessionTemperature = true;
+
     /// <summary>Always run elevated (start with Windows through a Task Scheduler task).</summary>
     [ObservableProperty] private bool _runAsAdministrator;
 

@@ -30,6 +30,9 @@ public sealed class AppPaths
     /// <summary>Games the user added.</summary>
     public string CustomGamesFile => Path.Combine(Root, "custom-games.json");
 
+    /// <summary>Play history: last sessions and time per game.</summary>
+    public string PlayStatsFile => Path.Combine(Root, "play-stats.json");
+
     public void EnsureCreated()
     {
         Directory.CreateDirectory(Root);

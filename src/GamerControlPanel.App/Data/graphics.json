@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "updated": "2026-12-07",
   "source": {
-    "tr": "Oyunların kendi ayar menüleri ve yaygın topluluk rehberleri esas alınarak derlendi. Laboratuvar testi değildir; oyunlar güncellendikçe menü adları değişebilir. \"Orta güven\" yazan oyunların menüsü sık değişir.",
-    "en": "Compiled from each game's own settings menu and widely used community guides. Not lab-tested; menu names can change with game updates. Games marked \"medium confidence\" change their menus often."
+    "tr": "Ayar adları ve öneriler topluluk rehberleriyle (ProSettings, LoL ve Minecraft wiki'leri, Riot ve EA destek sayfaları, oyun basını) karşılaştırılarak derlendi. Resmî sayfaların çoğu otomatik okumaya kapalı olduğundan çoğu oyun \"orta güven\" olarak işaretli: ad oyunda biraz farklı olabilir. Laboratuvar testi değildir; oyunlar güncellendikçe menüler değişebilir.",
+    "en": "Setting names and advice compiled by comparing community guides (ProSettings, the LoL and Minecraft wikis, Riot and EA support pages, the gaming press). Most official pages could not be read automatically, so most games are marked \"medium confidence\": a name may differ slightly in the game. Not lab-tested; menus can change with game updates."
   },
   "general": {
     "gameId": "",
@@ -161,936 +161,286 @@
   "games": [
     {
       "gameId": "valorant",
-      "confidence": "high",
+      "confidence": "medium",
       "menuPath": "Settings → Video → Graphics Quality",
+      "note": {
+        "tr": "Ayar adları topluluk rehberlerinden (ProSettings, valorantguide) doğrulandı; kenar yumuşatma seçeneklerinin yazımı (MSAA 2x / x2) sürüme göre değişebilir. Vanguard çekirdek seviyesinde çalışır: yalnızca oyunun kendi menüsünü kullan.",
+        "en": "Setting names checked against community guides (ProSettings, valorantguide); the spelling of the anti-aliasing options (MSAA 2x / x2) may differ by version. Vanguard runs at kernel level: only use the game's own menu."
+      },
       "settings": [
-        {
-          "name": "Multithreaded Rendering",
-          "fps": "On",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "İşlemcinin birden çok çekirdeğini kullanır; 4 ve üstü çekirdekte FPS'i belirgin artırır.",
-            "en": "Uses several processor cores; clearly raises FPS on 4 or more cores."
-          }
-        },
-        {
-          "name": "Material Quality",
-          "fps": "Low",
-          "balanced": "Medium",
-          "quality": "High",
-          "why": {
-            "tr": "Yüzeylerin detayı. Düşük ayar FPS kazandırır, oynanışı etkilemez.",
-            "en": "Surface detail. Low gains FPS without changing gameplay."
-          }
-        },
-        {
-          "name": "Texture Quality",
-          "fps": "Medium",
-          "balanced": "High",
-          "quality": "High",
+        { "name": "Multithreaded Rendering", "fps": "On", "balanced": "On", "quality": "On",
+          "why": { "tr": "İşlemcinin birden çok çekirdeğini kullanır; 4 ve üstü çekirdekte FPS'i belirgin artırır.", "en": "Uses several processor cores; clearly raises FPS on 4 or more cores." } },
+        { "name": "Material Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Yüzeylerin detayı. Düşük ayar FPS kazandırır, oynanışı etkilemez.", "en": "Surface detail. Low gains FPS without changing gameplay." } },
+        { "name": "Texture Quality", "fps": "Medium", "balanced": "High", "quality": "High",
           "entry": { "fps": "Low", "balanced": "Medium" },
-          "why": {
-            "tr": "VALORANT'ın dokuları hafiftir; 2 GB ve üstü ekran kartı belleğinde High'ın maliyeti azdır.",
-            "en": "VALORANT's textures are light; High costs little with 2 GB or more of video memory."
-          }
-        },
-        {
-          "name": "Detail Quality",
-          "fps": "Low",
-          "balanced": "Medium",
-          "quality": "High",
-          "why": {
-            "tr": "Haritadaki ek süs objeleri. Düşük ayar ekranı sadeleştirir.",
-            "en": "Extra decoration on the map. Low gives a cleaner screen."
-          }
-        },
-        {
-          "name": "UI Quality",
-          "fps": "Low",
-          "balanced": "Medium",
-          "quality": "High",
-          "why": {
-            "tr": "Menü ve arayüz görüntüsü; FPS'e etkisi küçüktür.",
-            "en": "Menus and HUD; small effect on FPS."
-          }
-        },
-        {
-          "name": "Vignette",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "On",
-          "why": {
-            "tr": "Ekranın kenarlarını karartır; kapalıyken kenarları daha iyi görürsün.",
-            "en": "Darkens the screen edges; with it off you see the edges better."
-          }
-        },
-        {
-          "name": "VSync",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "Off",
-          "why": {
-            "tr": "Gecikme ekler; nişan alırken hissedilir.",
-            "en": "Adds input lag you can feel while aiming."
-          }
-        },
-        {
-          "name": "Anti-Aliasing",
-          "fps": "MSAA 2x",
-          "balanced": "MSAA 4x",
-          "quality": "MSAA 4x",
-          "entry": { "fps": "None" },
-          "why": {
-            "tr": "Kenarları yumuşatır; MSAA 4x keskin ve net görüntü verir. Zayıf ekran kartında None (kapalı) FPS kazandırır.",
-            "en": "Smooths edges; MSAA 4x gives a sharp, clean picture. On a weak card, None gains FPS."
-          }
-        },
-        {
-          "name": "Anisotropic Filtering",
-          "fps": "4x",
-          "balanced": "8x",
-          "quality": "16x",
-          "why": {
-            "tr": "Uzaktaki zeminleri netleştirir; maliyeti düşüktür.",
-            "en": "Sharpens floors in the distance at a low cost."
-          }
-        },
-        {
-          "name": "Improve Clarity",
-          "fps": "Off",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "Görüntüyü biraz keskinleştirir; az FPS götürür.",
-            "en": "Sharpens the picture a little for a small FPS cost."
-          }
-        },
-        {
-          "name": "Bloom",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "On",
-          "why": {
-            "tr": "Işıkların etrafında parlama; rakibi görmeyi zorlaştırabilir.",
-            "en": "Glow around lights; can make enemies harder to see."
-          }
-        },
-        {
-          "name": "Distortion",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "On",
-          "why": {
-            "tr": "Bazı yeteneklerde görüntüyü dalgalandırır; kapalıyken ekran daha net.",
-            "en": "Makes the picture ripple with some abilities; clearer with it off."
-          }
-        },
-        {
-          "name": "Cast Shadows",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "On",
-          "why": {
-            "tr": "Birinci şahıs gölgeleri; FPS götürür, oynanışa katkısı azdır.",
-            "en": "First-person shadows; cost FPS and add little to gameplay."
-          }
-        },
-        {
-          "name": "NVIDIA Reflex Low Latency",
-          "fps": "On + Boost",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "Yalnızca NVIDIA kartlarda görünür. Gecikmeyi azaltır, FPS'e zararı yoktur.",
-            "en": "Shown only on NVIDIA cards. Lowers input lag at no FPS cost."
-          }
-        }
+          "why": { "tr": "VALORANT'ın dokuları hafiftir; 2 GB ve üstü ekran kartı belleğinde High'ın maliyeti azdır.", "en": "VALORANT's textures are light; High costs little with 2 GB or more of video memory." } },
+        { "name": "Detail Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Haritadaki ek süs objeleri. Düşük ayar ekranı sadeleştirir.", "en": "Extra decoration on the map. Low gives a cleaner screen." } },
+        { "name": "UI Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Menü ve arayüz görüntüsü; FPS'e etkisi küçüktür.", "en": "Menus and HUD; small effect on FPS." } },
+        { "name": "Vignette", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Ekranın kenarlarını karartır; kapalıyken kenarları daha iyi görürsün.", "en": "Darkens the screen edges; with it off you see the edges better." } },
+        { "name": "VSync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler; nişan alırken hissedilir.", "en": "Adds input lag you can feel while aiming." } },
+        { "name": "Anti-Aliasing", "fps": "MSAA 2x", "balanced": "MSAA 2x", "quality": "MSAA 4x",
+          "entry": { "fps": "None", "balanced": "None" },
+          "why": { "tr": "Kenarları yumuşatır; MSAA 2x'in maliyeti küçüktür. Zayıf ekran kartında None (kapalı) FPS kazandırır.", "en": "Smooths edges; MSAA 2x costs little. On a weak card, None gains FPS." } },
+        { "name": "Anisotropic Filtering", "fps": "4x", "balanced": "8x", "quality": "16x",
+          "why": { "tr": "Uzaktaki zeminleri netleştirir; maliyeti düşüktür.", "en": "Sharpens floors in the distance at a low cost." } },
+        { "name": "Improve Clarity", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Görüntüyü keskinleştirir. Maliyeti konusunda rehberler farklı şey söylüyor; FPS önemliyse kapalı tut.", "en": "Sharpens the picture. Guides disagree on its cost; keep it off if FPS matters." } },
+        { "name": "Experimental Sharpening", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Deneysel (BETA) keskinleştirme; Riot bunu FPS'i etkileyen efektler arasında sayar.", "en": "Experimental (BETA) sharpening; Riot lists it among the effects that affect FPS." } },
+        { "name": "Bloom", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Işıkların etrafında parlama; rakibi görmeyi zorlaştırabilir.", "en": "Glow around lights; can make enemies harder to see." } },
+        { "name": "Distortion", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Bazı yeteneklerde görüntüyü dalgalandırır; kapalıyken ekran daha net.", "en": "Makes the picture ripple with some abilities; clearer with it off." } },
+        { "name": { "tr": "Cast Shadows (bazı sürümlerde First Person Shadows)", "en": "Cast Shadows (First Person Shadows in some versions)" }, "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Birinci şahıs gölgeleri; FPS götürür, oynanışa katkısı azdır.", "en": "First-person shadows; cost FPS and add little to gameplay." } },
+        { "name": "NVIDIA Reflex Low Latency", "fps": "On + Boost", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda görünür. Gecikmeyi azaltır, FPS'e zararı yoktur.", "en": "Shown only on NVIDIA cards. Lowers input lag at no FPS cost." } }
       ]
     },
     {
       "gameId": "cs2",
-      "confidence": "high",
+      "confidence": "medium",
       "menuPath": "Settings → Video → Advanced Video",
+      "note": {
+        "tr": "Ayar adları rehberlerle doğrulandı; bazı seçeneklerin yazımı (ör. 4X MSAA, Ambient Occlusion seçenekleri) güncellemelerle değişebilir. AMD kartta sürücüden Anti-Lag+ açma: 2023'te CS2'de VAC banına yol açtı.",
+        "en": "Setting names checked against guides; the spelling of some options (e.g. 4X MSAA, Ambient Occlusion choices) may change with updates. On AMD cards do not turn on Anti-Lag+ in the driver: in 2023 it led to VAC bans in CS2."
+      },
       "settings": [
-        {
-          "name": "Boost Player Contrast",
-          "fps": "Enabled",
-          "balanced": "Enabled",
-          "quality": "Enabled",
-          "why": {
-            "tr": "Oyuncuları arka plandan ayırır; Valve'ın kendi seçeneğidir, maliyeti küçüktür.",
-            "en": "Makes players stand out from the background; Valve's own option with a small cost."
-          }
-        },
-        {
-          "name": "Wait for Vertical Sync",
-          "fps": "Disabled",
-          "balanced": "Disabled",
-          "quality": "Disabled",
-          "why": {
-            "tr": "Açıkken gecikme ekler; nişanda hissedilir.",
-            "en": "Adds input lag you can feel when aiming."
-          }
-        },
-        {
-          "name": "Multisampling Anti-Aliasing Mode",
-          "fps": "2X MSAA",
-          "balanced": "4X MSAA",
-          "quality": "8X MSAA",
-          "entry": { "fps": "None" },
+        { "name": "Boost Player Contrast", "fps": "Enabled", "balanced": "Enabled", "quality": "Enabled",
+          "why": { "tr": "Oyuncuları arka plandan ayırır; Valve'ın kendi seçeneğidir, maliyeti küçüktür.", "en": "Makes players stand out from the background; Valve's own option with a small cost." } },
+        { "name": "Wait for Vertical Sync", "fps": "Disabled", "balanced": "Disabled", "quality": "Disabled",
+          "why": { "tr": "Açıkken gecikme ekler; nişanda hissedilir.", "en": "Adds input lag you can feel when aiming." } },
+        { "name": "Multisampling Anti-Aliasing Mode", "fps": "CMAA2", "balanced": "4X MSAA", "quality": "8X MSAA",
+          "entry": { "fps": "None", "balanced": "CMAA2" },
           "high": { "fps": "4X MSAA" },
-          "why": {
-            "tr": "Kenarları yumuşatır. 4X MSAA çoğu bilgisayarda iyi bir denge.",
-            "en": "Smooths edges. 4X MSAA is a good balance on most PCs."
-          }
-        },
-        {
-          "name": "Global Shadow Quality",
-          "fps": "Medium",
-          "balanced": "High",
-          "quality": "Very High",
+          "why": { "tr": "CMAA2 neredeyse bedavadır; bir testte orta bir PC'de kapalıya göre ~%4, 4X MSAA ~%14, 8X MSAA ~%30 FPS götürdü.", "en": "CMAA2 is almost free; in one test on a mid PC it cost ~4% FPS versus none, 4X MSAA ~14% and 8X MSAA ~30%." } },
+        { "name": "Global Shadow Quality", "fps": "Medium", "balanced": "High", "quality": "Very High",
           "entry": { "fps": "Low", "balanced": "Medium" },
-          "why": {
-            "tr": "Gölgeler köşedeki rakibi ele verebilir; FPS yetiyorsa Medium'un altına inme.",
-            "en": "Shadows can give away an enemy around a corner; if FPS allows, do not go below Medium."
-          }
-        },
-        {
-          "name": "Dynamic Shadows",
-          "fps": "Sun Only",
-          "balanced": "All",
-          "quality": "All",
-          "entry": { "balanced": "Sun Only" },
-          "why": {
-            "tr": "All: lambaların da gölge yapması; daha çok bilgi verir ama FPS götürür.",
-            "en": "All: lamps cast shadows too; gives more information but costs FPS."
-          }
-        },
-        {
-          "name": "Model / Texture Detail",
-          "fps": "Low",
-          "balanced": "Medium",
-          "quality": "High",
-          "high": { "fps": "Medium" },
-          "why": {
-            "tr": "Ekran kartı belleğine (VRAM) bağlıdır; FPS'e etkisi orta düzeydedir.",
-            "en": "Depends on video memory (VRAM); a moderate FPS effect."
-          }
-        },
-        {
-          "name": "Texture Filtering Mode",
-          "fps": "Bilinear",
-          "balanced": "Anisotropic 4X",
-          "quality": "Anisotropic 16X",
-          "why": {
-            "tr": "Uzaktaki yüzeyleri netleştirir; maliyeti düşüktür.",
-            "en": "Sharpens distant surfaces at a low cost."
-          }
-        },
-        {
-          "name": "Shader Detail",
-          "fps": "Low",
-          "balanced": "Low",
-          "quality": "High",
-          "why": {
-            "tr": "Işık ve yüzey detayı; High'ın görsel farkı küçük, FPS maliyeti var.",
-            "en": "Light and surface detail; High looks only slightly better and costs FPS."
-          }
-        },
-        {
-          "name": "Particle Detail",
-          "fps": "Low",
-          "balanced": "Medium",
-          "quality": "High",
-          "why": {
-            "tr": "Kıvılcım ve efekt parçacıkları. Sis bombası (smoke) her ayarda aynı görünür.",
-            "en": "Sparks and effect particles. Smoke grenades look the same at every setting."
-          }
-        },
-        {
-          "name": "Ambient Occlusion",
-          "fps": "Disabled",
-          "balanced": "Medium",
-          "quality": "High",
-          "entry": { "balanced": "Disabled" },
-          "why": {
-            "tr": "Köşelere derinlik verir; görsel bir ayardır, FPS götürür.",
-            "en": "Adds depth to corners; a visual setting that costs FPS."
-          }
-        },
-        {
-          "name": "High Dynamic Range",
-          "fps": "Performance",
-          "balanced": "Quality",
-          "quality": "Quality",
-          "entry": { "balanced": "Performance" },
-          "why": {
-            "tr": "Işık geçişlerinin kalitesi; Performance biraz FPS kazandırır.",
-            "en": "Quality of light transitions; Performance gains a little FPS."
-          }
-        },
-        {
-          "name": "FidelityFX Super Resolution",
-          "fps": "Disabled (Highest Quality)",
-          "balanced": "Disabled (Highest Quality)",
-          "quality": "Disabled (Highest Quality)",
-          "why": {
-            "tr": "CS2'deki FSR görüntüyü bulanıklaştırır. Yalnızca çok zayıf bilgisayarda FPS için 'Ultra Quality' denenebilir.",
-            "en": "FSR in CS2 makes the picture blurry. Only on a very weak PC try 'Ultra Quality' for FPS."
-          }
-        },
-        {
-          "name": "NVIDIA Reflex Low Latency",
-          "fps": "Enabled + Boost",
-          "balanced": "Enabled",
-          "quality": "Enabled",
-          "why": {
-            "tr": "Gecikmeyi azaltır (NVIDIA). AMD kartta yalnızca oyunun kendi menüsündeki seçeneği kullan: 2023'te sürücüden açılan Anti-Lag+ CS2'de VAC banına yol açmıştı.",
-            "en": "Lowers input lag (NVIDIA). On AMD cards only use the option in the game's own menu: in 2023, Anti-Lag+ turned on from the driver led to VAC bans in CS2."
-          }
-        }
+          "why": { "tr": "Gölgeler köşedeki rakibi ele verebilir; Low gölge mesafesini kısaltır. FPS yetiyorsa Medium'un altına inme.", "en": "Shadows can give away an enemy around a corner; Low shortens shadow distance. If FPS allows, do not go below Medium." } },
+        { "name": "Dynamic Shadows", "fps": "All", "balanced": "All", "quality": "All",
+          "entry": { "fps": "Sun Only" },
+          "why": { "tr": "All: lambalar da gölge yapar ve rakibin gölgesini görürsün; rehberler bunu öneriyor. Yalnızca çok zayıf PC'de Sun Only.", "en": "All: lamps cast shadows too, so you can see an enemy's shadow; guides recommend it. Sun Only only on a very weak PC." } },
+        { "name": "Model / Texture Detail", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "high": { "fps": "Medium", "quality": "Very High" },
+          "why": { "tr": "Ekran kartı belleğine (VRAM) bağlıdır; FPS'e etkisi orta düzeydedir.", "en": "Depends on video memory (VRAM); a moderate FPS effect." } },
+        { "name": "Texture Filtering Mode", "fps": "Anisotropic 4X", "balanced": "Anisotropic 4X", "quality": "Anisotropic 16X",
+          "entry": { "fps": "Bilinear" },
+          "why": { "tr": "Uzaktaki yüzeyleri netleştirir; maliyeti düşüktür.", "en": "Sharpens distant surfaces at a low cost." } },
+        { "name": "Shader Detail", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Işık ve yüzey detayı; High'ın görsel farkı küçük, FPS maliyeti var.", "en": "Light and surface detail; High looks only slightly better and costs FPS." } },
+        { "name": "Particle Detail", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Kıvılcım ve efekt parçacıkları. Sis bombası (smoke) her ayarda aynı görünür.", "en": "Sparks and effect particles. Smoke grenades look the same at every setting." } },
+        { "name": "Ambient Occlusion", "fps": "Disabled", "balanced": "Disabled", "quality": "Enabled",
+          "why": { "tr": "Köşelere derinlik verir; görsel bir ayardır, FPS götürür.", "en": "Adds depth to corners; a visual setting that costs FPS." } },
+        { "name": "High Dynamic Range", "fps": "Quality", "balanced": "Quality", "quality": "Quality",
+          "entry": { "fps": "Performance" },
+          "why": { "tr": "Performance biraz FPS kazandırır ama görüntüye kumlu bir doku ekler.", "en": "Performance gains a little FPS but adds a grainy look." } },
+        { "name": "FidelityFX Super Resolution", "fps": "Disabled", "balanced": "Disabled", "quality": "Disabled",
+          "why": { "tr": "CS2'deki FSR görüntüyü bulanıklaştırır. Yalnızca çok zayıf bilgisayarda FPS için en yüksek kalite seçeneği denenebilir.", "en": "FSR in CS2 makes the picture blurry. Only on a very weak PC try its highest quality option for FPS." } },
+        { "name": "NVIDIA Reflex Low Latency", "fps": "Enabled", "balanced": "Enabled", "quality": "Enabled",
+          "why": { "tr": "Gecikmeyi azaltır (NVIDIA). Enabled + Boost bazı PC'lerde FPS düşürür; denemek istersen FPS'e bak.", "en": "Lowers input lag (NVIDIA). Enabled + Boost lowers FPS on some PCs; if you try it, watch your FPS." } }
       ]
     },
     {
       "gameId": "fortnite",
       "confidence": "medium",
-      "menuPath": "Settings → Display / Graphics",
+      "menuPath": "Settings → Video",
       "note": {
-        "tr": "Fortnite menüsü sezonlara göre değişir. 'Performance' modunda gölge, yansıma ve Nanite gibi ayarlar kapanır ya da görünmez.",
-        "en": "Fortnite's menu changes between seasons. In 'Performance' mode, settings such as shadows, reflections and Nanite are turned off or hidden."
+        "tr": "Fortnite menüsü sezonlara göre değişir. 'Performance' modunda gölge, yansıma ve Nanite gibi ayarlar kapanır ya da görünmez; Fortnite'ta FSR yoktur.",
+        "en": "Fortnite's menu changes between seasons. In 'Performance' mode, settings such as shadows, reflections and Nanite are turned off or hidden; Fortnite has no FSR."
       },
       "settings": [
-        {
-          "name": "Rendering Mode",
-          "fps": "Performance - Lower Graphical Fidelity",
-          "balanced": "DirectX 12",
-          "quality": "DirectX 12",
-          "entry": { "balanced": "Performance - Lower Graphical Fidelity" },
-          "why": {
-            "tr": "Performance modu en çok FPS'i verir ama görüntü sadeleşir. Değiştirince oyun yeniden başlar.",
-            "en": "Performance mode gives the most FPS with a simpler look. Changing it restarts the game."
-          }
-        },
-        {
-          "name": "3D Resolution",
-          "fps": "100%",
-          "balanced": "100%",
-          "quality": "100%",
-          "why": {
-            "tr": "Düşürmek görüntüyü bulanıklaştırır; FPS gerekiyorsa aşağıdaki ölçeklemeyi (TSR/DLSS) kullan.",
-            "en": "Lowering it blurs the picture; for FPS use upscaling below (TSR/DLSS) instead."
-          }
-        },
-        {
-          "name": "View Distance",
-          "fps": "Medium",
-          "balanced": "Far",
-          "quality": "Epic",
-          "why": {
-            "tr": "Uzaktaki objelerin detayı; oyuncular her ayarda görünür.",
-            "en": "Detail of far-away objects; players are visible at every setting."
-          }
-        },
-        {
-          "name": "Shadows",
-          "fps": "Off",
-          "balanced": "Medium",
-          "quality": "High",
+        { "name": "Rendering Mode", "fps": "Performance", "balanced": "DirectX 12", "quality": "DirectX 12",
+          "entry": { "balanced": "Performance" },
+          "why": { "tr": "Performance modu en çok FPS'i verir ama görüntü sadeleşir. Değiştirince oyun yeniden başlar.", "en": "Performance mode gives the most FPS with a simpler look. Changing it restarts the game." } },
+        { "name": "Frame Rate Limit", "fps": { "tr": "Sınırsız ya da {hz} üstü", "en": "Unlimited or above {hz}" }, "balanced": "{hz}", "quality": "{hz}",
+          "why": { "tr": "Ekranın {hz} Hz. Sınır koymak ısıyı düşürür, akıcılığı düzenler.", "en": "Your screen runs at {hz} Hz. A limit lowers heat and keeps frame times even." } },
+        { "name": "3D Resolution", "fps": "100%", "balanced": "100%", "quality": "100%",
+          "why": { "tr": "Düşürmek görüntüyü bulanıklaştırır; FPS gerekiyorsa ölçeklemeyi (TSR/DLSS) kullan.", "en": "Lowering it blurs the picture; for FPS use upscaling (TSR/DLSS) instead." } },
+        { "name": "View Distance", "fps": "Medium", "balanced": "Far", "quality": "Epic",
+          "why": { "tr": "Uzaktaki objelerin detayı; oyuncular her ayarda görünür.", "en": "Detail of far-away objects; players are visible at every setting." } },
+        { "name": { "tr": "Meshes (yalnızca Performance modunda)", "en": "Meshes (Performance mode only)" }, "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Performance modundaki model detayı; düşük ayar en çok FPS'i verir.", "en": "Model detail in Performance mode; low gives the most FPS." } },
+        { "name": "Shadows", "fps": "Off", "balanced": "Medium", "quality": "High",
           "entry": { "balanced": "Off" },
-          "why": {
-            "tr": "En çok FPS götüren ayarlardandır.",
-            "en": "One of the most expensive settings."
-          }
-        },
-        {
-          "name": "Global Illumination",
-          "fps": "Off",
-          "balanced": "Medium",
-          "quality": "High",
-          "entry": { "balanced": "Off" },
-          "why": {
-            "tr": "Gerçekçi dolaylı ışık; güzel ama ağır.",
-            "en": "Realistic bounced light; nice but heavy."
-          }
-        },
-        {
-          "name": "Reflections",
-          "fps": "Off",
-          "balanced": "Medium",
-          "quality": "High",
-          "entry": { "balanced": "Off" },
-          "why": {
-            "tr": "Su ve yüzey yansımaları; oynanışa katkısı yoktur.",
-            "en": "Water and surface reflections; no gameplay benefit."
-          }
-        },
-        {
-          "name": "Anti-Aliasing & Super Resolution",
-          "fps": { "tr": "Kapalı veya TSR Low", "en": "Off or TSR Low" },
-          "balanced": "TSR Medium",
-          "quality": "TSR High",
-          "why": {
-            "tr": "Kenar yumuşatma ve ölçekleme. NVIDIA RTX kartta DLSS (Quality) de buradadır: aynı görüntüye daha çok FPS.",
-            "en": "Anti-aliasing and upscaling. On NVIDIA RTX cards DLSS (Quality) is here too: the same look for more FPS."
-          }
-        },
-        {
-          "name": "Textures",
-          "fps": "Medium",
-          "balanced": "High",
-          "quality": "Epic",
+          "why": { "tr": "En çok FPS götüren ayarlardandır. Nanite açıkken adı Virtual Shadows olur.", "en": "One of the most expensive settings. With Nanite on it is called Virtual Shadows." } },
+        { "name": "Global Illumination", "fps": "Off", "balanced": "Off", "quality": "High",
+          "high": { "balanced": "Medium" },
+          "why": { "tr": "Lumen ile gerçekçi dolaylı ışık; güzel ama ağır.", "en": "Realistic bounced light with Lumen; nice but heavy." } },
+        { "name": "Reflections", "fps": "Off", "balanced": "Off", "quality": "High",
+          "high": { "balanced": "Medium" },
+          "why": { "tr": "Su ve yüzey yansımaları; oynanışa katkısı yoktur.", "en": "Water and surface reflections; no gameplay benefit." } },
+        { "name": "Anti-Aliasing & Super Resolution", "fps": { "tr": "Kapalı veya TSR Low", "en": "Off or TSR Low" }, "balanced": "TSR Medium", "quality": "TSR High",
+          "why": { "tr": "Kenar yumuşatma ve ölçekleme. NVIDIA RTX kartta DLSS (Quality), Intel kartta XeSS da buradadır.", "en": "Anti-aliasing and upscaling. DLSS (Quality) on NVIDIA RTX cards and XeSS on Intel cards are here too." } },
+        { "name": "Textures", "fps": "Medium", "balanced": "High", "quality": "Epic",
           "entry": { "fps": "Low", "balanced": "Medium" },
-          "why": {
-            "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.",
-            "en": "Little FPS effect as long as video memory (VRAM) is enough."
-          }
-        },
-        {
-          "name": "Effects",
-          "fps": "Low",
-          "balanced": "Medium",
-          "quality": "High",
-          "why": {
-            "tr": "Patlama ve yetenek efektleri; düşük ayar savaşta ekranı sadeleştirir.",
-            "en": "Explosions and ability effects; low keeps the screen clean in fights."
-          }
-        },
-        {
-          "name": "Post Processing",
-          "fps": "Low",
-          "balanced": "Low",
-          "quality": "High",
-          "why": {
-            "tr": "Renk ve ışık efektleri; düşükken görüntü daha net.",
-            "en": "Color and light effects; the picture is clearer on low."
-          }
-        },
-        {
-          "name": "Nanite Virtualized Geometry",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "Off",
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.", "en": "Little FPS effect as long as video memory (VRAM) is enough." } },
+        { "name": "Effects", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Patlama ve yetenek efektleri; düşük ayar savaşta ekranı sadeleştirir.", "en": "Explosions and ability effects; low keeps the screen clean in fights." } },
+        { "name": "Post Processing", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Renk ve ışık efektleri; düşükken görüntü daha net.", "en": "Color and light effects; the picture is clearer on low." } },
+        { "name": "Nanite Virtualized Geometry", "fps": "Off", "balanced": "Off", "quality": "Off",
           "high": { "quality": "On" },
-          "why": {
-            "tr": "Çok detaylı modeller; yalnızca güçlü ekran kartlarında açmaya değer.",
-            "en": "Very detailed models; only worth turning on with a strong graphics card."
-          }
-        },
-        {
-          "name": "Motion Blur",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "Off",
-          "why": {
-            "tr": "Dönerken görüntüyü bulanıklaştırır.",
-            "en": "Blurs the picture when you turn."
-          }
-        },
-        {
-          "name": "Vsync",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "Off",
-          "why": {
-            "tr": "Gecikme ekler.",
-            "en": "Adds input lag."
-          }
-        },
-        {
-          "name": "NVIDIA Reflex Low Latency",
-          "fps": "On + Boost",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır, FPS'e zararı yoktur.",
-            "en": "NVIDIA cards only. Lowers input lag at no FPS cost."
-          }
-        }
+          "why": { "tr": "Çok detaylı modeller, yalnızca DirectX 12'de. Çok ağırdır; yalnızca güçlü ekran kartlarında açmaya değer.", "en": "Very detailed models, DirectX 12 only. Very heavy; only worth it with a strong graphics card." } },
+        { "name": "Motion Blur", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Dönerken görüntüyü bulanıklaştırır.", "en": "Blurs the picture when you turn." } },
+        { "name": "Vsync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": "NVIDIA Reflex Low Latency", "fps": "On + Boost", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır, FPS'e zararı yoktur.", "en": "NVIDIA cards only. Lowers input lag at no FPS cost." } }
       ]
     },
     {
       "gameId": "apex",
-      "confidence": "high",
+      "confidence": "medium",
       "menuPath": "Settings → Video",
+      "note": {
+        "tr": "Doku bütçesi seçeneklerinin adları sürüme göre değişebilir; kartının belleğine (VRAM) en yakın olanı seç. AMD'nin sürücüden açılan Anti-Lag+ özelliği 2023'te Apex'te çökme ve ban şikâyetlerine yol açtı.",
+        "en": "The texture budget option names can differ by version; pick the one closest to your card's memory (VRAM). AMD's driver-level Anti-Lag+ caused crash and ban reports in Apex in 2023."
+      },
       "settings": [
-        {
-          "name": "V-Sync",
-          "fps": "Disabled",
-          "balanced": "Disabled",
-          "quality": "Disabled",
-          "why": {
-            "tr": "Gecikme ekler.",
-            "en": "Adds input lag."
-          }
-        },
-        {
-          "name": "NVIDIA Reflex",
-          "fps": "Enabled + Boost",
-          "balanced": "Enabled",
-          "quality": "Enabled",
-          "why": {
-            "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.",
-            "en": "NVIDIA cards only. Lowers input lag."
-          }
-        },
-        {
-          "name": "Adaptive Resolution FPS Target",
-          "fps": "0",
-          "balanced": "0",
-          "quality": "0",
-          "why": {
-            "tr": "0 = kapalı. Açıkken FPS düşünce çözünürlüğü kendiliğinden düşürür; çatışma anında görüntü bulanıklaşır.",
-            "en": "0 = off. When on, it lowers the resolution whenever FPS drops, so the picture blurs mid-fight."
-          }
-        },
-        {
-          "name": "Anti-aliasing",
-          "fps": "None",
-          "balanced": "TSAA",
-          "quality": "TSAA",
+        { "name": "V-Sync", "fps": "Disabled", "balanced": "Disabled", "quality": "Disabled",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": "NVIDIA Reflex", "fps": "Enabled + Boost", "balanced": "Enabled", "quality": "Enabled",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.", "en": "NVIDIA cards only. Lowers input lag." } },
+        { "name": "Adaptive Resolution FPS Target", "fps": "0", "balanced": "0", "quality": "0",
+          "why": { "tr": "0 = kapalı. Açıkken FPS düşünce çözünürlüğü kendiliğinden düşürür; çatışma anında görüntü bulanıklaşır.", "en": "0 = off. When on, it lowers the resolution whenever FPS drops, so the picture blurs mid-fight." } },
+        { "name": "Anti-aliasing", "fps": "None", "balanced": "TSAA", "quality": "TSAA",
           "high": { "fps": "TSAA" },
-          "why": {
-            "tr": "TSAA kenarları yumuşatır ama görüntüyü hafif yumuşatır; None en keskin ve en hızlısı.",
-            "en": "TSAA smooths edges but softens the picture a little; None is the sharpest and fastest."
-          }
-        },
-        {
-          "name": "Texture Streaming Budget",
-          "fps": "Medium (3GB VRAM)",
-          "balanced": "High (4GB VRAM)",
-          "quality": "Very High (6GB VRAM)",
-          "entry": { "fps": "Low (2-3GB VRAM)", "balanced": "Medium (3GB VRAM)" },
-          "high": { "fps": "High (4GB VRAM)", "quality": "Insane (8GB VRAM)" },
-          "why": {
-            "tr": "Ekran kartı belleğine (VRAM) göre seç: kartının belleğinden yükseğini seçersen takılma olur.",
-            "en": "Pick it by your graphics card's memory (VRAM): choosing more than the card has causes stutter."
-          }
-        },
-        {
-          "name": "Texture Filtering",
-          "fps": "Bilinear",
-          "balanced": "Anisotropic 4X",
-          "quality": "Anisotropic 16X",
-          "why": {
-            "tr": "Uzaktaki yüzeyleri netleştirir; maliyeti düşüktür.",
-            "en": "Sharpens distant surfaces at a low cost."
-          }
-        },
-        {
-          "name": "Ambient Occlusion Quality",
-          "fps": "Disabled",
-          "balanced": "Low",
-          "quality": "High",
+          "why": { "tr": "TSAA kenarları yumuşatır ama görüntüyü hafif yumuşatır; None en keskin ve en hızlısı.", "en": "TSAA smooths edges but softens the picture a little; None is the sharpest and fastest." } },
+        { "name": "Texture Streaming Budget", "fps": { "tr": "Medium (3 GB VRAM)", "en": "Medium (3GB VRAM)" }, "balanced": { "tr": "High (4 GB VRAM)", "en": "High (4GB VRAM)" }, "quality": { "tr": "Very High (6 GB VRAM)", "en": "Very High (6GB VRAM)" },
+          "entry": { "fps": { "tr": "Low (2-3 GB VRAM)", "en": "Low (2-3GB VRAM)" }, "balanced": { "tr": "Medium (3 GB VRAM)", "en": "Medium (3GB VRAM)" } },
+          "high": { "fps": { "tr": "High (4 GB VRAM)", "en": "High (4GB VRAM)" }, "quality": { "tr": "En yüksek seçenek (8 GB VRAM)", "en": "Highest option (8GB VRAM)" } },
+          "why": { "tr": "Ekran kartı belleğine (VRAM) göre seç: kartının belleğinden yükseğini seçersen takılma olur.", "en": "Pick it by your graphics card's memory (VRAM): choosing more than the card has causes stutter." } },
+        { "name": "Texture Filtering", "fps": "Anisotropic 2X", "balanced": "Anisotropic 4X", "quality": "Anisotropic 16X",
+          "entry": { "fps": "Bilinear" },
+          "why": { "tr": "Uzaktaki yüzeyleri netleştirir; maliyeti düşüktür.", "en": "Sharpens distant surfaces at a low cost." } },
+        { "name": "Ambient Occlusion Quality", "fps": "Disabled", "balanced": "Low", "quality": "High",
           "entry": { "balanced": "Disabled" },
-          "why": {
-            "tr": "Görsel derinlik; FPS götürür.",
-            "en": "Visual depth; costs FPS."
-          }
-        },
-        {
-          "name": "Sun Shadow Coverage",
-          "fps": "Low",
-          "balanced": "Low",
-          "quality": "High",
-          "why": {
-            "tr": "Güneş gölgelerinin ne kadar uzağa çizildiği.",
-            "en": "How far sun shadows are drawn."
-          }
-        },
-        {
-          "name": "Sun Shadow Detail",
-          "fps": "Low",
-          "balanced": "Low",
-          "quality": "High",
-          "why": {
-            "tr": "Güneş gölgelerinin keskinliği; High ağırdır.",
-            "en": "Sharpness of sun shadows; High is heavy."
-          }
-        },
-        {
-          "name": "Spot Shadow Detail",
-          "fps": "Disabled",
-          "balanced": "Low",
-          "quality": "High",
+          "why": { "tr": "Görsel derinlik; FPS götürür.", "en": "Visual depth; costs FPS." } },
+        { "name": "Sun Shadow Coverage", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Güneş gölgelerinin ne kadar uzağa çizildiği. EA'nın kendi önerisi de Low.", "en": "How far sun shadows are drawn. EA's own advice is Low too." } },
+        { "name": "Sun Shadow Detail", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Güneş gölgelerinin keskinliği; High ağırdır.", "en": "Sharpness of sun shadows; High is heavy." } },
+        { "name": "Spot Shadow Detail", "fps": "Disabled", "balanced": "Low", "quality": "High",
           "entry": { "balanced": "Disabled" },
-          "why": {
-            "tr": "Lamba gölgeleri; kapalıyken çok FPS kazandırır.",
-            "en": "Shadows from lamps; turning them off gains a lot of FPS."
-          }
-        },
-        {
-          "name": "Volumetric Lighting",
-          "fps": "Disabled",
-          "balanced": "Disabled",
-          "quality": "Enabled",
-          "why": {
-            "tr": "Işık hüzmeleri ve pus; güzel ama görüşü azaltabilir.",
-            "en": "Light shafts and haze; pretty but can reduce visibility."
-          }
-        },
-        {
-          "name": "Dynamic Spot Shadows",
-          "fps": "Disabled",
-          "balanced": "Disabled",
-          "quality": "Enabled",
-          "why": {
-            "tr": "Hareketli lamba gölgeleri; ağırdır.",
-            "en": "Moving lamp shadows; heavy."
-          }
-        },
-        {
-          "name": "Model Detail",
-          "fps": "Low",
-          "balanced": "Medium",
-          "quality": "High",
-          "why": {
-            "tr": "Uzaktaki modellerin detayı.",
-            "en": "Detail of far-away models."
-          }
-        },
-        {
-          "name": "Effects Detail",
-          "fps": "Low",
-          "balanced": "Medium",
-          "quality": "High",
-          "why": {
-            "tr": "Patlama ve yetenek efektleri; düşükken ekran sade kalır.",
-            "en": "Explosions and ability effects; the screen stays clean on low."
-          }
-        },
-        {
-          "name": "Impact Marks",
-          "fps": "Disabled",
-          "balanced": "Low",
-          "quality": "High",
-          "why": {
-            "tr": "Mermi izleri; oynanışa katkısı yoktur.",
-            "en": "Bullet marks; no gameplay benefit."
-          }
-        },
-        {
-          "name": "Ragdolls",
-          "fps": "Low",
-          "balanced": "Medium",
-          "quality": "High",
-          "why": {
-            "tr": "Düşen karakterlerin fiziği; görsel bir ayardır.",
-            "en": "Physics of falling characters; purely visual."
-          }
-        }
+          "why": { "tr": "Lamba gölgeleri; kapalıyken çok FPS kazandırır.", "en": "Shadows from lamps; turning them off gains a lot of FPS." } },
+        { "name": "Volumetric Lighting", "fps": "Disabled", "balanced": "Disabled", "quality": "Enabled",
+          "why": { "tr": "Işık hüzmeleri ve pus; güzel ama görüşü azaltabilir.", "en": "Light shafts and haze; pretty but can reduce visibility." } },
+        { "name": "Dynamic Spot Shadows", "fps": "Disabled", "balanced": "Disabled", "quality": "Enabled",
+          "why": { "tr": "Hareketli lamba gölgeleri; ağırdır.", "en": "Moving lamp shadows; heavy." } },
+        { "name": "Model Detail", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Uzaktaki modellerin detayı.", "en": "Detail of far-away models." } },
+        { "name": "Effects Detail", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Patlama ve yetenek efektleri; düşükken ekran sade kalır.", "en": "Explosions and ability effects; the screen stays clean on low." } },
+        { "name": "Impact Marks", "fps": "Disabled", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Mermi izleri; oynanışa katkısı yoktur.", "en": "Bullet marks; no gameplay benefit." } },
+        { "name": "Ragdolls", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Düşen karakterlerin fiziği; görsel bir ayardır.", "en": "Physics of falling characters; purely visual." } }
       ]
     },
     {
       "gameId": "pubg",
-      "confidence": "high",
-      "menuPath": "Settings → Graphics → Advanced",
+      "confidence": "medium",
+      "menuPath": "Settings → Graphics",
+      "note": {
+        "tr": "PUBG'nin anti-cheat'i ReShade gibi oyuna eklenen araçları engeller; yalnızca oyunun kendi ayarlarını kullan.",
+        "en": "PUBG's anti-cheat blocks tools hooked into the game such as ReShade; only use the game's own settings."
+      },
       "settings": [
-        {
-          "name": "Screen Scale",
-          "fps": "100",
-          "balanced": "100",
-          "quality": "100",
-          "why": {
-            "tr": "100'ün altı görüntüyü bulanıklaştırır, üstü çok FPS götürür.",
-            "en": "Below 100 blurs the picture; above 100 costs a lot of FPS."
-          }
-        },
-        {
-          "name": "Anti-Aliasing",
-          "fps": "Medium",
-          "balanced": "High",
-          "quality": "Ultra",
+        { "name": "DirectX Version", "fps": "DirectX 11 Enhanced", "balanced": "DirectX 11 Enhanced", "quality": "DirectX 11 Enhanced",
+          "why": { "tr": "Rehberlerin önerisi; DirectX 12 (beta) bazı PC'lerde takılma ve çökme yapabilir.", "en": "What guides recommend; DirectX 12 (beta) can stutter or crash on some PCs." } },
+        { "name": "Render Scale", "fps": "100", "balanced": "100", "quality": "100",
+          "why": { "tr": "100'ün altı görüntüyü bulanıklaştırır, üstü çok FPS götürür.", "en": "Below 100 blurs the picture; above 100 costs a lot of FPS." } },
+        { "name": "Anti-Aliasing", "fps": "Low", "balanced": "Medium", "quality": "Ultra",
           "entry": { "fps": "Very Low" },
-          "why": {
-            "tr": "PUBG'de kenar titremesini azaltır; maliyeti orta.",
-            "en": "Reduces edge shimmer in PUBG; a moderate cost."
-          }
-        },
-        {
-          "name": "Post-Processing",
-          "fps": "Very Low",
-          "balanced": "Low",
-          "quality": "High",
-          "why": {
-            "tr": "Pus ve ışık efektleri; düşükken uzak görüş netleşir.",
-            "en": "Haze and light effects; long-range visibility is clearer on low."
-          }
-        },
-        {
-          "name": "Shadows",
-          "fps": "Very Low",
-          "balanced": "Low",
-          "quality": "High",
-          "why": {
-            "tr": "En ağır ayarlardandır.",
-            "en": "One of the heaviest settings."
-          }
-        },
-        {
-          "name": "Texture",
-          "fps": "Medium",
-          "balanced": "High",
-          "quality": "Ultra",
+          "high": { "balanced": "High" },
+          "why": { "tr": "PUBG'de kenar titremesini azaltır; maliyeti orta.", "en": "Reduces edge shimmer in PUBG; a moderate cost." } },
+        { "name": "Post-Processing", "fps": "Very Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Pus ve ışık efektleri; düşükken uzak görüş netleşir.", "en": "Haze and light effects; long-range visibility is clearer on low." } },
+        { "name": "Shadows", "fps": "Very Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "En ağır ayarlardandır.", "en": "One of the heaviest settings." } },
+        { "name": "Textures", "fps": "Medium", "balanced": "High", "quality": "Ultra",
           "entry": { "fps": "Low", "balanced": "Medium" },
-          "why": {
-            "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.",
-            "en": "Little FPS effect as long as video memory (VRAM) is enough."
-          }
-        },
-        {
-          "name": "Effects",
-          "fps": "Very Low",
-          "balanced": "Low",
-          "quality": "High",
-          "why": {
-            "tr": "Patlama ve duman efektleri.",
-            "en": "Explosion and smoke effects."
-          }
-        },
-        {
-          "name": "Foliage",
-          "fps": "Very Low",
-          "balanced": "Very Low",
-          "quality": "High",
-          "why": {
-            "tr": "Uzaktaki çimen ve bitki yoğunluğu; düşükken çok FPS kazandırır.",
-            "en": "Density of distant grass and plants; low gains a lot of FPS."
-          }
-        },
-        {
-          "name": "View Distance",
-          "fps": "Medium",
-          "balanced": "High",
-          "quality": "Ultra",
-          "why": {
-            "tr": "Uzaktaki bina ve objelerin detayı.",
-            "en": "Detail of distant buildings and objects."
-          }
-        },
-        {
-          "name": "Sharpen",
-          "fps": "On",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "Görüntüyü keskinleştirir; maliyeti çok düşük.",
-            "en": "Sharpens the picture at a very low cost."
-          }
-        },
-        {
-          "name": "V-Sync",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "Off",
-          "why": {
-            "tr": "Gecikme ekler.",
-            "en": "Adds input lag."
-          }
-        },
-        {
-          "name": "Motion Blur",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "Off",
-          "why": {
-            "tr": "Dönerken görüntüyü bulanıklaştırır.",
-            "en": "Blurs the picture when you turn."
-          }
-        }
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.", "en": "Little FPS effect as long as video memory (VRAM) is enough." } },
+        { "name": "Effects", "fps": "Very Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Patlama ve duman efektleri.", "en": "Explosion and smoke effects." } },
+        { "name": "Foliage", "fps": "Very Low", "balanced": "Very Low", "quality": "High",
+          "why": { "tr": "Uzaktaki çimen ve bitki yoğunluğu; düşükken çok FPS kazandırır.", "en": "Density of distant grass and plants; low gains a lot of FPS." } },
+        { "name": "View Distance", "fps": "Medium", "balanced": "High", "quality": "Ultra",
+          "entry": { "fps": "Low" },
+          "why": { "tr": "Uzaktaki bina ve objelerin detayı.", "en": "Detail of distant buildings and objects." } },
+        { "name": "Sharpen", "fps": "Disable", "balanced": "Disable", "quality": "Enable",
+          "why": { "tr": "Rehberler rekabetçi oyunda kapalı öneriyor; açıkken kenarlarda parlama yapabilir.", "en": "Guides suggest off for competitive play; when on it can add halos at edges." } },
+        { "name": "V-Sync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": "Motion Blur", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Dönerken görüntüyü bulanıklaştırır.", "en": "Blurs the picture when you turn." } }
       ]
     },
     {
       "gameId": "lol",
       "confidence": "high",
-      "menuPath": "Options (Esc) → Video",
+      "menuPath": "Settings (Esc) → Video",
+      "note": {
+        "tr": "Ayar adları LoL wiki'si ve Riot desteğiyle doğrulandı. Oyun istemcisinde (Settings → General) ayrıca 'Low spec mode' vardır; zayıf bilgisayarda istemciyi hafifletir.",
+        "en": "Setting names checked against the LoL wiki and Riot support. The game client (Settings → General) also has 'Low spec mode', which makes the client lighter on a weak PC."
+      },
       "settings": [
-        {
-          "name": "Character Quality",
-          "fps": "Medium",
-          "balanced": "High",
-          "quality": "Very High",
-          "why": {
-            "tr": "Şampiyon modellerinin detayı.",
-            "en": "Detail of champion models."
-          }
-        },
-        {
-          "name": "Environment Quality",
-          "fps": "Low",
-          "balanced": "Medium",
-          "quality": "Very High",
-          "why": {
-            "tr": "Harita detayı; oynanışı etkilemez.",
-            "en": "Map detail; does not change gameplay."
-          }
-        },
-        {
-          "name": "Effects Quality",
-          "fps": "Medium",
-          "balanced": "High",
-          "quality": "Very High",
+        { "name": "Character Quality", "fps": "Medium", "balanced": "High", "quality": "Very High",
+          "why": { "tr": "Şampiyon modellerinin detayı; LoL'de ucuz bir ayardır.", "en": "Detail of champion models; a cheap setting in LoL." } },
+        { "name": "Environment Quality", "fps": "Low", "balanced": "Medium", "quality": "Very High",
+          "why": { "tr": "Harita detayı; oynanışı etkilemez.", "en": "Map detail; does not change gameplay." } },
+        { "name": "Effects Quality", "fps": "Medium", "balanced": "High", "quality": "Very High",
           "entry": { "fps": "Low" },
-          "why": {
-            "tr": "Yetenek efektleri; çok düşükte bazı yetenekleri ayırt etmek zorlaşabilir.",
-            "en": "Ability effects; very low can make some abilities harder to read."
-          }
-        },
-        {
-          "name": "Shadow Quality",
-          "fps": "Off",
-          "balanced": "Low",
-          "quality": "High",
-          "why": {
-            "tr": "Gölgeler LoL'de oynanışa katkı sağlamaz; en çok FPS kazandıran ayar.",
-            "en": "Shadows add nothing to gameplay in LoL; the biggest FPS gain."
-          }
-        },
-        {
-          "name": "Frame Rate Cap",
-          "fps": { "tr": "Ekranının {hz} Hz değerine eşit ya da bir üst seçenek", "en": "Equal to your screen's {hz} Hz, or the next option up" },
-          "balanced": { "tr": "Ekranının {hz} Hz değerine eşit ya da bir üst seçenek", "en": "Equal to your screen's {hz} Hz, or the next option up" },
-          "quality": { "tr": "Ekranının {hz} Hz değerine eşit ya da bir üst seçenek", "en": "Equal to your screen's {hz} Hz, or the next option up" },
-          "why": {
-            "tr": "LoL hafif bir oyun; sınırsız FPS ekran kartını boşuna ısıtır ve fanı bağırtır.",
-            "en": "LoL is light; unlimited FPS only heats the graphics card and spins up the fans."
-          }
-        },
-        {
-          "name": "Anti-Aliasing",
-          "fps": "Off",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "Kenarları yumuşatır; maliyeti düşüktür.",
-            "en": "Smooths edges at a low cost."
-          }
-        },
-        {
-          "name": "Wait for Vertical Sync",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "Off",
-          "why": {
-            "tr": "Gecikme ekler; tıklamalar geç hissedilir.",
-            "en": "Adds input lag; clicks feel late."
-          }
-        },
-        {
-          "name": "Hide Eye Candy",
-          "fps": "On",
-          "balanced": "On",
-          "quality": "Off",
-          "why": {
-            "tr": "Haritadaki süs canlılarını ve detayları gizler; oynanışa etkisi yoktur.",
-            "en": "Hides decorative critters and details on the map; no gameplay effect."
-          }
-        }
+          "why": { "tr": "Yetenek efektleri; çok düşükte bazı yetenekleri ayırt etmek zorlaşabilir.", "en": "Ability effects; very low can make some abilities harder to read." } },
+        { "name": "Shadow Quality", "fps": "Off", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Gölgeler LoL'de oynanışa katkı sağlamaz; en çok FPS kazandıran ayar.", "en": "Shadows add nothing to gameplay in LoL; the biggest FPS gain." } },
+        { "name": "Frame Rate Cap", "fps": { "tr": "Ekranının {hz} Hz değerine eşit ya da bir üst seçenek", "en": "Equal to your screen's {hz} Hz, or the next option up" }, "balanced": { "tr": "Ekranının {hz} Hz değerine eşit ya da bir üst seçenek", "en": "Equal to your screen's {hz} Hz, or the next option up" }, "quality": { "tr": "Ekranının {hz} Hz değerine eşit ya da bir üst seçenek", "en": "Equal to your screen's {hz} Hz, or the next option up" },
+          "why": { "tr": "Seçenekler: 60, 80, 120, 144, 200, 240 ve Uncapped. LoL hafif bir oyun; sınırsız FPS ekran kartını boşuna ısıtır.", "en": "Options: 60, 80, 120, 144, 200, 240 and Uncapped. LoL is light; unlimited FPS only heats the graphics card." } },
+        { "name": "Anti-Aliasing", "fps": "Off", "balanced": "On", "quality": "On",
+          "why": { "tr": "Kenarları yumuşatır; maliyeti düşüktür.", "en": "Smooths edges at a low cost." } },
+        { "name": "Wait for Vertical Sync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler; tıklamalar geç hissedilir.", "en": "Adds input lag; clicks feel late." } },
+        { "name": "Hide eye candy", "fps": "On", "balanced": "On", "quality": "Off",
+          "why": { "tr": "Haritadaki süs canlılarını ve detayları gizler; oynanışa etkisi yoktur.", "en": "Hides decorative critters and details on the map; no gameplay effect." } }
       ]
     },
     {
       "gameId": "dota2",
       "confidence": "medium",
-      "menuPath": "Settings → Video (Advanced Settings)",
+      "menuPath": "Settings → Video (Use advanced settings)",
       "note": {
-        "tr": "Ayarların tamamını görmek için video ayarlarında gelişmiş ayarları (Advanced) seç.",
-        "en": "Choose the advanced settings in the video settings to see all options."
+        "tr": "Tüm ayarları görmek için video ayarlarında 'Use advanced settings' seç. Menüdeki FPS sınırı en fazla 240'tır. Oyun VAC kullanır: betik ve oyuna eklenen araçlardan uzak dur.",
+        "en": "Choose 'Use advanced settings' in the video settings to see every option. The FPS limit in the menu goes up to 240. The game uses VAC: stay away from scripts and tools hooked into the game."
       },
       "settings": [
-        {
-          "name": "Render Quality",
-          "fps": "100%",
-          "balanced": "100%",
-          "quality": "100%",
-          "entry": { "fps": "85%" },
-          "why": {
-            "tr": "%100'ün altı görüntüyü bulanıklaştırır; çok zayıf bilgisayarda biraz düşürmek FPS kazandırır.",
-            "en": "Below 100% blurs the picture; on a very weak PC lowering it a little gains FPS."
-          }
-        },
-        {
-          "name": "Texture Quality",
-          "fps": "Medium",
-          "balanced": "High",
-          "quality": "High",
+        { "name": "Game Screen Render Quality", "fps": "100%", "balanced": "100%", "quality": "100%",
+          "entry": { "fps": { "tr": "%85-90 (FidelityFX Super Resolution açık)", "en": "85-90% (FidelityFX Super Resolution on)" } },
+          "why": { "tr": "%100'ün altı görüntüyü bulanıklaştırır. Çok zayıf PC'de biraz düşür ve o zaman beliren FidelityFX Super Resolution kutusunu işaretle.", "en": "Below 100% blurs the picture. On a very weak PC lower it a little and tick the FidelityFX Super Resolution box that appears." } },
+        { "name": "Texture Quality", "fps": "Medium", "balanced": "High", "quality": "High",
           "entry": { "fps": "Low", "balanced": "Medium" },
-          "why": {
-            "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.",
-            "en": "Little FPS effect as long as video memory (VRAM) is enough."
-          }
-        },
-        {
-          "name": "Effects Quality",
-          "fps": "Medium",
-          "balanced": "High",
-          "quality": "High",
-          "entry": { "fps": "Low" },
-          "why": {
-            "tr": "Yetenek efektleri; çok düşükte bazı yetenekler zor seçilir.",
-            "en": "Ability effects; very low can make some abilities hard to read."
-          }
-        },
-        {
-          "name": "Shadow Quality",
-          "fps": "Off",
-          "balanced": "Medium",
-          "quality": "High",
-          "entry": { "balanced": "Low" },
-          "why": {
-            "tr": "Gölgeler; FPS'i en çok etkileyen ayarlardandır.",
-            "en": "Shadows; one of the settings that affect FPS most."
-          }
-        },
-        {
-          "name": "Anti-Aliasing",
-          "fps": "Off",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "Kenarları yumuşatır.",
-            "en": "Smooths edges."
-          }
-        },
-        {
-          "name": "Ambient Occlusion",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "On",
-          "why": {
-            "tr": "Görsel derinlik; FPS götürür.",
-            "en": "Visual depth; costs FPS."
-          }
-        },
-        {
-          "name": "Grass",
-          "fps": "Off",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "Çimenler; görsel bir ayardır.",
-            "en": "Grass; purely visual."
-          }
-        },
-        {
-          "name": "Ambient Creatures",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "On",
-          "why": {
-            "tr": "Süs canlıları; oynanışa etkisi yoktur.",
-            "en": "Decorative creatures; no gameplay effect."
-          }
-        },
-        {
-          "name": "Max Frames Per Second",
-          "fps": { "tr": "{hz} veya biraz üstü", "en": "{hz} or a little above" },
-          "balanced": "{hz}",
-          "quality": "{hz}",
-          "why": {
-            "tr": "Ekranın {hz} Hz; çok üstündeki FPS yalnızca ısı ve fan sesi demek.",
-            "en": "Your screen runs at {hz} Hz; much more FPS only means heat and fan noise."
-          }
-        }
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.", "en": "Little FPS effect as long as video memory (VRAM) is enough." } },
+        { "name": "Effects Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Yetenek efektleri; High yetenekleri daha net gösterir, Low en kararlı FPS'i verir.", "en": "Ability effects; High shows spells more clearly, Low gives the steadiest FPS." } },
+        { "name": "Shadow Quality", "fps": "Off", "balanced": "Medium", "quality": "High",
+          "entry": { "balanced": "Off" },
+          "why": { "tr": "Gölgeler; FPS'i en çok etkileyen ayarlardandır.", "en": "Shadows; one of the settings that affect FPS most." } },
+        { "name": "Anti-Aliasing", "fps": "Off", "balanced": "On", "quality": "On",
+          "why": { "tr": "Kenarları yumuşatır; orta seviye kartlarda ucuzdur.", "en": "Smooths edges; cheap on mid-range cards." } },
+        { "name": "Ambient Occlusion", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Görsel derinlik; FPS götürür.", "en": "Visual depth; costs FPS." } },
+        { "name": "Grass", "fps": "Off", "balanced": "On", "quality": "On",
+          "why": { "tr": "Çimenler; görsel bir ayardır.", "en": "Grass; purely visual." } },
+        { "name": "Ambient Creatures", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Süs canlıları; oynanışa etkisi yoktur.", "en": "Decorative creatures; no gameplay effect." } },
+        { "name": "Maximum Frames Per Second Allowed", "fps": { "tr": "{hz} veya biraz üstü (en fazla 240)", "en": "{hz} or a little above (240 at most)" }, "balanced": "{hz}", "quality": "{hz}",
+          "why": { "tr": "Ekranın {hz} Hz; çok üstündeki FPS yalnızca ısı ve fan sesi demek.", "en": "Your screen runs at {hz} Hz; much more FPS only means heat and fan noise." } }
       ]
     },
     {
@@ -1098,112 +448,44 @@
       "confidence": "medium",
       "menuPath": "Settings → Graphics",
       "note": {
-        "tr": "GTA V Legacy ve Enhanced sürümlerinin menüleri farklıdır. Enhanced sürümünde ayrıca DLSS/FSR (Quality önerilir) ve ışın izleme vardır.",
-        "en": "GTA V Legacy and Enhanced have different menus. Enhanced also has DLSS/FSR (Quality recommended) and ray tracing."
+        "tr": "Legacy ve Enhanced (2025) sürümlerinin menüleri farklıdır; Enhanced'a özel satırlar işaretli. GTA Online Eylül 2024'ten beri BattlEye kullanır: Online oynuyorsan mod, betik ya da mod menüsü kullanma.",
+        "en": "Legacy and Enhanced (2025) have different menus; Enhanced-only rows are marked. GTA Online has used BattlEye since September 2024: if you play Online, do not use mods, scripts or mod menus."
       },
       "settings": [
-        {
-          "name": "FXAA",
-          "fps": "On",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "Ucuz kenar yumuşatma; neredeyse hiç FPS götürmez.",
-            "en": "Cheap anti-aliasing; costs almost no FPS."
-          }
-        },
-        {
-          "name": "MSAA",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "X2",
+        { "name": "FXAA", "fps": "On", "balanced": "On", "quality": "On",
+          "why": { "tr": "Ucuz kenar yumuşatma; neredeyse hiç FPS götürmez.", "en": "Cheap anti-aliasing; costs almost no FPS." } },
+        { "name": "MSAA", "fps": "Off", "balanced": "Off", "quality": "X2",
           "high": { "quality": "X4" },
-          "why": {
-            "tr": "Çok ağırdır; FPS'i ciddi düşürür.",
-            "en": "Very heavy; drops FPS a lot."
-          }
-        },
-        {
-          "name": "Texture Quality",
-          "fps": "High",
-          "balanced": "Very High",
-          "quality": "Very High",
+          "why": { "tr": "Çok ağırdır; FPS'i ciddi düşürür.", "en": "Very heavy; drops FPS a lot." } },
+        { "name": "Texture Quality", "fps": "High", "balanced": "Very High", "quality": "Very High",
           "entry": { "fps": "Normal", "balanced": "High" },
-          "why": {
-            "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler; menüdeki bellek çubuğunu kırmızıya çıkarma.",
-            "en": "Little FPS effect while video memory (VRAM) is enough; keep the memory bar in the menu out of the red."
-          }
-        },
-        {
-          "name": "Shader Quality",
-          "fps": "Normal",
-          "balanced": "High",
-          "quality": "Very High",
-          "why": {
-            "tr": "Işık ve yüzey detayı.",
-            "en": "Light and surface detail."
-          }
-        },
-        {
-          "name": "Shadow Quality",
-          "fps": "Normal",
-          "balanced": "High",
-          "quality": "Very High",
-          "why": {
-            "tr": "Gölgeler; ağır bir ayardır.",
-            "en": "Shadows; a heavy setting."
-          }
-        },
-        {
-          "name": "Reflection Quality",
-          "fps": "Normal",
-          "balanced": "High",
-          "quality": "Very High",
-          "why": {
-            "tr": "Ayna, su ve araba yansımaları.",
-            "en": "Mirror, water and car reflections."
-          }
-        },
-        {
-          "name": "Grass Quality",
-          "fps": "Normal",
-          "balanced": "High",
-          "quality": "Very High",
-          "why": {
-            "tr": "Ultra en çok FPS götüren ayardır; özellikle kırsal bölgelerde.",
-            "en": "Ultra is the most expensive setting, especially in the countryside."
-          }
-        },
-        {
-          "name": "Post FX",
-          "fps": "Normal",
-          "balanced": "High",
-          "quality": "Very High",
-          "why": {
-            "tr": "Işık ve bulanıklık efektleri.",
-            "en": "Light and blur effects."
-          }
-        },
-        {
-          "name": "Population Density",
-          "fps": { "tr": "Yarı", "en": "Half" },
-          "balanced": { "tr": "Dörtte üç", "en": "Three quarters" },
-          "quality": { "tr": "Tam", "en": "Full" },
-          "why": {
-            "tr": "Sokaktaki insan ve araç sayısı; işlemciyi yorar.",
-            "en": "Number of people and cars on the streets; loads the processor."
-          }
-        },
-        {
-          "name": "Motion Blur Strength",
-          "fps": "0",
-          "balanced": "0",
-          "quality": "0",
-          "why": {
-            "tr": "Hareket bulanıklığı; araç sürerken bile netlik iyidir.",
-            "en": "Motion blur; a clear picture helps even while driving."
-          }
-        }
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler; menüdeki bellek çubuğunu kırmızıya çıkarma.", "en": "Little FPS effect while video memory (VRAM) is enough; keep the memory bar in the menu out of the red." } },
+        { "name": "Shader Quality", "fps": "Normal", "balanced": "High", "quality": "Very High",
+          "why": { "tr": "Işık ve yüzey detayı.", "en": "Light and surface detail." } },
+        { "name": "Shadow Quality", "fps": "Normal", "balanced": "High", "quality": "Very High",
+          "why": { "tr": "Gölgeler; ağır bir ayardır.", "en": "Shadows; a heavy setting." } },
+        { "name": "Reflection Quality", "fps": "Normal", "balanced": "High", "quality": "Very High",
+          "why": { "tr": "Ayna, su ve araba yansımaları.", "en": "Mirror, water and car reflections." } },
+        { "name": "Grass Quality", "fps": "Normal", "balanced": "High", "quality": "Very High",
+          "why": { "tr": "Ultra en çok FPS götüren ayardır; özellikle kırsal bölgelerde.", "en": "Ultra is the most expensive setting, especially in the countryside." } },
+        { "name": "Post FX", "fps": "Normal", "balanced": "High", "quality": "Very High",
+          "why": { "tr": "Işık ve bulanıklık efektleri.", "en": "Light and blur effects." } },
+        { "name": "Population Density", "fps": "50%", "balanced": "75%", "quality": "100%",
+          "why": { "tr": "Sokaktaki insan ve araç sayısı (yüzde kaydırıcı); işlemciyi yorar.", "en": "Number of people and cars on the streets (a percentage slider); loads the processor." } },
+        { "name": "Extended Distance Scaling", "fps": "0", "balanced": "0", "quality": { "tr": "Kaydırıcının ilk çeyreği", "en": "First quarter of the slider" },
+          "why": { "tr": "Uzaktaki detay; en ağır kaydırıcıdır.", "en": "Far-away detail; the heaviest slider." } },
+        { "name": "Motion Blur Strength", "fps": "0", "balanced": "0", "quality": "0",
+          "why": { "tr": "Hareket bulanıklığı; araç sürerken bile netlik iyidir.", "en": "Motion blur; a clear picture helps even while driving." } },
+        { "name": { "tr": "Enable Ray Tracing (yalnızca Enhanced)", "en": "Enable Ray Tracing (Enhanced only)" }, "fps": "Off", "balanced": "Off", "quality": "Off",
+          "high": { "quality": { "tr": "On (DLSS/FSR Quality ile)", "en": "On (with DLSS/FSR Quality)" } },
+          "why": { "tr": "Işın izleme FPS'i %40-60 düşürebilir; en ağırı Ray Traced Global Illumination. Orta kartlarda kapalı tut.", "en": "Ray tracing can cut FPS by 40-60%; Ray Traced Global Illumination is the heaviest. Keep it off on mid-range cards." } },
+        { "name": { "tr": "Frame Scaling (yalnızca Enhanced)", "en": "Frame Scaling (Enhanced only)" }, "fps": "DLSS / FSR Balanced", "balanced": "DLSS / FSR Quality", "quality": "DLSS / FSR Quality",
+          "entry": { "fps": "FSR Performance", "balanced": "FSR Balanced" },
+          "why": { "tr": "Ölçekleme: az görüntü kaybıyla çok FPS. NVIDIA RTX kartta DLSS, diğerlerinde FSR seç.", "en": "Upscaling: lots of FPS for little loss in sharpness. DLSS on NVIDIA RTX cards, FSR on others." } },
+        { "name": { "tr": "Frame Generation (yalnızca Enhanced)", "en": "Frame Generation (Enhanced only)" }, "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Ek kare üretir ama gecikme ekler; temel FPS zaten iyi değilse işe yaramaz.", "en": "Adds generated frames but also input lag; it does not help if the base FPS is low." } },
+        { "name": { "tr": "NVIDIA Reflex (yalnızca Enhanced)", "en": "NVIDIA Reflex (Enhanced only)" }, "fps": "On", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.", "en": "NVIDIA cards only. Lowers input lag." } }
       ]
     },
     {
@@ -1211,113 +493,35 @@
       "confidence": "high",
       "menuPath": "Options → Video Settings",
       "note": {
-        "tr": "Java Edition içindir; Bedrock (Microsoft Store) sürümünün menüsü farklıdır.",
-        "en": "For Java Edition; Bedrock (Microsoft Store) has a different menu."
+        "tr": "Java Edition içindir (Bedrock'un menüsü farklıdır); adlar Minecraft Wiki ile doğrulandı. Sunucularda X-ray ve tam parlaklık (fullbright) paketleri ban sebebidir; yalnızca oyunun kendi ayarlarını kullan.",
+        "en": "For Java Edition (Bedrock's menu is different); names checked against the Minecraft Wiki. On servers, X-ray and fullbright packs get you banned; only use the game's own settings."
       },
       "settings": [
-        {
-          "name": "Render Distance",
-          "fps": { "tr": "8 chunk", "en": "8 chunks" },
-          "balanced": { "tr": "12 chunk", "en": "12 chunks" },
-          "quality": { "tr": "16 chunk", "en": "16 chunks" },
+        { "name": "Render Distance", "fps": { "tr": "8 chunk", "en": "8 chunks" }, "balanced": { "tr": "12 chunk", "en": "12 chunks" }, "quality": { "tr": "16 chunk", "en": "16 chunks" },
           "entry": { "fps": { "tr": "6 chunk", "en": "6 chunks" }, "balanced": { "tr": "8 chunk", "en": "8 chunks" } },
           "high": { "fps": { "tr": "12 chunk", "en": "12 chunks" }, "quality": { "tr": "24 chunk", "en": "24 chunks" } },
-          "why": {
-            "tr": "En çok FPS ve bellek (RAM) götüren ayar.",
-            "en": "The setting that costs the most FPS and memory (RAM)."
-          }
-        },
-        {
-          "name": "Simulation Distance",
-          "fps": { "tr": "5 chunk", "en": "5 chunks" },
-          "balanced": { "tr": "8 chunk", "en": "8 chunks" },
-          "quality": { "tr": "10 chunk", "en": "10 chunks" },
-          "why": {
-            "tr": "Hayvan, bitki ve makinelerin çalıştığı alan; işlemciyi yorar.",
-            "en": "The area where mobs, crops and machines run; loads the processor."
-          }
-        },
-        {
-          "name": "Graphics",
-          "fps": "Fast",
-          "balanced": "Fancy",
-          "quality": "Fancy",
+          "why": { "tr": "En çok FPS ve bellek (RAM) götüren ayar. 16 chunk üstü, oyuna 1 GB'den fazla bellek ayrılmasını ister.", "en": "The setting that costs the most FPS and memory (RAM). More than 16 chunks needs over 1 GB allocated to the game." } },
+        { "name": "Simulation Distance", "fps": { "tr": "5 chunk", "en": "5 chunks" }, "balanced": { "tr": "8 chunk", "en": "8 chunks" }, "quality": { "tr": "10 chunk", "en": "10 chunks" },
+          "why": { "tr": "Hayvan, bitki ve makinelerin çalıştığı alan; işlemciyi yorar. En az 5'tir.", "en": "The area where mobs, crops and machines run; loads the processor. 5 is the minimum." } },
+        { "name": { "tr": "Graphics (1.21.11 ve sonrası: Preset)", "en": "Graphics (Preset in 1.21.11 and later)" }, "fps": "Fast", "balanced": "Fancy", "quality": "Fancy",
           "high": { "quality": "Fabulous!" },
-          "why": {
-            "tr": "Fabulous! çok ağırdır; yalnızca güçlü ekran kartlarında.",
-            "en": "Fabulous! is very heavy; only for strong graphics cards."
-          }
-        },
-        {
-          "name": "Smooth Lighting",
-          "fps": "Off",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "Yumuşak ışık geçişleri; az FPS götürür.",
-            "en": "Soft light transitions; a small FPS cost."
-          }
-        },
-        {
-          "name": "Max Framerate",
-          "fps": "Unlimited",
-          "balanced": "{hz}",
-          "quality": "{hz}",
-          "why": {
-            "tr": "Ekranın {hz} Hz; sınır koymak ısıyı ve fan sesini düşürür.",
-            "en": "Your screen runs at {hz} Hz; a limit lowers heat and fan noise."
-          }
-        },
-        {
-          "name": "VSync",
-          "fps": "Off",
-          "balanced": "Off",
-          "quality": "Off",
-          "why": {
-            "tr": "Gecikme ekler.",
-            "en": "Adds input lag."
-          }
-        },
-        {
-          "name": "Clouds",
-          "fps": "Off",
-          "balanced": "Fast",
-          "quality": "Fancy",
-          "why": {
-            "tr": "Bulutlar; görsel bir ayardır.",
-            "en": "Clouds; purely visual."
-          }
-        },
-        {
-          "name": "Particles",
-          "fps": "Minimal",
-          "balanced": "Decreased",
-          "quality": "All",
-          "why": {
-            "tr": "Patlama, yağmur ve büyü parçacıkları.",
-            "en": "Explosion, rain and potion particles."
-          }
-        },
-        {
-          "name": "Entity Shadows",
-          "fps": "Off",
-          "balanced": "On",
-          "quality": "On",
-          "why": {
-            "tr": "Canlıların altındaki gölgeler.",
-            "en": "Shadows under mobs and players."
-          }
-        },
-        {
-          "name": "Biome Blend",
-          "fps": "Off",
-          "balanced": "5x5",
-          "quality": "7x7",
-          "why": {
-            "tr": "Biyom geçişlerinde renk yumuşatma; yeni alan yüklenirken işlemciyi yorar.",
-            "en": "Smooths colors between biomes; loads the processor while new areas load."
-          }
-        }
+          "why": { "tr": "Fabulous! çok ağırdır; yalnızca güçlü ekran kartlarında.", "en": "Fabulous! is very heavy; only for strong graphics cards." } },
+        { "name": "Smooth Lighting", "fps": "Off", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yumuşak ışık geçişleri; az FPS götürür.", "en": "Soft light transitions; a small FPS cost." } },
+        { "name": "Max Framerate", "fps": "Unlimited", "balanced": "{hz}", "quality": "{hz}",
+          "why": { "tr": "Ekranın {hz} Hz; sınır koymak ısıyı ve fan sesini düşürür.", "en": "Your screen runs at {hz} Hz; a limit lowers heat and fan noise." } },
+        { "name": "VSync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Varsayılan olarak açıktır ve gecikme ekler.", "en": "On by default and adds input lag." } },
+        { "name": "Clouds", "fps": "Off", "balanced": "Fast", "quality": "Fancy",
+          "why": { "tr": "Bulutlar; görsel bir ayardır.", "en": "Clouds; purely visual." } },
+        { "name": "Particles", "fps": "Minimal", "balanced": "Decreased", "quality": "All",
+          "why": { "tr": "Patlama, yağmur ve büyü parçacıkları.", "en": "Explosion, rain and potion particles." } },
+        { "name": "Entity Shadows", "fps": "Off", "balanced": "On", "quality": "On",
+          "why": { "tr": "Canlıların altındaki gölgeler.", "en": "Shadows under mobs and players." } },
+        { "name": "Entity Distance", "fps": "75%", "balanced": "100%", "quality": "100%",
+          "why": { "tr": "Canlıların ne kadar uzaktan çizildiği.", "en": "How far away mobs and players are drawn." } },
+        { "name": "Biome Blend", "fps": "3x3", "balanced": "5x5", "quality": "5x5",
+          "why": { "tr": "Biyom geçişlerinde renk yumuşatma; yeni alan yüklenirken işlemciyi yorar.", "en": "Smooths colors between biomes; loads the processor while new areas load." } }
       ]
     },
     {
@@ -1325,42 +529,461 @@
       "confidence": "medium",
       "menuPath": "Esc → Settings",
       "note": {
-        "tr": "Bazı Roblox deneyimlerinin kendi grafik ayarları da vardır.",
-        "en": "Some Roblox experiences also have their own graphics settings."
+        "tr": "Bazı Roblox deneyimlerinin kendi grafik ayarları da vardır. Roblox'un anti-cheat'i (Hyperion) değiştirilmiş istemcileri hedefler: FPS açıcı (unlocker), FFlag değişikliği ya da üçüncü parti başlatıcı kullanma, yalnızca bu menüyü kullan.",
+        "en": "Some Roblox experiences also have their own graphics settings. Roblox's anti-cheat (Hyperion) targets modified clients: do not use FPS unlockers, FFlag edits or third-party launchers, only this menu."
       },
       "settings": [
-        {
-          "name": "Graphics Mode",
-          "fps": "Manual",
-          "balanced": "Manual",
-          "quality": "Manual",
-          "why": {
-            "tr": "Automatic, oyun sırasında kaliteyi kendi değiştirir ve anlık takılmalara yol açabilir.",
-            "en": "Automatic changes the quality on its own while you play and can cause stutters."
-          }
-        },
-        {
-          "name": "Graphics Quality",
-          "fps": { "tr": "3 çubuk (10 üzerinden)", "en": "3 bars (of 10)" },
-          "balanced": { "tr": "6 çubuk (10 üzerinden)", "en": "6 bars (of 10)" },
-          "quality": { "tr": "9 çubuk (10 üzerinden)", "en": "9 bars (of 10)" },
-          "entry": { "fps": { "tr": "1 çubuk (10 üzerinden)", "en": "1 bar (of 10)" }, "balanced": { "tr": "3 çubuk (10 üzerinden)", "en": "3 bars (of 10)" } },
-          "high": { "fps": { "tr": "5 çubuk (10 üzerinden)", "en": "5 bars (of 10)" }, "quality": { "tr": "10 çubuk (10 üzerinden)", "en": "10 bars (of 10)" } },
-          "why": {
-            "tr": "Görüş mesafesi, gölgeler ve efektler bu tek ayarla birlikte değişir.",
-            "en": "View distance, shadows and effects all change with this one setting."
-          }
-        },
-        {
-          "name": "Maximum Frame Rate",
-          "fps": { "tr": "{hz} ya da bir üst seçenek", "en": "{hz} or the next option up" },
-          "balanced": { "tr": "{hz} ya da bir üst seçenek", "en": "{hz} or the next option up" },
-          "quality": { "tr": "{hz} ya da bir üst seçenek", "en": "{hz} or the next option up" },
-          "why": {
-            "tr": "Varsayılan 60 FPS sınırı yüksek Hz'li ekranda akıcılığı boşa harcar.",
-            "en": "The default 60 FPS limit wastes a high-refresh screen."
-          }
-        }
+        { "name": "Graphics Mode", "fps": "Manual", "balanced": "Manual", "quality": "Manual",
+          "why": { "tr": "Automatic, oyun sırasında kaliteyi kendi değiştirir ve anlık takılmalara yol açabilir.", "en": "Automatic changes the quality on its own while you play and can cause stutters." } },
+        { "name": "Graphics Quality", "fps": { "tr": "3. seviye (10 üzerinden)", "en": "Level 3 (of 10)" }, "balanced": { "tr": "6. seviye (10 üzerinden)", "en": "Level 6 (of 10)" }, "quality": { "tr": "9. seviye (10 üzerinden)", "en": "Level 9 (of 10)" },
+          "entry": { "fps": { "tr": "1. seviye (10 üzerinden)", "en": "Level 1 (of 10)" }, "balanced": { "tr": "3. seviye (10 üzerinden)", "en": "Level 3 (of 10)" } },
+          "high": { "fps": { "tr": "5. seviye (10 üzerinden)", "en": "Level 5 (of 10)" }, "quality": { "tr": "10. seviye (10 üzerinden)", "en": "Level 10 (of 10)" } },
+          "why": { "tr": "Görüş mesafesi, gölgeler ve efektler bu tek kaydırıcıyla birlikte değişir.", "en": "View distance, shadows and effects all change with this one slider." } },
+        { "name": "Maximum Frame Rate", "fps": { "tr": "{hz} ya da bir üst seçenek", "en": "{hz} or the next option up" }, "balanced": { "tr": "{hz} ya da bir üst seçenek", "en": "{hz} or the next option up" }, "quality": { "tr": "{hz} ya da bir üst seçenek", "en": "{hz} or the next option up" },
+          "why": { "tr": "Seçenekler sürüme göre değişir (60, 120, 144, 240...). Varsayılan 60 FPS sınırı yüksek Hz'li ekranda akıcılığı boşa harcar.", "en": "The options vary by version (60, 120, 144, 240...). The default 60 FPS limit wastes a high-refresh screen." } }
+      ]
+    },
+    {
+      "gameId": "marvelrivals",
+      "confidence": "medium",
+      "menuPath": "Settings → Graphics",
+      "note": {
+        "tr": "Ayar adları rehberlerden (ProSettings, Dexerto) derlendi; menü yolu doğrulanmadı. Kare üretimi (Frame Generation) gecikme ekler, rekabetçi oyunda kapalı tut.",
+        "en": "Setting names compiled from guides (ProSettings, Dexerto); the menu path is not confirmed. Frame Generation adds input lag, keep it off in competitive play."
+      },
+      "settings": [
+        { "name": "V-Sync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": { "tr": "FPS sınırı (Limit FPS)", "en": "FPS limit (Limit FPS)" }, "fps": { "tr": "Sınırsız ya da {hz} üstü", "en": "Unlimited or above {hz}" }, "balanced": "{hz}", "quality": "{hz}",
+          "why": { "tr": "Ekranın {hz} Hz. Sınır koymak ısıyı düşürür, akıcılığı düzenler.", "en": "Your screen runs at {hz} Hz. A limit lowers heat and keeps frame times even." } },
+        { "name": "Anti-Aliasing and Super Resolution Type", "fps": { "tr": "DLSS (RTX kart) ya da FSR / XeSS", "en": "DLSS (RTX card) or FSR / XeSS" }, "balanced": { "tr": "DLSS (RTX kart) ya da FSR / XeSS", "en": "DLSS (RTX card) or FSR / XeSS" }, "quality": { "tr": "DLSS / DLAA ya da TAAU", "en": "DLSS / DLAA or TAAU" },
+          "why": { "tr": "Ölçekleme yöntemi: NVIDIA RTX kartta DLSS, diğerlerinde FSR veya XeSS.", "en": "The upscaler: DLSS on NVIDIA RTX cards, FSR or XeSS on others." } },
+        { "name": "Super Resolution Mode", "fps": "Balanced", "balanced": "Quality", "quality": "Quality",
+          "entry": { "fps": "Performance", "balanced": "Balanced" },
+          "high": { "fps": "Quality" },
+          "why": { "tr": "Ölçeklemenin kalitesi; Quality az görüntü kaybıyla iyi FPS verir.", "en": "How much the upscaler works; Quality gives good FPS for little loss in sharpness." } },
+        { "name": "Frame Generation", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Ek kare üretir ama gecikme ekler.", "en": "Adds generated frames but also input lag." } },
+        { "name": { "tr": "Low Latency Mode (NVIDIA Reflex / AMD Anti-Lag 2)", "en": "Low Latency Mode (NVIDIA Reflex / AMD Anti-Lag 2)" }, "fps": "On + Boost", "balanced": "On", "quality": "On",
+          "why": { "tr": "Gecikmeyi azaltır. AMD kartta oyunun kendi menüsündeki Anti-Lag 2'yi kullan.", "en": "Lowers input lag. On AMD cards use Anti-Lag 2 in the game's own menu." } },
+        { "name": "Global Illumination", "fps": "SSGI - Low Quality", "balanced": "SSGI - Low Quality", "quality": { "tr": "Daha yüksek bir SSGI seçeneği", "en": "A higher SSGI option" },
+          "why": { "tr": "Dolaylı ışık. Tamamen kapalıyken görüntü düz ve karanlık kalır; düşük SSGI iyi bir denge.", "en": "Bounced light. Fully off looks flat and dark; low SSGI is a good balance." } },
+        { "name": "Reflection Quality", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Yansımalar; oynanışa katkısı yoktur.", "en": "Reflections; no gameplay benefit." } },
+        { "name": "Model Detail", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Model detayı.", "en": "Model detail." } },
+        { "name": "Shadow Detail", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Medium gölgeler rakibi fark etmeye yardım eder; Low en çok FPS'i verir.", "en": "Medium shadows help you spot enemies; Low gives the most FPS." } },
+        { "name": "Texture Detail", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "high": { "fps": "Medium" },
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.", "en": "Little FPS effect as long as video memory (VRAM) is enough." } },
+        { "name": "Effects Detail", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Yetenek efektleri; düşük ayar takım savaşlarında ekranı sadeleştirir.", "en": "Ability effects; low keeps team fights readable." } },
+        { "name": "Foliage Quality", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Bitki örtüsü; görsel bir ayardır.", "en": "Plants and foliage; purely visual." } },
+        { "name": "Post-Processing", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Renk ve ışık efektleri; düşükken görüntü daha net.", "en": "Color and light effects; the picture is clearer on low." } }
+      ]
+    },
+    {
+      "gameId": "overwatch",
+      "confidence": "medium",
+      "menuPath": "Options → Video",
+      "note": {
+        "tr": "Şubat 2026'ya kadar adı Overwatch 2 idi. Ayar adları ProSettings'ten; menü yolu doğrulanmadı.",
+        "en": "Named Overwatch 2 until February 2026. Setting names from ProSettings; the menu path is not confirmed."
+      },
+      "settings": [
+        { "name": "Graphics API", "fps": "DirectX 11", "balanced": "DirectX 11", "quality": "DirectX 11",
+          "why": { "tr": "Profesyonellerin çoğu DirectX 11 kullanır; takılma olursa DirectX 12'yi dene.", "en": "Most pros use DirectX 11; if you get stutters, try DirectX 12." } },
+        { "name": "Dynamic Render Scale", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Açıkken FPS düşünce çözünürlüğü kendiliğinden düşürür; görüntü bulanıklaşır.", "en": "When on, it lowers the resolution whenever FPS drops, so the picture blurs." } },
+        { "name": "Render Scale", "fps": "100%", "balanced": "100%", "quality": "100%",
+          "why": { "tr": "%100'ün altı görüntüyü bulanıklaştırır.", "en": "Below 100% blurs the picture." } },
+        { "name": "Frame Rate", "fps": { "tr": "Custom: {hz} ya da üstü", "en": "Custom: {hz} or above" }, "balanced": { "tr": "Custom: {hz}", "en": "Custom: {hz}" }, "quality": { "tr": "Custom: {hz}", "en": "Custom: {hz}" },
+          "why": { "tr": "Ekranın {hz} Hz; sınırı ona göre ayarla.", "en": "Your screen runs at {hz} Hz; set the limit to match." } },
+        { "name": "V-Sync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": "Triple Buffering", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": "Reduce Buffering", "fps": "On", "balanced": "On", "quality": "On",
+          "why": { "tr": "Gecikmeyi azaltır.", "en": "Lowers input lag." } },
+        { "name": "NVIDIA Reflex", "fps": "On + Boost", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.", "en": "NVIDIA cards only. Lowers input lag." } },
+        { "name": "Antialias Quality", "fps": "Off", "balanced": "Medium - SMAA Low", "quality": "High",
+          "why": { "tr": "Kenar yumuşatma; Medium iyi bir denge.", "en": "Anti-aliasing; Medium is a good balance." } },
+        { "name": "Texture Quality", "fps": "Medium", "balanced": "High", "quality": "High",
+          "entry": { "fps": "Low", "balanced": "Medium" },
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.", "en": "Little FPS effect as long as video memory (VRAM) is enough." } },
+        { "name": "Texture Filtering Quality", "fps": "2X", "balanced": "4X", "quality": "8X",
+          "why": { "tr": "Uzaktaki yüzeyleri netleştirir; maliyeti düşüktür.", "en": "Sharpens distant surfaces at a low cost." } },
+        { "name": "Local Fog Detail", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Sis efektleri; düşükken görüş netleşir.", "en": "Fog effects; visibility is clearer on low." } },
+        { "name": "Model Detail", "fps": "Medium", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Model detayı; çok düşükte bazı objeler sade görünür.", "en": "Model detail; very low simplifies some objects." } },
+        { "name": "Shadow Detail", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Gölgeler; ağır bir ayardır.", "en": "Shadows; a heavy setting." } },
+        { "name": "Effect Detail", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Yetenek efektleri; düşük ayar ekranı sadeleştirir.", "en": "Ability effects; low keeps the screen clean." } },
+        { "name": "Lighting Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Işık detayı.", "en": "Lighting detail." } },
+        { "name": "Refraction Quality", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Kalkan ve cam kırılma efektleri; düşükken arkasını daha net görürsün.", "en": "Refraction through shields and glass; on low you see through them more clearly." } },
+        { "name": "Ambient Occlusion", "fps": "Off", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Görsel derinlik; FPS götürür.", "en": "Visual depth; costs FPS." } },
+        { "name": "Dynamic Reflections", "fps": "Off", "balanced": "Off", "quality": "Medium",
+          "why": { "tr": "Yansımalar; ağırdır, oynanışa katkısı yoktur.", "en": "Reflections; heavy with no gameplay benefit." } },
+        { "name": "Local Reflections", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Yakın yansımalar; görsel bir ayardır.", "en": "Nearby reflections; purely visual." } }
+      ]
+    },
+    {
+      "gameId": "r6siege",
+      "confidence": "medium",
+      "menuPath": "Options → Graphics",
+      "note": {
+        "tr": "Ayar adları Siege X öncesi rehberlerden; adlar değişmiş olabilir. BattlEye: GameSettings.ini dosyasını elle değiştirme; MSI Afterburner gibi overlay'ler bazen hatalı algılanabiliyor.",
+        "en": "Setting names from guides written before Siege X; some may have changed. BattlEye: do not edit GameSettings.ini by hand; overlays such as MSI Afterburner are sometimes flagged by mistake."
+      },
+      "settings": [
+        { "name": "Texture Quality", "fps": "Medium", "balanced": "High", "quality": "Very High",
+          "entry": { "fps": "Low", "balanced": "Medium" },
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.", "en": "Little FPS effect as long as video memory (VRAM) is enough." } },
+        { "name": "Texture Filtering", "fps": "Anisotropic 4X", "balanced": "Anisotropic 8X", "quality": "Anisotropic 16X",
+          "why": { "tr": "Uzaktaki yüzeyleri netleştirir; maliyeti düşüktür.", "en": "Sharpens distant surfaces at a low cost." } },
+        { "name": "LOD Quality", "fps": "High", "balanced": "Very High", "quality": "Very High",
+          "why": { "tr": "Düşük LOD uzaktaki kafaları ve modelleri basitleştirir, rakibi görmek zorlaşır. Düşürme.", "en": "Low LOD simplifies distant heads and models, making enemies harder to see. Keep it up." } },
+        { "name": "Shading Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Işık ve yüzey detayı.", "en": "Light and surface detail." } },
+        { "name": "Shadow Quality", "fps": "Medium", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Low hareketli gölgeleri kapatır; rakibin gölgesini göremezsin. Medium iyi bir denge.", "en": "Low turns off dynamic shadows, so you cannot see enemies' shadows. Medium is a good balance." } },
+        { "name": "Reflection Quality", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Yansımalar; oynanışa katkısı yoktur.", "en": "Reflections; no gameplay benefit." } },
+        { "name": "VFX Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Patlama ve duman efektleri.", "en": "Explosion and smoke effects." } },
+        { "name": "Ambient Occlusion", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Görsel derinlik; FPS götürür.", "en": "Visual depth; costs FPS." } },
+        { "name": "Lens Effects", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Mercek parlamaları görüşü bozar.", "en": "Lens flares get in the way of seeing." } },
+        { "name": "Zoom-In Depth of Field", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Nişan alırken arka planı bulanıklaştırır.", "en": "Blurs the background while aiming." } },
+        { "name": "Anti-Aliasing", "fps": "T-AA", "balanced": "T-AA", "quality": "T-AA",
+          "why": { "tr": "DLSS ve FSR yalnızca T-AA açıkken çalışır.", "en": "DLSS and FSR work only with T-AA on." } },
+        { "name": "NVIDIA DLSS / AMD FSR", "fps": "Balanced", "balanced": "Quality", "quality": { "tr": "Kapalı (doğal çözünürlük)", "en": "Off (native resolution)" },
+          "entry": { "fps": "Performance", "balanced": "Balanced" },
+          "why": { "tr": "Ölçekleme: az görüntü kaybıyla çok FPS. NVIDIA RTX kartta DLSS, diğerlerinde FSR.", "en": "Upscaling: lots of FPS for little loss in sharpness. DLSS on NVIDIA RTX cards, FSR on others." } },
+        { "name": "Render Scaling", "fps": "100", "balanced": "100", "quality": "100",
+          "why": { "tr": "100'ün altı görüntüyü bulanıklaştırır; FPS için ölçeklemeyi kullan.", "en": "Below 100 blurs the picture; use upscaling for FPS instead." } },
+        { "name": "V-Sync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": "NVIDIA Reflex Low Latency", "fps": "On + Boost", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.", "en": "NVIDIA cards only. Lowers input lag." } }
+      ]
+    },
+    {
+      "gameId": "cod",
+      "confidence": "medium",
+      "menuPath": "Settings → Graphics → Display / Quality / View",
+      "note": {
+        "tr": "Her yıl yeni oyunla menü değişebilir. RICOCHET anti-cheat'i oyuna müdahale eden programları izler: yalnızca oyunun kendi ayarlarını kullan.",
+        "en": "The menu can change with each yearly game. RICOCHET anti-cheat watches programs that interact with the game: only use the game's own settings."
+      },
+      "settings": [
+        { "name": "NVIDIA Reflex Low Latency", "fps": "On + Boost", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.", "en": "NVIDIA cards only. Lowers input lag." } },
+        { "name": "V-Sync (Gameplay)", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": "Custom Frame Rate Limit", "fps": { "tr": "Sınırsız ya da {hz} üstü", "en": "Unlimited or above {hz}" }, "balanced": "{hz}", "quality": "{hz}",
+          "why": { "tr": "Ekranın {hz} Hz. Sınır koymak ısıyı düşürür, akıcılığı düzenler.", "en": "Your screen runs at {hz} Hz. A limit lowers heat and keeps frame times even." } },
+        { "name": "Render Resolution", "fps": "100", "balanced": "100", "quality": "100",
+          "why": { "tr": "100'ün altı görüntüyü bulanıklaştırır; FPS için ölçeklemeyi kullan.", "en": "Below 100 blurs the picture; use upscaling for FPS instead." } },
+        { "name": "Upscaling / Sharpening", "fps": { "tr": "DLSS ya da FSR (Balanced)", "en": "DLSS or FSR (Balanced)" }, "balanced": { "tr": "DLSS ya da FSR (Quality)", "en": "DLSS or FSR (Quality)" }, "quality": { "tr": "FidelityFX CAS ya da DLAA", "en": "FidelityFX CAS or DLAA" },
+          "entry": { "fps": { "tr": "FSR (Performance)", "en": "FSR (Performance)" } },
+          "why": { "tr": "NVIDIA RTX kartta DLSS, diğerlerinde FSR. CAS yalnızca keskinleştirir.", "en": "DLSS on NVIDIA RTX cards, FSR on others. CAS only sharpens." } },
+        { "name": "NVIDIA DLSS Frame Generation", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Ek kare üretir ama gecikme ekler.", "en": "Adds generated frames but also input lag." } },
+        { "name": "Texture Resolution", "fps": "Normal", "balanced": "High", "quality": "Very High",
+          "entry": { "fps": "Low", "balanced": "Normal" },
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.", "en": "Little FPS effect as long as video memory (VRAM) is enough." } },
+        { "name": "Depth of Field", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Nişan alırken arka planı bulanıklaştırır.", "en": "Blurs the background while aiming." } },
+        { "name": "Particle Resolution", "fps": "Very Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Duman ve patlama efektlerinin çözünürlüğü.", "en": "Resolution of smoke and explosion effects." } },
+        { "name": "Shader Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Işık ve yüzey detayı.", "en": "Light and surface detail." } },
+        { "name": "On-Demand Texture Streaming", "fps": "Minimal", "balanced": "Optimized", "quality": "Optimized",
+          "why": { "tr": "Yüksek dokuları oyun sırasında internetten indirir; internet ve disk kullanır.", "en": "Downloads high-quality textures while you play; uses internet and disk." } },
+        { "name": "Shadow Quality", "fps": "Low", "balanced": "Normal", "quality": "High",
+          "why": { "tr": "Gölgeler; ağır bir ayardır.", "en": "Shadows; a heavy setting." } },
+        { "name": "Screen Space Shadows", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Ek küçük gölgeler; görsel bir ayardır.", "en": "Extra small shadows; purely visual." } },
+        { "name": "Occlusion and Screen Space Lighting", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Görsel derinlik; FPS götürür.", "en": "Visual depth; costs FPS." } },
+        { "name": "Screen Space Reflections", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Yansımalar; oynanışa katkısı yoktur.", "en": "Reflections; no gameplay benefit." } },
+        { "name": "Volumetric Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Sis ve ışık hüzmeleri; görüşü azaltabilir.", "en": "Fog and light shafts; can reduce visibility." } },
+        { "name": "World Motion Blur / Weapon Motion Blur", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Dönerken görüntüyü bulanıklaştırır.", "en": "Blurs the picture when you turn." } },
+        { "name": "Field of View", "fps": "100–120", "balanced": "100–120", "quality": "100–120",
+          "why": { "tr": "Geniş açı daha çok alan gösterir ama hedefleri küçültür ve biraz FPS götürür.", "en": "A wider view shows more but makes targets smaller and costs a little FPS." } }
+      ]
+    },
+    {
+      "gameId": "rocketleague",
+      "confidence": "medium",
+      "menuPath": "Settings → Video",
+      "note": {
+        "tr": "Easy Anti-Cheat kullanır; oyuna eklenen mod araçları (ör. BakkesMod) çevrimiçi oyunda risklidir.",
+        "en": "Uses Easy Anti-Cheat; mod tools hooked into the game (e.g. BakkesMod) are risky online."
+      },
+      "settings": [
+        { "name": "Max FPS", "fps": { "tr": "{hz} ya da üstü", "en": "{hz} or above" }, "balanced": "{hz}", "quality": "{hz}",
+          "why": { "tr": "Ekranın {hz} Hz; sınırı ona göre ayarla.", "en": "Your screen runs at {hz} Hz; set the limit to match." } },
+        { "name": "Vertical Sync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler; topa vuruş zamanlaması kayar.", "en": "Adds input lag; throws off your touch timing." } },
+        { "name": "Anti-Aliasing", "fps": "Off", "balanced": "Off", "quality": "FXAA",
+          "why": { "tr": "Kenar yumuşatma; rekabetçi oyuncular genelde kapalı kullanır.", "en": "Anti-aliasing; competitive players usually keep it off." } },
+        { "name": "Render Quality", "fps": "High Performance", "balanced": "High Quality", "quality": "High Quality",
+          "entry": { "balanced": "High Performance" },
+          "why": { "tr": "Genel görüntü kalitesi; High Performance çok FPS kazandırır.", "en": "Overall picture quality; High Performance gains a lot of FPS." } },
+        { "name": "Texture Detail", "fps": "Performance", "balanced": "Quality", "quality": "Quality",
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.", "en": "Little FPS effect as long as video memory (VRAM) is enough." } },
+        { "name": "World Detail", "fps": "Performance", "balanced": "Performance", "quality": "Quality",
+          "why": { "tr": "Stadyum süsleri; düşükken saha sadeleşir.", "en": "Stadium decorations; on low the arena is cleaner." } },
+        { "name": "Particle Detail", "fps": "Performance", "balanced": "Performance", "quality": "Quality",
+          "why": { "tr": "Boost ve patlama efektleri.", "en": "Boost and explosion effects." } },
+        { "name": "Dynamic Shadows", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Araba gölgeleri; topun yerini kestirmede çok az yardımı var, FPS götürür.", "en": "Car shadows; help little with reading the ball and cost FPS." } },
+        { "name": "Weather Effects", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Yağmur ve kar; görüşü bozar.", "en": "Rain and snow; get in the way of seeing." } },
+        { "name": "Ambient Occlusion", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Görsel derinlik; FPS götürür.", "en": "Visual depth; costs FPS." } },
+        { "name": "Motion Blur", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Hızlı dönüşlerde görüntüyü bulanıklaştırır.", "en": "Blurs the picture in fast turns." } },
+        { "name": "Transparent Goalposts", "fps": "On", "balanced": "On", "quality": "On",
+          "why": { "tr": "Kale direklerinin arkasını görmeni sağlar; oyuna yardım eder.", "en": "Lets you see through the goalposts; helps gameplay." } }
+      ]
+    },
+    {
+      "gameId": "rust",
+      "confidence": "medium",
+      "menuPath": "Options → Graphics / Image Effects",
+      "note": {
+        "tr": "Easy Anti-Cheat kullanır. Facepunch, Ocak 2025'ten beri ReShade'i engelliyor; kullanma. Oyunu yalnızca Steam'den başlat (RustClient.exe'yi doğrudan açmak anti-cheat'i atlar ve yalnızca korumasız sunucularda çalışır).",
+        "en": "Uses Easy Anti-Cheat. Facepunch has blocked ReShade since January 2025; do not use it. Start the game from Steam only (opening RustClient.exe directly skips the anti-cheat and only works on unsecured servers)."
+      },
+      "settings": [
+        { "name": "Max Framerate", "fps": { "tr": "Sınırsız ya da {hz} üstü", "en": "Unlimited or above {hz}" }, "balanced": "{hz}", "quality": "{hz}",
+          "why": { "tr": "Ekranın {hz} Hz. Sınır koymak ısıyı düşürür.", "en": "Your screen runs at {hz} Hz. A limit lowers heat." } },
+        { "name": "VSync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": "Render Scale", "fps": "1.0", "balanced": "1.0", "quality": "1.0",
+          "why": { "tr": "1.0'ın altı görüntüyü bulanıklaştırır; FPS için DLSS'i kullan.", "en": "Below 1.0 blurs the picture; use DLSS for FPS instead." } },
+        { "name": "NVIDIA DLSS", "fps": "Quality", "balanced": "Quality", "quality": { "tr": "Kapalı (ya da DLAA)", "en": "Off (or DLAA)" },
+          "why": { "tr": "Yalnızca NVIDIA RTX kartlarda; az görüntü kaybıyla çok FPS.", "en": "NVIDIA RTX cards only; lots of FPS for little loss in sharpness." } },
+        { "name": "NVIDIA Reflex Mode", "fps": "On", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.", "en": "NVIDIA cards only. Lowers input lag." } },
+        { "name": "Draw Distance", "fps": "1500", "balanced": "2000", "quality": "2500",
+          "entry": { "balanced": "1500" },
+          "why": { "tr": "Uzağı görmek Rust'ta önemlidir ama işlemciyi ve ekran kartını yorar.", "en": "Seeing far matters in Rust but loads the processor and graphics card." } },
+        { "name": "Shadow Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Gölgeler; ağır bir ayardır.", "en": "Shadows; a heavy setting." } },
+        { "name": "Max Shadow Lights", "fps": "1", "balanced": "1", "quality": "3",
+          "why": { "tr": "Gölge yapan ışık sayısı; her biri FPS götürür.", "en": "How many lights cast shadows; each one costs FPS." } },
+        { "name": "Water Quality", "fps": "0", "balanced": "0", "quality": "2",
+          "why": { "tr": "Su görüntüsü; görsel bir ayardır.", "en": "Water look; purely visual." } },
+        { "name": "Water Reflections", "fps": "0", "balanced": "0", "quality": "2",
+          "why": { "tr": "Su yansımaları; FPS götürür.", "en": "Water reflections; cost FPS." } },
+        { "name": "Texture Quality", "fps": "Half Resolution", "balanced": "Full Resolution", "quality": "Full Resolution",
+          "entry": { "fps": "Quarter Resolution", "balanced": "Half Resolution" },
+          "why": { "tr": "Ekran kartı belleğine (VRAM) göre seç; yetmezse takılma olur.", "en": "Pick it by your video memory (VRAM); too high causes stutter." } },
+        { "name": "Object Quality", "fps": "100", "balanced": "150", "quality": "200",
+          "why": { "tr": "Uzaktaki objelerin detayı.", "en": "Detail of distant objects." } },
+        { "name": "Tree Quality", "fps": "100", "balanced": "150", "quality": "200",
+          "why": { "tr": "Ağaç detayı; ormanlarda çok FPS götürür.", "en": "Tree detail; costs a lot of FPS in forests." } },
+        { "name": "Grass Quality", "fps": "0", "balanced": "0", "quality": "100",
+          "why": { "tr": "Çimen; görüşü kapatabilir ve FPS götürür.", "en": "Grass; can block your view and costs FPS." } },
+        { "name": "Ambient Occlusion", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Görsel derinlik (Image Effects); FPS götürür.", "en": "Visual depth (Image Effects); costs FPS." } },
+        { "name": "Depth of Field / Lens Dirt / Motion Blur / Vignetting", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Görüntüyü bulanıklaştıran ya da karartan efektler; oyuncuya faydası yok.", "en": "Effects that blur or darken the picture; no benefit to the player." } }
+      ]
+    },
+    {
+      "gameId": "tarkov",
+      "confidence": "medium",
+      "menuPath": "Settings → Graphics",
+      "note": {
+        "tr": "Ayar adları 2024 tarihli bir rehberden; 1.0 sürümünde değişmiş olabilir. BattlEye: BSG, DWM_lut gibi parlaklık filtrelerini engelledi ve benzerleri için ban uyarısı yaptı. ReShade, NVIDIA filtreleri, parlaklık araçları ve ayar dosyası değişikliğinden uzak dur. 32 GB'den az RAM'de dokuları Medium tut.",
+        "en": "Setting names from a 2024 guide; they may have changed in version 1.0. BattlEye: BSG blocked brightness filters such as DWM_lut and warned of bans for similar tools. Stay away from ReShade, NVIDIA filters, brightness tools and config file edits. With less than 32 GB of RAM keep textures at Medium."
+      },
+      "settings": [
+        { "name": "Texture quality", "fps": "Medium", "balanced": "Medium", "quality": "High",
+          "entry": { "fps": "Low" },
+          "why": { "tr": "Tarkov çok bellek (RAM ve VRAM) kullanır; yüksek doku takılma yapabilir.", "en": "Tarkov uses a lot of memory (RAM and VRAM); high textures can cause stutter." } },
+        { "name": "Shadows quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Gölgeler; ağır bir ayardır.", "en": "Shadows; a heavy setting." } },
+        { "name": "Object LOD quality", "fps": "2", "balanced": "2.5", "quality": "4",
+          "why": { "tr": "Uzaktaki modellerin detayı; işlemciyi yorar.", "en": "Detail of distant models; loads the processor." } },
+        { "name": "Overall visibility", "fps": "1000", "balanced": "1500", "quality": "2000",
+          "why": { "tr": "Görüş mesafesi; açık haritalarda yüksek tut (keskin nişancı), işlemciyi yorar.", "en": "View distance; keep it high on open maps (snipers), loads the processor." } },
+        { "name": "Anti-aliasing", "fps": "TAA", "balanced": "TAA", "quality": "TAA",
+          "why": { "tr": "Kapalıyken kenarlar titrer; TAA iyi bir denge.", "en": "Edges shimmer with it off; TAA is a good balance." } },
+        { "name": "Resampling", "fps": "1x off", "balanced": "1x off", "quality": "1x off",
+          "why": { "tr": "Çözünürlüğü değiştirir; kapalı tut, FPS için DLSS/FSR kullan.", "en": "Changes the resolution; keep it off and use DLSS/FSR for FPS." } },
+        { "name": "NVIDIA DLSS / AMD FSR", "fps": "Balanced", "balanced": "Quality", "quality": { "tr": "Kapalı", "en": "Off" },
+          "why": { "tr": "Ölçekleme: az görüntü kaybıyla çok FPS. NVIDIA RTX kartta DLSS, diğerlerinde FSR.", "en": "Upscaling: lots of FPS for little loss in sharpness. DLSS on NVIDIA RTX cards, FSR on others." } },
+        { "name": "HBAO", "fps": "Off", "balanced": "Off", "quality": "Low",
+          "why": { "tr": "Görsel derinlik; FPS götürür.", "en": "Visual depth; costs FPS." } },
+        { "name": "SSR", "fps": "Off", "balanced": "Off", "quality": "Low",
+          "why": { "tr": "Yansımalar; oynanışa katkısı yoktur.", "en": "Reflections; no gameplay benefit." } },
+        { "name": "NVIDIA Reflex Low Latency", "fps": "On + boost", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.", "en": "NVIDIA cards only. Lowers input lag." } },
+        { "name": "Grass shadows", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Çimen gölgeleri; görsel bir ayardır.", "en": "Grass shadows; purely visual." } },
+        { "name": "Z-Blur / Chrom. aberrations / Noise", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Görüntüyü bozan efektler; oyuncuya faydası yok.", "en": "Effects that degrade the picture; no benefit to the player." } },
+        { "name": "VSync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } }
+      ]
+    },
+    {
+      "gameId": "thefinals",
+      "confidence": "medium",
+      "menuPath": "Settings → Video",
+      "note": {
+        "tr": "Ayar adları ProSettings'ten; menü yolu doğrulanmadı. Embark, NVIDIA Profile Inspector gibi araçları sistem bütünlüğü ihlali olarak işaretliyor: dış araç kullanma.",
+        "en": "Setting names from ProSettings; the menu path is not confirmed. Embark flags tools such as NVIDIA Profile Inspector as a system integrity violation: do not use outside tools."
+      },
+      "settings": [
+        { "name": "V-Sync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": "NVIDIA Reflex", "fps": "On + Boost", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.", "en": "NVIDIA cards only. Lowers input lag." } },
+        { "name": "Resolution Scaling Method", "fps": { "tr": "DLSS (RTX kart) ya da FSR", "en": "DLSS (RTX card) or FSR" }, "balanced": { "tr": "DLSS (RTX kart) ya da FSR", "en": "DLSS (RTX card) or FSR" }, "quality": { "tr": "TAAU ya da DLAA", "en": "TAAU or DLAA" },
+          "why": { "tr": "Ölçekleme yöntemi; DLSS/FSR'nin Quality modu az kayıpla FPS kazandırır.", "en": "The upscaler; DLSS/FSR Quality mode gains FPS for little loss." } },
+        { "name": "NVIDIA RTX Global Illumination", "fps": "Static", "balanced": "Static", "quality": "Dynamic",
+          "entry": { "quality": "Static" },
+          "why": { "tr": "Dynamic çok ağırdır; yalnızca güçlü kartlarda.", "en": "Dynamic is very heavy; only for strong cards." } },
+        { "name": "View Distance", "fps": "Medium", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Uzaktaki detay.", "en": "Far-away detail." } },
+        { "name": "Anti-Aliasing", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Kenar yumuşatma.", "en": "Anti-aliasing." } },
+        { "name": "Shadows", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Gölgeler; Medium rakibi fark etmeye yardım eder.", "en": "Shadows; Medium helps you spot enemies." } },
+        { "name": "Post-Processing", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Renk ve ışık efektleri; düşükken görüntü daha net.", "en": "Color and light effects; the picture is clearer on low." } },
+        { "name": "Texture", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "high": { "fps": "Medium" },
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler.", "en": "Little FPS effect as long as video memory (VRAM) is enough." } },
+        { "name": "Effects", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Patlama ve yıkım efektleri; düşük ayar ekranı sadeleştirir.", "en": "Explosion and destruction effects; low keeps the screen clean." } },
+        { "name": "Foliage", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Bitki örtüsü; görsel bir ayardır.", "en": "Foliage; purely visual." } },
+        { "name": "Global Illumination Resolution", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Dolaylı ışığın çözünürlüğü; ağırdır.", "en": "Resolution of bounced light; heavy." } },
+        { "name": "Motion Blur / Lens Distortion", "fps": "Disabled", "balanced": "Disabled", "quality": "Disabled",
+          "why": { "tr": "Görüntüyü bozan efektler.", "en": "Effects that distort the picture." } }
+      ]
+    },
+    {
+      "gameId": "bf6",
+      "confidence": "medium",
+      "menuPath": "Settings → Graphics",
+      "note": {
+        "tr": "EA Javelin anti-cheat'i Secure Boot ve TPM 2.0 ister; oynanışı etkileyen araçları (ReShade, görüntüyü değiştiren overlay'ler, tuş yeniden atayıcılar) işaretler. Ayarları 'Graphics Quality: Custom' yapıp tek tek seç.",
+        "en": "EA Javelin anti-cheat needs Secure Boot and TPM 2.0; it flags tools that change gameplay (ReShade, overlays that alter the picture, input remappers). Set 'Graphics Quality: Custom' and pick each setting."
+      },
+      "settings": [
+        { "name": "Frame Rate Limiter", "fps": { "tr": "Sınırsız ya da {hz} üstü", "en": "Unlimited or above {hz}" }, "balanced": "{hz}", "quality": "{hz}",
+          "why": { "tr": "Ekranın {hz} Hz. Sınır koymak ısıyı düşürür, akıcılığı düzenler.", "en": "Your screen runs at {hz} Hz. A limit lowers heat and keeps frame times even." } },
+        { "name": "Nvidia Reflex Low Latency", "fps": "Enabled + Boost", "balanced": "Enabled", "quality": "Enabled",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.", "en": "NVIDIA cards only. Lowers input lag." } },
+        { "name": "Upscaling Quality", "fps": "Balanced", "balanced": "Quality", "quality": { "tr": "DLAA / Native", "en": "DLAA / Native" },
+          "entry": { "fps": "Performance", "balanced": "Balanced" },
+          "why": { "tr": "Upscaling Technique'te NVIDIA RTX kartta DLSS, diğerlerinde FSR seç; sonra kaliteyi buradan ayarla.", "en": "Pick DLSS (NVIDIA RTX) or FSR (others) in Upscaling Technique, then set the quality here." } },
+        { "name": "Nvidia Frame Generation", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Ek kare üretir ama gecikme ekler.", "en": "Adds generated frames but also input lag." } },
+        { "name": "Texture Quality", "fps": "High", "balanced": "High", "quality": "Ultra",
+          "entry": { "fps": "Low", "balanced": "Medium" },
+          "why": { "tr": "Ekran kartı belleği (VRAM) yetiyorsa FPS'i az etkiler; 8 GB altı kartta Medium.", "en": "Little FPS effect as long as video memory (VRAM) is enough; Medium on cards under 8 GB." } },
+        { "name": "Mesh Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Model detayı.", "en": "Model detail." } },
+        { "name": "Terrain Quality", "fps": "Medium", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Zemin detayı.", "en": "Ground detail." } },
+        { "name": "Undergrowth Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Çalılık; EA'nın da FPS için düşürülmesini önerdiği ayarlardan.", "en": "Undergrowth; one of the settings EA itself suggests lowering for FPS." } },
+        { "name": "Effects Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Patlama ve duman efektleri; EA'ya göre FPS için düşürülebilir.", "en": "Explosion and smoke effects; EA says these can be lowered for FPS." } },
+        { "name": "Volumetric Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Sis ve ışık hüzmeleri; görüşü azaltabilir.", "en": "Fog and light shafts; can reduce visibility." } },
+        { "name": "Lighting Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Işık detayı; EA'ya göre FPS için düşürülebilir.", "en": "Lighting detail; EA says it can be lowered for FPS." } },
+        { "name": "Local Light & Shadow Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Lamba ışıkları ve gölgeleri.", "en": "Lamp lights and their shadows." } },
+        { "name": "Sun Shadow Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Güneş gölgeleri; ağır bir ayardır.", "en": "Sun shadows; a heavy setting." } },
+        { "name": "Reflection Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Yansımalar.", "en": "Reflections." } },
+        { "name": "Screen Space Reflections", "fps": "Off", "balanced": "Off", "quality": "On",
+          "why": { "tr": "Ek yansımalar; oynanışa katkısı yoktur.", "en": "Extra reflections; no gameplay benefit." } },
+        { "name": "Post Process Quality", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Renk ve ışık efektleri.", "en": "Color and light effects." } },
+        { "name": "Screen Space AO & GI", "fps": "Off", "balanced": "Off", "quality": "GTAO",
+          "why": { "tr": "Görsel derinlik; FPS götürür.", "en": "Visual depth; costs FPS." } },
+        { "name": "High Fidelity Objects Amount", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Yüksek detaylı obje sayısı.", "en": "How many objects get full detail." } },
+        { "name": "World Motion Blur / Weapon Motion Blur", "fps": "0", "balanced": "0", "quality": "0",
+          "why": { "tr": "Dönerken görüntüyü bulanıklaştırır.", "en": "Blurs the picture when you turn." } },
+        { "name": "Chromatic Aberration / Film Grain / Vignette", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Görüntüyü bozan efektler; oyuncuya faydası yok.", "en": "Effects that degrade the picture; no benefit to the player." } }
+      ]
+    },
+    {
+      "gameId": "arcraiders",
+      "confidence": "medium",
+      "menuPath": "Settings → Video",
+      "note": {
+        "tr": "Ayar adları rehberlerden (Corsair, PCGamesN); menü yolu doğrulanmadı. FPS sınırı varsayılan olarak 60'tır, değiştir. Embark dış yazılımların ihlal sayılabileceğini söylüyor; NVIDIA oyun filtreleri bu oyunda kapalıdır, ReShade/Freestyle kullanma.",
+        "en": "Setting names from guides (Corsair, PCGamesN); the menu path is not confirmed. The FPS limit is 60 by default, change it. Embark says outside software can count as a violation; NVIDIA game filters are disabled for this game, do not use ReShade/Freestyle."
+      },
+      "settings": [
+        { "name": "Frame Rate Limit", "fps": { "tr": "Sınırsız ya da {hz} üstü", "en": "Unlimited or above {hz}" }, "balanced": "{hz}", "quality": "{hz}",
+          "why": { "tr": "Varsayılan 60'tır; ekranın {hz} Hz değerine çıkar.", "en": "60 by default; raise it to your screen's {hz} Hz." } },
+        { "name": "Nvidia Reflex Low Latency", "fps": "On + Boost", "balanced": "On", "quality": "On",
+          "why": { "tr": "Yalnızca NVIDIA kartlarda. Gecikmeyi azaltır.", "en": "NVIDIA cards only. Lowers input lag." } },
+        { "name": "VSync", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Gecikme ekler.", "en": "Adds input lag." } },
+        { "name": "Resolution Scaling Method", "fps": { "tr": "DLSS / FSR / XeSS (Balanced)", "en": "DLSS / FSR / XeSS (Balanced)" }, "balanced": { "tr": "DLSS / FSR / XeSS (Quality)", "en": "DLSS / FSR / XeSS (Quality)" }, "quality": { "tr": "DLAA ya da TAAU", "en": "DLAA or TAAU" },
+          "why": { "tr": "NVIDIA RTX kartta DLSS, AMD'de FSR, Intel'de XeSS.", "en": "DLSS on NVIDIA RTX cards, FSR on AMD, XeSS on Intel." } },
+        { "name": "NVIDIA DLSS Frame Generation", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Ek kare üretir ama gecikme ekler.", "en": "Adds generated frames but also input lag." } },
+        { "name": "NVIDIA RTX Global Illumination", "fps": "Static", "balanced": "Static", "quality": "Dynamic",
+          "entry": { "quality": "Static" },
+          "why": { "tr": "Dynamic çok ağırdır; yalnızca güçlü kartlarda.", "en": "Dynamic is very heavy; only for strong cards." } },
+        { "name": "View Distance", "fps": "High", "balanced": "High", "quality": "Epic",
+          "entry": { "fps": "Medium" },
+          "why": { "tr": "Uzaktaki düşmanları görmek önemli; rehberler FPS modunda bile High öneriyor.", "en": "Seeing distant enemies matters; guides suggest High even for FPS." } },
+        { "name": "Anti-Aliasing", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Kenar yumuşatma.", "en": "Anti-aliasing." } },
+        { "name": "Shadows", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Gölgeler; ağır bir ayardır.", "en": "Shadows; a heavy setting." } },
+        { "name": "Post-Processing", "fps": "Low", "balanced": "Low", "quality": "High",
+          "why": { "tr": "Renk ve ışık efektleri; düşükken görüntü daha net.", "en": "Color and light effects; the picture is clearer on low." } },
+        { "name": "Texture", "fps": "Medium", "balanced": "High", "quality": "Epic",
+          "entry": { "fps": "Low", "balanced": "Medium" },
+          "why": { "tr": "Ekran kartı belleğine göre: 6 GB altı Low, 6 GB Medium, 8 GB ve üstü High.", "en": "By video memory: Low under 6 GB, Medium at 6 GB, High at 8 GB or more." } },
+        { "name": "Effects", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Patlama ve duman efektleri.", "en": "Explosion and smoke effects." } },
+        { "name": "Reflections", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Yansımalar; oynanışa katkısı yoktur.", "en": "Reflections; no gameplay benefit." } },
+        { "name": "Foliage", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Bitki örtüsü.", "en": "Foliage." } },
+        { "name": "Global Illumination Resolution", "fps": "Low", "balanced": "Medium", "quality": "High",
+          "why": { "tr": "Dolaylı ışığın çözünürlüğü; ağırdır.", "en": "Resolution of bounced light; heavy." } },
+        { "name": "Motion Blur", "fps": "Off", "balanced": "Off", "quality": "Off",
+          "why": { "tr": "Dönerken görüntüyü bulanıklaştırır.", "en": "Blurs the picture when you turn." } }
       ]
     }
   ]

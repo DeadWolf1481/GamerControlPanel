@@ -500,6 +500,101 @@ public class GraphicsSettingsTests
     }
 
     [Fact]
+    public void The_users_own_values_and_settings_survive_a_save_and_reset()
+    {
+        using var temp = new TempFolder();
+        var path = temp.File("p.json");
+        var profile = new GameProfile { Id = "mygame", Name = "My game", GameId = "mygame" };
+        var changes = 0;
+        profile.Graphics.PropertyChanged += (_, _) => changes++;
+
+        profile.Graphics.SetMyValue("Shadows", "  Medium ");
+        var own = profile.Graphics.AddOwnSetting()!;
+        profile.Graphics.UpdateOwnSetting(own, "Crowd density", "Low");
+        Assert.Equal(3, changes); // each change asks the profile to be saved
+
+        JsonFile.Save(path, profile);
+        var loaded = JsonFile.LoadOrCreate(path, () => new GameProfile());
+        loaded.Normalize("My game");
+        Assert.Equal("Medium", loaded.Graphics.MyValue("Shadows"));
+        Assert.Equal("Crowd density", Assert.Single(loaded.Graphics.OwnSettings).Name);
+
+        loaded.Graphics.ResetToDefaults(); // the user's own text stays
+        Assert.Equal("Medium", loaded.Graphics.MyValue("Shadows"));
+        Assert.Single(loaded.Graphics.OwnSettings);
+    }
+
+    [Fact]
+    public void An_empty_value_removes_it_and_unchanged_values_do_not_resave()
+    {
+        var settings = new GraphicsSettings();
+        var changes = 0;
+        settings.PropertyChanged += (_, _) => changes++;
+
+        settings.SetMyValue("Textures", "High");
+        settings.SetMyValue("Textures", "High");
+        settings.SetMyValue("Textures", "   ");
+        settings.SetMyValue("Unknown", "");
+        settings.SetMyValue("", "Value");
+
+        Assert.Null(settings.MyValue("Textures"));
+        Assert.Equal(2, changes);
+    }
+
+    [Fact]
+    public void Own_values_and_settings_are_limited()
+    {
+        var settings = new GraphicsSettings();
+        settings.SetMyValue("Shadows", new string('x', 500) + "\nline");
+        Assert.Equal(GraphicsSettings.MaxTextLength, settings.MyValue("Shadows")!.Length);
+
+        for (var i = 0; i < GraphicsSettings.MaxMyValues + 5; i++)
+        {
+            settings.SetMyValue($"Setting {i}", "On");
+        }
+
+        Assert.Equal(GraphicsSettings.MaxMyValues, settings.MyValues.Count);
+
+        for (var i = 0; i < GraphicsSettings.MaxOwnSettings; i++)
+        {
+            Assert.NotNull(settings.AddOwnSetting());
+        }
+
+        Assert.Null(settings.AddOwnSetting());
+        settings.RemoveOwnSetting(settings.OwnSettings[0]);
+        Assert.NotNull(settings.AddOwnSetting());
+    }
+
+    [Fact]
+    public void Loading_drops_empty_and_broken_entries()
+    {
+        var settings = new GraphicsSettings
+        {
+            MyValues = new Dictionary<string, string> { ["Shadows"] = "Low", ["Bloom"] = " ", [" "] = "On" },
+            OwnSettings = [new OwnGraphicsSetting { Name = "", Value = "" }, null!, new OwnGraphicsSetting { Name = "Fog", Value = "" }],
+        };
+        settings.Normalize();
+        Assert.Equal(["Shadows"], settings.MyValues.Keys);
+        Assert.Equal("Fog", Assert.Single(settings.OwnSettings).Name);
+
+        var missing = new GraphicsSettings { MyValues = null!, OwnSettings = null! };
+        missing.Normalize();
+        Assert.Empty(missing.MyValues);
+        Assert.Empty(missing.OwnSettings);
+    }
+
+    [Fact]
+    public void Advice_rows_have_a_key_that_is_the_same_in_every_language()
+    {
+        var guide = GraphicsGuideTests.LoadShipped().General!;
+        var tr = GraphicsAdvisor.Recommend(guide, GraphicsPreset.Balanced, HardwareTier.Mid, "tr");
+        var en = GraphicsAdvisor.Recommend(guide, GraphicsPreset.Balanced, HardwareTier.Mid, "en");
+        Assert.Equal(en.Select(r => r.Key), tr.Select(r => r.Key));
+        Assert.Equal(en.Select(r => r.Name), en.Select(r => r.Key));
+        Assert.Contains(tr, r => r.Name != r.Key); // Turkish names differ, keys do not
+    }
+
+    [Fact]
     public void The_chosen_pc_level_is_saved_and_checked()
     {
         using var temp = new TempFolder();

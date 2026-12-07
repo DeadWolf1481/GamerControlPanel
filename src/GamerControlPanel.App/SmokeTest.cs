@@ -93,6 +93,8 @@ internal static class SmokeTest
             vm.Profiles.Selected = vm.Profiles.DefaultProfile;
 
             await CheckGraphicsAsync(host, window, outputDirectory);
+            await CheckPlayStatsAsync(host, window, outputDirectory);
+            await CheckPerformanceTestAsync(host, window, outputDirectory);
 
             // Best Mode: turn it on and off once with the default options (power mode, Game Mode).
             // Everything it changes is put back by "off".
@@ -271,6 +273,75 @@ internal static class SmokeTest
         }
     }
 
+    /// <summary>Performance Test page: runs the self-test (about 20 s) and writes perf.txt.</summary>
+    private static async Task CheckPerformanceTestAsync(AppHost host, Window window, string outputDirectory)
+    {
+        var vm = host.MainViewModel;
+        var page = (PerformanceTestViewModel)vm.NavItems.First(n => n.Page is PerformanceTestViewModel).Page;
+        vm.SelectedNav = vm.NavItems.First(n => n.Page == page);
+        var start = DateTimeOffset.Now.AddHours(-2);
+        host.Stats.Store.Add(new Core.Stats.SessionRecord
+        {
+            GameId = "cs2", GameName = "Counter-Strike 2", Start = start, End = start.AddMinutes(64),
+            OpenSeconds = 64 * 60, ForegroundSeconds = 60 * 60, AppCpuPercent = 0.031, AppMemoryBytes = 88L * 1024 * 1024,
+        });
+        page.OnShown();
+        await page.RunCommand.ExecuteAsync(null);
+        await Capture(window, outputDirectory, "perftest");
+        var lines = page.Results.Select(r => $"{r.Name}: {r.CpuText}, {r.RamText}, {r.VerdictText}").ToList();
+        lines.Add(page.SummaryText);
+        lines.Add($"last game: {page.LastSessionTitle}: {page.LastSessionCpu}, {page.LastSessionRam}, {page.LastSessionVerdict}");
+        await File.WriteAllLinesAsync(Path.Combine(outputDirectory, "perf.txt"), lines);
+        var finished = page.Results.Count == 3 && page.HasSummary && page.HasLastSession;
+        host.Stats.Store.Clear();
+        if (!finished)
+        {
+            throw new InvalidOperationException("The performance self-test did not finish.");
+        }
+    }
+
+    /// <summary>Play history card: two recorded sessions, shown in both languages, then cleared.</summary>
+    private static async Task CheckPlayStatsAsync(AppHost host, Window window, string outputDirectory)
+    {
+        var vm = host.MainViewModel;
+        var store = host.Stats.Store;
+        var originalLanguage = Localizer.Instance.CurrentLanguage;
+        var now = DateTimeOffset.Now;
+        Core.Stats.SessionRecord Record(string id, string name, DateTimeOffset start, TimeSpan open, TimeSpan front, float? gpu, float? cpu, double? fps) => new()
+        {
+            GameId = id, GameName = name, Start = start, End = start + open,
+            OpenSeconds = open.TotalSeconds, ForegroundSeconds = front.TotalSeconds,
+            MaxGpuTemperature = gpu, MaxCpuTemperature = cpu, AverageFps = fps, LowFps = fps * 0.7,
+            AppCpuPercent = 0.04, AppMemoryBytes = 92L * 1024 * 1024, Preset = "Balanced",
+        };
+
+        store.Add(Record("cs2", "Counter-Strike 2", now.AddDays(-2), TimeSpan.FromMinutes(95), TimeSpan.FromMinutes(88), 71f, null, null));
+        store.Add(Record("valorant", "VALORANT", now.AddHours(-3), TimeSpan.FromMinutes(83), TimeSpan.FromMinutes(76), 74.4f, 81f, 212.6));
+        vm.SelectedNav = vm.NavItems[0];
+        vm.Dashboard.PlayStats.Refresh();
+        if (vm.Dashboard.PlayStats.LastGpuTemp.StartsWith("74", StringComparison.Ordinal) is false || !vm.Dashboard.PlayStats.HasHistory)
+        {
+            throw new InvalidOperationException("The play history card does not show the last session.");
+        }
+
+        foreach (var language in new[] { "tr", "en" })
+        {
+            Localizer.Instance.SetLanguage(language);
+            vm.Dashboard.PlayStats.Refresh();
+            await Capture(window, outputDirectory, $"dashboard-stats-{language}");
+        }
+
+        Localizer.Instance.SetLanguage(originalLanguage);
+
+        await File.WriteAllTextAsync(Path.Combine(outputDirectory, "stats.txt"),
+            $"last: {vm.Dashboard.PlayStats.LastTitle}; open {vm.Dashboard.PlayStats.LastOpen}; front {vm.Dashboard.PlayStats.LastInFront}; gpu {vm.Dashboard.PlayStats.LastGpuTemp}; fps {vm.Dashboard.PlayStats.LastFps}; today {vm.Dashboard.PlayStats.TodayText}; week {vm.Dashboard.PlayStats.WeekText}");
+        store.Clear();
+        if (vm.Dashboard.PlayStats.HasHistory)
+        {
+            throw new InvalidOperationException("The play history was not cleared.");
+        }
+    }
+
     /// <summary>
     /// Graphics tips: the detected PC, advice for games with their own guide (high and medium
     /// confidence) and for one without (general tips), every preference, notes, and a
@@ -358,8 +429,49 @@ internal static class SmokeTest
         graphics.TierOverride = null;
         graphics.Preset = Core.Models.GraphicsPreset.Balanced;
         graphics.Notes = "";
+
+        // A game the user added: general tips, their own values and settings, the last session in the notes.
         if (custom is not null)
         {
+            graphics.SelectGame(custom.Id);
+            var first = graphics.Rows[0];
+            first.MyValue = "Smoke value";
+            graphics.AddOwnSettingCommand.Execute(null);
+            graphics.OwnSettings[^1].Name = "Smoke setting";
+            graphics.OwnSettings[^1].Value = "Ultra";
+            var stored = vm.Profiles.FindForGame(custom.Id)?.Graphics;
+            if (stored?.MyValue(first.Key) != "Smoke value" || stored.OwnSettings.LastOrDefault()?.Name != "Smoke setting")
+            {
+                problems.Add("own values or settings were not stored in the profile");
+            }
+
+            var start = DateTimeOffset.Now.AddHours(-1);
+            host.Stats.Store.Add(new Core.Stats.SessionRecord
+            {
+                GameId = custom.Id, GameName = custom.Name, Start = start, End = start.AddMinutes(42),
+                OpenSeconds = 42 * 60, ForegroundSeconds = 40 * 60, AverageFps = 118.4, LowFps = 91, MaxGpuTemperature = 69f, Preset = "Balanced",
+            });
+            graphics.OnShown();
+            graphics.AddSessionToNotesCommand.Execute(null);
+            report.AppendLine($"session note: {graphics.Notes}");
+            if (!graphics.HasLastSession || !graphics.Notes.Contains("118", StringComparison.Ordinal))
+            {
+                problems.Add("the last session was not added to the notes");
+            }
+
+            if (FindChild<System.Windows.Controls.ScrollViewer>(window) is { } scroller)
+            {
+                for (var part = 0; part <= 3; part++)
+                {
+                    scroller.ScrollToVerticalOffset(part * scroller.ViewportHeight * 0.85);
+                    await Capture(window, outputDirectory, $"graphics-custom-part{part}");
+                }
+
+                scroller.ScrollToTop();
+            }
+
+            host.Stats.Store.Clear();
+            graphics.Notes = "";
             host.Games.RemoveCustom(custom.Id);
         }
 
