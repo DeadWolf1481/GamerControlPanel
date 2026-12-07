@@ -9,7 +9,24 @@ back to Windows (about 3 MB in Task Manager while in the tray). Its window is dr
 not the GPU: it never shares the graphics card with your game (and uses ~45 MB instead of ~190 MB
 while open).
 
-> Status: **stage 2 of 8** (profiles, tray, TR/EN UI, game list and detection). See the roadmap.
+> Status: **stage 3 of 8** (profiles, tray, TR/EN UI, game detection, display adjustments).
+> See the roadmap.
+
+## Display adjustments
+
+- **Brightness, contrast, gamma, night mode:** the display's gamma ramp (a lookup table the GPU
+  applies on the way to the monitor). No FPS cost, nothing touches the game, works in every
+  mode. Applied on top of the display's own calibration. If Windows refuses a strong curve, the
+  strongest accepted version is used and the UI says so. Does not work while HDR is on.
+- **Saturation and color-blindness filters:** a full-screen color matrix through the Windows
+  Magnification API (like Windows' own color filters). Visible in borderless/windowed games,
+  not in exclusive fullscreen. Filters use daltonization (Machado et al. 2009 simulation +
+  Fidaner et al. error shift).
+- The game's profile is applied when it starts and the desktop profile when it closes. While
+  editing a profile's Display tab, the change is previewed live.
+- **Ctrl+Alt+F9** (changeable in Settings) turns everything off and on, also in games.
+- The original gamma ramp is saved in the restore journal before any change; after a crash or
+  power loss, the next start puts the screen back.
 
 ## Safety principles
 
@@ -96,8 +113,9 @@ that still needs confirming on a real install. To update the list without a new 
 `games.json` in a `Data` folder next to `GamerControlPanel.exe`. Users add their own games on the
 Games page (stored in `%APPDATA%\GamerControlPanel\custom-games.json`).
 
-`dotnet test` skips the real-desktop detection test; run it with `$env:GCP_INTEGRATION=1`
-(it opens Character Map for a moment).
+`dotnet test` skips the tests that touch the real desktop; run them with
+`$env:GCP_INTEGRATION=1` (they open Character Map for a moment and change the screen gamma and
+colors for half a second, then restore them).
 
 ## Adding a language
 
@@ -112,7 +130,7 @@ in a `Languages` folder next to `GamerControlPanel.exe`; it is loaded on start.
 
 1. ✅ Skeleton and profile system
 2. ✅ Game list and detection (built-in list + custom games)
-3. Brightness / gamma / color filters
+3. ✅ Brightness / gamma / color filters
 4. Crosshair overlay
 5. FPS and temperature overlay
 6. Game mode and FPS boost (safe, reversible)

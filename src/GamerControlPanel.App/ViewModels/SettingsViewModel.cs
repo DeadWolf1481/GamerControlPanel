@@ -16,10 +16,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly SettingsService _settings;
     private readonly AppPaths _paths;
 
-    public SettingsViewModel(SettingsService settings, AppPaths paths)
+    public SettingsViewModel(SettingsService settings, AppPaths paths, DisplayStateViewModel displayState)
     {
         _settings = settings;
         _paths = paths;
+        DisplayState = displayState;
 
         var languages = new List<OptionItem<string>> { new("", () => Localizer.Get("Settings.LanguageAuto")) };
         languages.AddRange(Localizer.Instance.Available.Select(l => new OptionItem<string>(l.Code, () => l.Name)));
@@ -29,6 +30,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     public AppSettings Settings => _settings.Current;
+
+    /// <summary>Shows whether the display shortcut could be registered.</summary>
+    public DisplayStateViewModel DisplayState { get; }
 
     public IReadOnlyList<OptionItem<string>> Languages { get; }
 

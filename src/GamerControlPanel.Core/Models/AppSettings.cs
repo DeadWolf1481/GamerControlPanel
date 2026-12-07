@@ -24,5 +24,8 @@ public partial class AppSettings : ObservableObject
     /// <summary>Close the main window when a game starts, so nothing is drawn while playing.</summary>
     [ObservableProperty] private bool _closeWindowOnGameStart = true;
 
+    /// <summary>Global shortcut that turns display adjustments off and on again. Empty: none.</summary>
+    [ObservableProperty] private string _displayToggleHotkey = "Ctrl+Alt+F9";
+
     public void Normalize() => Language ??= "";
 }

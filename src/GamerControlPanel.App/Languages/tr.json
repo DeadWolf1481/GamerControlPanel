@@ -4,7 +4,6 @@
   "englishName": "Turkish",
   "strings": {
     "App.Title": "Oyuncu Kontrol Paneli",
-
     "Nav.Dashboard": "Panel",
     "Nav.Profiles": "Profiller",
     "Nav.Games": "Oyunlar",
@@ -12,18 +11,14 @@
     "Nav.Graphics": "Grafik Önerileri",
     "Nav.PerfTest": "Performans Testi",
     "Nav.Settings": "Ayarlar",
-
     "Load.Title": "Uygulama yükü",
     "Load.Cpu": "CPU",
     "Load.Ram": "RAM",
-
     "Format.Percent": "%{0}",
     "Format.Megabytes": "{0} MB",
     "Format.Pixels": "{0} px",
-
     "Placeholder.Title": "Yakında",
     "Placeholder.Message": "Bu bölüm yol haritasının {0}. aşamasında eklenecek.",
-
     "Dashboard.Title": "Panel",
     "Dashboard.Subtitle": "Genel durum. Oyun oynarken uygulama sistem tepsisinde bekler.",
     "Dashboard.ActiveProfile": "Aktif profil",
@@ -35,7 +30,6 @@
     "Dashboard.Admin": "Yönetici izni",
     "Dashboard.AdminYes": "Yönetici olarak çalışıyor.",
     "Dashboard.AdminNo": "Normal kullanıcı olarak çalışıyor (önerilen). Yönetici izni gereken özellikler, sen açtığında izin ister.",
-
     "Games.Title": "Oyunlar",
     "Games.Subtitle": "Desteklenen oyunlar otomatik algılanır ve her birinin kendi profili olur. Kendi oyunlarını da ekleyebilirsin.",
     "Games.AddTitle": "Kendi oyununu ekle",
@@ -64,7 +58,6 @@
     "Games.RemoveMessage": "\"{0}\" profiliyle birlikte listeden kaldırılsın mı? Profilin yedeği saklanır.",
     "Games.ExeFilter": "Oyun dosyası (*.exe)",
     "Games.Source": "Hazır listenin son gözden geçirilme tarihi: {0}. Kaynak için üzerine gel.",
-
     "Profiles.Title": "Profiller",
     "Profiles.Subtitle": "Her oyunun kendi profili olur. Varsayılan profil masaüstünde kullanılır.",
     "Profiles.New": "Yeni",
@@ -80,31 +73,24 @@
     "Profiles.Saving": "Kaydediliyor…",
     "Profiles.Saved": "Tüm değişiklikler kaydedildi",
     "Profiles.SaveFailed": "Kaydedilemedi. Günlük dosyasına bak.",
-    "Profiles.NotAppliedYet": "Ayarlar şimdi kaydedilir. Her biri, ilgili özellik eklendiğinde (3–7. aşamalar) etkin olur.",
-
     "Tab.Display": "Görüntü",
     "Tab.Crosshair": "Crosshair",
     "Tab.Overlay": "Overlay",
     "Tab.Boost": "Oyun Modu",
     "Tab.Graphics": "Grafik",
-
     "Editor.Reset": "Bu bölümü sıfırla",
-
     "Display.Enabled": "Bu profilde görüntü ayarlarını uygula",
-    "Display.Hint": "Parlaklık, kontrast, gamma ve gece modu ekranın gamma ramp'i ile uygulanır (FPS maliyeti yok). Doygunluk ve renk filtreleri tam ekran renk matrisi kullanır.",
     "Display.Brightness": "Parlaklık",
     "Display.Contrast": "Kontrast",
     "Display.Gamma": "Gamma",
     "Display.NightLight": "Gece modu (sıcak ton)",
     "Display.Saturation": "Doygunluk",
     "Display.ColorFilter": "Renk filtresi",
-
     "ColorFilter.None": "Yok",
     "ColorFilter.Protanopia": "Protanopi (kırmızı zayıflığı)",
     "ColorFilter.Deuteranopia": "Döteranopi (yeşil zayıflığı)",
     "ColorFilter.Tritanopia": "Tritanopi (mavi zayıflığı)",
     "ColorFilter.Grayscale": "Gri tonlama",
-
     "Crosshair.Enabled": "Crosshair'i göster",
     "Crosshair.Warning": "Bazı rekabetçi platformlar ve turnuvalar crosshair overlay'lerine izin vermez. Oynadığın oyunun ve platformun kurallarını kontrol et.",
     "Crosshair.Shape": "Şekil",
@@ -117,11 +103,9 @@
     "Crosshair.OffsetY": "Dikey kaydırma",
     "Crosshair.Outline": "Koyu kenarlık (daha kolay görünür)",
     "Crosshair.Preview": "Önizleme",
-
     "CrosshairShape.Cross": "Artı",
     "CrosshairShape.Dot": "Nokta",
     "CrosshairShape.Circle": "Daire",
-
     "Overlay.Enabled": "Performans overlay'ini göster",
     "Overlay.Hint": "1–2 saniyede bir güncellenir, yalnızca bir değer değişince yeniden çizilir. Kenarlıksız veya pencere modundaki oyunlarda çalışır.",
     "Overlay.Position": "Konum",
@@ -135,12 +119,10 @@
     "Overlay.GpuTemp": "GPU sıcaklığı",
     "Overlay.GpuLoad": "GPU kullanımı",
     "Overlay.AppLoad": "Uygulama yükü (bu uygulamanın CPU/RAM'i)",
-
     "OverlayPosition.TopLeft": "Sol üst",
     "OverlayPosition.TopRight": "Sağ üst",
     "OverlayPosition.BottomLeft": "Sol alt",
     "OverlayPosition.BottomRight": "Sağ alt",
-
     "Boost.Enabled": "Bu oyun açılınca En İyi Mod'u otomatik uygula",
     "Boost.Hint": "Her değişiklik yapılmadan önce kaydedilir ve oyun kapanınca geri alınır.",
     "Boost.PowerPlan": "Güç planını Yüksek performansa al",
@@ -153,17 +135,13 @@
     "Boost.RaisePriority": "Oyunun önceliğini yükselt (anti-cheat'li oyunlarda asla)",
     "Boost.PriorityLevel": "Öncelik seviyesi",
     "Boost.AntiCheatNote": "Ban güvenliği: Uygulama hiçbir oyuna kod enjekte etmez, hook kullanmaz, belleğine yazmaz. Anti-cheat korumalı oyunların sürecine erişmez ve dosyalarına dokunmaz.",
-
     "GamePriority.AboveNormal": "Normalin üstü (önerilen)",
     "GamePriority.High": "Yüksek",
-
     "Graphics.Preset": "Tercih edilen preset",
     "Graphics.Hint": "Oyuna özel öneriler 7. aşamada eklenecek.",
-
     "GraphicsPreset.FpsFirst": "FPS öncelikli",
     "GraphicsPreset.Balanced": "Dengeli",
     "GraphicsPreset.QualityFirst": "Kalite öncelikli",
-
     "Settings.Title": "Ayarlar",
     "Settings.Subtitle": "Dil, başlangıç ve arka plan davranışı.",
     "Settings.General": "Genel",
@@ -184,17 +162,29 @@
     "Settings.About": "Hakkında",
     "Settings.Version": "Sürüm",
     "Settings.SafetyNote": "Kod enjeksiyonu, hook, makro veya tuş otomasyonu yok. Overlay'ler ayrı pencerelerdir.",
-
     "Tray.Open": "Aç",
     "Tray.Exit": "Çıkış",
     "Tray.HintTitle": "Arka planda çalışıyor",
     "Tray.HintText": "Oyuncu Kontrol Paneli tepside çalışmaya devam ediyor. Çıkmak için simgeye sağ tıkla.",
     "Tray.TooltipInGame": "{0} — {1}",
-
     "Dialog.Cancel": "Vazgeç",
     "Dialog.Delete": "Sil",
-
     "Error.Title": "Beklenmeyen hata",
-    "Error.Message": "Bir şeyler ters gitti. Uygulama çalışmaya devam ediyor. Ayrıntılar şuraya yazıldı:\n{0}"
+    "Error.Message": "Bir şeyler ters gitti. Uygulama çalışmaya devam ediyor. Ayrıntılar şuraya yazıldı:\n{0}",
+    "DisplayState.Limited": "%{0} güçte uygulanıyor: Windows daha güçlü bir gamma eğrisine izin vermiyor.",
+    "DisplayState.PreviewPrefix": "Önizleme:",
+    "DisplayState.Suspended": "Kısayolla kapatıldı. Tekrar açmak için {0} tuşlarına bas.",
+    "DisplayState.Applied": "Ekrana uygulanıyor.",
+    "DisplayState.GammaFailed": "Ekran gamma ayarı değiştirilemedi. HDR açıkken veya bazı uzak/sanal ekranlarda böyle olur.",
+    "Profiles.NotAppliedYet": "Görüntü ayarları artık etkin. Crosshair, overlay, oyun modu ve grafik ayarları 4-7. aşamalarda gelecek.",
+    "DisplayState.Off": "Bu profilde ekranda hiçbir şey değiştirilmiyor.",
+    "Hotkey.Active": "{0}: görüntü ayarlarını kapatır ve açar (oyun içinde de çalışır).",
+    "Settings.HotkeyHint": "Kutuya tıkla ve Ctrl, Alt, Shift veya Win içeren bir kombinasyona bas. Silmek için Backspace. Kısayollar klavye hook'u değil, RegisterHotKey kullanır.",
+    "Settings.Hotkeys": "Kısayollar",
+    "Hotkey.None": "Kısayol tanımlı değil.",
+    "Settings.DisplayHotkey": "Görüntü ayarlarını aç/kapat",
+    "Hotkey.Taken": "{0} başka bir program tarafından kullanılıyor: Ayarlar'dan başka bir kısayol seç.",
+    "DisplayState.ColorFailed": "Parlaklık ve gamma uygulandı ama renk filtresi veya doygunluk uygulanamadı (Windows Büyüteç açık olabilir).",
+    "Display.Hint": "Parlaklık, kontrast, gamma ve gece modu ekranın gamma tablosuyla uygulanır: FPS maliyeti yok, her oyunda çalışır. Doygunluk ve renk filtreleri tam ekran renk matrisi kullanır (Windows renk filtreleri gibi): kenarlıksız veya pencere modundaki oyunlarda görünür, özel tam ekranda görünmez."
   }
 }

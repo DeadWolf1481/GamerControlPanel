@@ -4,7 +4,6 @@
   "englishName": "English",
   "strings": {
     "App.Title": "Gamer Control Panel",
-
     "Nav.Dashboard": "Dashboard",
     "Nav.Profiles": "Profiles",
     "Nav.Games": "Games",
@@ -12,18 +11,14 @@
     "Nav.Graphics": "Graphics Tips",
     "Nav.PerfTest": "Performance Test",
     "Nav.Settings": "Settings",
-
     "Load.Title": "App load",
     "Load.Cpu": "CPU",
     "Load.Ram": "RAM",
-
     "Format.Percent": "{0}%",
     "Format.Megabytes": "{0} MB",
     "Format.Pixels": "{0} px",
-
     "Placeholder.Title": "Coming soon",
     "Placeholder.Message": "This section arrives in stage {0} of the roadmap.",
-
     "Dashboard.Title": "Dashboard",
     "Dashboard.Subtitle": "Status at a glance. While you play, the app waits in the system tray.",
     "Dashboard.ActiveProfile": "Active profile",
@@ -35,7 +30,6 @@
     "Dashboard.Admin": "Administrator rights",
     "Dashboard.AdminYes": "Running as administrator.",
     "Dashboard.AdminNo": "Running as a normal user (recommended). Features that need administrator rights will ask when you turn them on.",
-
     "Games.Title": "Games",
     "Games.Subtitle": "Supported games are detected automatically and get their own profile. You can add your own games too.",
     "Games.AddTitle": "Add your own game",
@@ -64,7 +58,6 @@
     "Games.RemoveMessage": "Remove \"{0}\" from the list together with its profile? A backup of the profile is kept.",
     "Games.ExeFilter": "Game file (*.exe)",
     "Games.Source": "Built-in list last reviewed: {0}. Hover for the source.",
-
     "Profiles.Title": "Profiles",
     "Profiles.Subtitle": "Each game gets its own profile. The default profile is used on the desktop.",
     "Profiles.New": "New",
@@ -80,31 +73,24 @@
     "Profiles.Saving": "Saving…",
     "Profiles.Saved": "All changes saved",
     "Profiles.SaveFailed": "Could not save. See the log file.",
-    "Profiles.NotAppliedYet": "Settings are saved now. Each one takes effect when its feature is added (stages 3–7).",
-
     "Tab.Display": "Display",
     "Tab.Crosshair": "Crosshair",
     "Tab.Overlay": "Overlay",
     "Tab.Boost": "Game Mode",
     "Tab.Graphics": "Graphics",
-
     "Editor.Reset": "Reset this section",
-
     "Display.Enabled": "Apply display adjustments for this profile",
-    "Display.Hint": "Brightness, contrast, gamma and night mode use the screen's gamma ramp (no FPS cost). Saturation and color filters use a full-screen color matrix.",
     "Display.Brightness": "Brightness",
     "Display.Contrast": "Contrast",
     "Display.Gamma": "Gamma",
     "Display.NightLight": "Night mode (warm tint)",
     "Display.Saturation": "Saturation",
     "Display.ColorFilter": "Color filter",
-
     "ColorFilter.None": "None",
     "ColorFilter.Protanopia": "Protanopia (red-weak)",
     "ColorFilter.Deuteranopia": "Deuteranopia (green-weak)",
     "ColorFilter.Tritanopia": "Tritanopia (blue-weak)",
     "ColorFilter.Grayscale": "Grayscale",
-
     "Crosshair.Enabled": "Show crosshair",
     "Crosshair.Warning": "Some competitive platforms and tournaments do not allow crosshair overlays. Check the rules of the game and platform you play on.",
     "Crosshair.Shape": "Shape",
@@ -117,11 +103,9 @@
     "Crosshair.OffsetY": "Vertical offset",
     "Crosshair.Outline": "Dark outline (easier to see)",
     "Crosshair.Preview": "Preview",
-
     "CrosshairShape.Cross": "Cross",
     "CrosshairShape.Dot": "Dot",
     "CrosshairShape.Circle": "Circle",
-
     "Overlay.Enabled": "Show performance overlay",
     "Overlay.Hint": "Updated every 1–2 seconds and redrawn only when a value changes. Works with borderless or windowed games.",
     "Overlay.Position": "Position",
@@ -135,12 +119,10 @@
     "Overlay.GpuTemp": "GPU temperature",
     "Overlay.GpuLoad": "GPU usage",
     "Overlay.AppLoad": "App load (this app's CPU/RAM)",
-
     "OverlayPosition.TopLeft": "Top left",
     "OverlayPosition.TopRight": "Top right",
     "OverlayPosition.BottomLeft": "Bottom left",
     "OverlayPosition.BottomRight": "Bottom right",
-
     "Boost.Enabled": "Apply Best Mode automatically when this game starts",
     "Boost.Hint": "Every change is recorded before it is made and reverted when the game closes.",
     "Boost.PowerPlan": "Switch to the High performance power plan",
@@ -153,17 +135,13 @@
     "Boost.RaisePriority": "Raise the game's priority (never for anti-cheat games)",
     "Boost.PriorityLevel": "Priority level",
     "Boost.AntiCheatNote": "Ban safety: the app never injects code into a game, never hooks it and never writes its memory. It does not open anti-cheat-protected game processes and never touches their files.",
-
     "GamePriority.AboveNormal": "Above normal (recommended)",
     "GamePriority.High": "High",
-
     "Graphics.Preset": "Preferred preset",
     "Graphics.Hint": "Per-game recommendations arrive in stage 7.",
-
     "GraphicsPreset.FpsFirst": "FPS first",
     "GraphicsPreset.Balanced": "Balanced",
     "GraphicsPreset.QualityFirst": "Quality first",
-
     "Settings.Title": "Settings",
     "Settings.Subtitle": "Language, startup and background behavior.",
     "Settings.General": "General",
@@ -184,17 +162,29 @@
     "Settings.About": "About",
     "Settings.Version": "Version",
     "Settings.SafetyNote": "No code injection, hooks, macros or input automation. Overlays are separate windows.",
-
     "Tray.Open": "Open",
     "Tray.Exit": "Exit",
     "Tray.HintTitle": "Still running",
     "Tray.HintText": "Gamer Control Panel keeps running in the tray. Right-click the icon to exit.",
     "Tray.TooltipInGame": "{0} — {1}",
-
     "Dialog.Cancel": "Cancel",
     "Dialog.Delete": "Delete",
-
     "Error.Title": "Unexpected error",
-    "Error.Message": "Something went wrong. The app keeps running. Details were written to:\n{0}"
+    "Error.Message": "Something went wrong. The app keeps running. Details were written to:\n{0}",
+    "DisplayState.Limited": "Applied at {0}% strength: Windows does not accept a stronger gamma curve.",
+    "DisplayState.PreviewPrefix": "Preview:",
+    "DisplayState.Suspended": "Turned off with the shortcut. Press {0} to turn it back on.",
+    "DisplayState.Applied": "Applied to the screen.",
+    "DisplayState.GammaFailed": "The screen gamma could not be changed. This happens when HDR is on, or on some remote or virtual displays.",
+    "Profiles.NotAppliedYet": "Display settings take effect now. Crosshair, overlay, game mode and graphics settings arrive in stages 4-7.",
+    "DisplayState.Off": "Nothing is changed on screen for this profile.",
+    "Hotkey.Active": "{0} turns display adjustments off and on (works in games too).",
+    "Settings.HotkeyHint": "Click the box and press a combination with Ctrl, Alt, Shift or Win. Backspace clears it. Shortcuts use RegisterHotKey, not a keyboard hook.",
+    "Settings.Hotkeys": "Shortcuts",
+    "Hotkey.None": "No shortcut set.",
+    "Settings.DisplayHotkey": "Display adjustments on/off",
+    "Hotkey.Taken": "{0} is used by another program: pick another shortcut in Settings.",
+    "DisplayState.ColorFailed": "Brightness and gamma are applied, but the color filter or saturation could not be (is Windows Magnifier open?).",
+    "Display.Hint": "Brightness, contrast, gamma and night mode use the screen's gamma ramp: no FPS cost, works in every game. Saturation and color filters use a full-screen color matrix (like Windows' color filters): visible in borderless or windowed games, not in exclusive fullscreen."
   }
 }

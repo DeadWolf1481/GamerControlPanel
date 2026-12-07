@@ -8,7 +8,9 @@ using GamerControlPanel.App.ViewModels;
 using GamerControlPanel.App.Views;
 using GamerControlPanel.Core.Detection;
 using GamerControlPanel.Core.Diagnostics;
+using GamerControlPanel.Core.Display;
 using GamerControlPanel.Core.Localization;
+using GamerControlPanel.Core.Models;
 using GamerControlPanel.Core.Platform;
 using GamerControlPanel.Core.Restore;
 using GamerControlPanel.Core.Storage;
@@ -33,10 +35,15 @@ internal sealed class AppHost : IDisposable
     private readonly MainViewModel _mainViewModel;
     private readonly IDialogService _dialogs = new DialogService();
 
+    private const int DisplayHotkeyId = 1;
+
     private readonly GameCatalog _games;
     private readonly GameWatcher _watcher;
     private readonly SessionViewModel _session;
+    private readonly DisplayStateViewModel _displayState = new();
+    private readonly DisplayCoordinator _display;
 
+    private HotkeyService? _hotkeys;
     private TrayIcon? _tray;
     private MainWindow? _window;
     private bool _exiting;
@@ -60,9 +67,12 @@ internal sealed class AppHost : IDisposable
         Localizer.Instance.SetLanguage(_settings.Current.Language);
 
         // Undo anything a previous session changed but could not revert (crash, power loss).
-        // No handlers exist yet in stage 1; later stages register gamma, power plan, etc.
-        _restore = new RestoreCoordinator(new RestoreJournal(_paths.RestoreJournalFile), []);
+        var journal = new RestoreJournal(_paths.RestoreJournalFile);
+        var gamma = new GammaRampService(journal);
+        var color = new ColorEffectService(journal);
+        _restore = new RestoreCoordinator(journal, [gamma, color]);
         RecoverPreviousSession();
+        var displayController = new DisplayController(gamma, color);
 
         _games = new GameCatalog(_paths.CustomGamesFile);
         LoadBuiltInGames(_games);
@@ -71,22 +81,26 @@ internal sealed class AppHost : IDisposable
         _watcher.GameStopped += OnGameStopped;
 
         var load = new AppLoadViewModel();
-        var profiles = new ProfilesViewModel(new ProfileRepository(_paths), _dialogs);
+        var profiles = new ProfilesViewModel(new ProfileRepository(_paths), _dialogs) { DisplayState = _displayState };
         _session = new SessionViewModel(profiles.DefaultProfile);
         _mainViewModel = new MainViewModel(
             new DashboardViewModel(_session, load),
             profiles,
             new GamesViewModel(_games, profiles, _session, _dialogs),
-            new SettingsViewModel(_settings, _paths),
+            new SettingsViewModel(_settings, _paths, _displayState),
             load);
+        _display = new DisplayCoordinator(displayController, _session, _mainViewModel, _displayState);
     }
 
     public MainViewModel MainViewModel => _mainViewModel;
+
+    public DisplayStateViewModel DisplayState => _displayState;
 
     public void Start()
     {
         if (_arguments.SmokeTestDirectory is { } smokeDir)
         {
+            _display.Start(); // exercised by the smoke test (live preview check)
             _ = SmokeTest.RunAsync(this, smokeDir);
             return;
         }
@@ -110,6 +124,18 @@ internal sealed class AppHost : IDisposable
             _watcher.Start(); // must run on the UI thread: it uses the window message loop
         }
 
+        _hotkeys = new HotkeyService();
+        _hotkeys.HotkeyPressed += (_, id) =>
+        {
+            if (id == DisplayHotkeyId)
+            {
+                _display.ToggleSuspended();
+            }
+        };
+        _hotkeys.DisplayChanged += (_, _) => _display.OnDisplayChanged();
+        RegisterDisplayHotkey();
+        _display.Start(); // applies the active profile's display settings
+
         if (_arguments.StartInTray || _settings.Current.StartMinimized)
         {
             ScheduleBackgroundMode();
@@ -129,6 +155,7 @@ internal sealed class AppHost : IDisposable
             _window.Closing += OnWindowClosing;
             _window.Closed += OnWindowClosed;
             _mainViewModel.OnWindowOpened();
+            _display.WindowOpen = true;
             _window.Show();
         }
 
@@ -158,6 +185,9 @@ internal sealed class AppHost : IDisposable
     public void Shutdown(int exitCode)
     {
         _watcher.Stop();
+        _display.Dispose();  // screen back to its original gamma and colors
+        _hotkeys?.Dispose();
+        _hotkeys = null;
         _mainViewModel.Profiles.FlushPendingSaves();
         var report = _restore.RestoreAll();
         if (!report.AllRestored)
@@ -174,6 +204,7 @@ internal sealed class AppHost : IDisposable
     public void Dispose()
     {
         _watcher.Dispose();
+        _hotkeys?.Dispose();
         _tray?.Dispose();
     }
 
@@ -190,6 +221,7 @@ internal sealed class AppHost : IDisposable
     {
         _window = null;
         _mainViewModel.OnWindowClosed();
+        _display.WindowOpen = false; // ends any live preview
         var closedForGame = _closingForGame;
         _closingForGame = false;
 
@@ -244,7 +276,8 @@ internal sealed class AppHost : IDisposable
             _window.Close();
         }
 
-        // Stages 3-6 apply the profile's display, crosshair, overlay and boost settings here.
+        // The display coordinator follows ActiveProfile by itself (gamma, colors).
+        // Stages 4-6 add crosshair, overlay and boost here.
     }
 
     private void OnGameStopped(object? sender, GameSession session)
@@ -253,23 +286,47 @@ internal sealed class AppHost : IDisposable
         _session.ActiveProfile = _mainViewModel.Profiles.DefaultProfile;
         UpdateTrayTooltip();
 
-        // Stages 3-6 revert everything the game profile changed here (restore journal).
+        // The display coordinator switches back to the desktop profile by itself.
+        // Stages 4-6 revert crosshair, overlay and boost here.
     }
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(_settings.Current.GameDetectionEnabled))
+        switch (e.PropertyName)
+        {
+            case nameof(AppSettings.GameDetectionEnabled) when _settings.Current.GameDetectionEnabled:
+                _watcher.Start();
+                break;
+            case nameof(AppSettings.GameDetectionEnabled):
+                _watcher.Stop();
+                break;
+            case nameof(AppSettings.DisplayToggleHotkey):
+                RegisterDisplayHotkey();
+                break;
+        }
+    }
+
+    private void RegisterDisplayHotkey()
+    {
+        if (_hotkeys is null)
         {
             return;
         }
 
-        if (_settings.Current.GameDetectionEnabled)
+        if (Hotkey.TryParse(_settings.Current.DisplayToggleHotkey, out var hotkey))
         {
-            _watcher.Start();
+            _displayState.Hotkey = hotkey.ToString();
+            _displayState.HotkeyFailed = !_hotkeys.Register(DisplayHotkeyId, hotkey);
+            if (_displayState.HotkeyFailed)
+            {
+                Log.Warn($"Shortcut {hotkey} is already used by another program.");
+            }
         }
         else
         {
-            _watcher.Stop();
+            _hotkeys.Unregister(DisplayHotkeyId);
+            _displayState.Hotkey = "";
+            _displayState.HotkeyFailed = false;
         }
     }
 

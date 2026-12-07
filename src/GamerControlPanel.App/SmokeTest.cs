@@ -47,6 +47,31 @@ internal static class SmokeTest
 
             Localizer.Instance.SetLanguage(originalLanguage);
 
+            // Live preview: turning a display setting on must reach the screen, and turning it
+            // off must put the screen back. A tiny 3 % brightness change keeps this unnoticeable.
+            var profilePage = vm.Profiles;
+            vm.SelectedNav = vm.NavItems.First(n => n.Page == profilePage);
+            profilePage.SelectedTab = 0;
+            var display = profilePage.Selected!.Display;
+            display.Enabled = true;
+            display.Brightness = 103;
+            await Task.Delay(400);
+            var appliedState = host.DisplayState.Result.State;
+            display.Brightness = 100;
+            display.Enabled = false;
+            await Task.Delay(400);
+            if (appliedState == Core.Display.DisplayState.Off)
+            {
+                throw new InvalidOperationException("Live preview did not apply the display settings.");
+            }
+
+            if (host.DisplayState.Result.State != Core.Display.DisplayState.Off)
+            {
+                throw new InvalidOperationException("Display settings were not turned off again.");
+            }
+
+            await File.WriteAllTextAsync(Path.Combine(outputDirectory, "display.txt"), $"preview state: {appliedState}");
+
             // Memory with the window open on the dashboard, after it has settled.
             vm.SelectedNav = vm.NavItems[0];
             await Task.Delay(TimeSpan.FromSeconds(4));

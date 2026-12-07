@@ -62,6 +62,9 @@ public sealed partial class ProfilesViewModel : ObservableObject
 
     public ObservableCollection<GameProfile> Profiles { get; }
 
+    /// <summary>Live status of the display adjustments (shown on the Display tab).</summary>
+    public DisplayStateViewModel DisplayState { get; set; } = new();
+
     /// <summary>The desktop profile, used while no game is running.</summary>
     public GameProfile DefaultProfile { get; }
 

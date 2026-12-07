@@ -87,6 +87,29 @@
                     <TabItem Header="{l:Tr Tab.Display}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,0,10,0">
+                                <!-- Live status of the screen adjustments -->
+                                <Border CornerRadius="8" Padding="14,10" Margin="0,0,0,12" BorderThickness="1">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource Brush.AccentSoft}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding DisplayState.IsWarning}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource Brush.WarningSoft}" />
+                                                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Warning}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left" Text="&#xE7F4;" Style="{StaticResource Glyph}" FontSize="16"
+                                                   VerticalAlignment="Top" Margin="0,1,10,0" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DisplayState.StatusText}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding DisplayState.HotkeyText}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
                                 <Border Style="{StaticResource Card}">
                                     <ed:DisplayEditor DataContext="{Binding Selected.Display}" />
                                 </Border>
