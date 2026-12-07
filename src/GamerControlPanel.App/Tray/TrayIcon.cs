@@ -10,7 +10,7 @@ namespace GamerControlPanel.App.Tray;
 /// <summary>
 /// Notification-area icon built directly on Shell_NotifyIcon. This avoids loading Windows
 /// Forms only for a tray icon, which keeps the app's memory use lower.
-/// Left click opens the window; right click shows Open / Exit.
+/// Left click opens the window; right click shows Open / Best Mode / Exit.
 /// </summary>
 internal sealed class TrayIcon : IDisposable
 {
@@ -18,6 +18,7 @@ internal sealed class TrayIcon : IDisposable
     private const uint IconId = 1;
     private const uint MenuOpen = 1;
     private const uint MenuExit = 2;
+    private const uint MenuBestMode = 3;
 
     private readonly HwndSource _window;
     private readonly int _taskbarCreatedMessage;
@@ -42,6 +43,11 @@ internal sealed class TrayIcon : IDisposable
     public event EventHandler? OpenRequested;
 
     public event EventHandler? ExitRequested;
+
+    public event EventHandler? BestModeToggleRequested;
+
+    /// <summary>Best Mode state for the menu: (is on, can be switched now).</summary>
+    public Func<(bool Active, bool Enabled)>? BestModeState { get; set; }
 
     public void SetTooltip(string tooltip)
     {
@@ -154,6 +160,12 @@ internal sealed class TrayIcon : IDisposable
         try
         {
             AppendMenu(menu, MF_STRING, MenuOpen, Localizer.Get("Tray.Open"));
+            if (BestModeState?.Invoke() is { } bestMode)
+            {
+                var flags = MF_STRING | (bestMode.Active ? MF_CHECKED : 0) | (bestMode.Enabled ? 0 : MF_GRAYED);
+                AppendMenu(menu, flags, MenuBestMode, Localizer.Get("Tray.BestMode"));
+            }
+
             AppendMenu(menu, MF_SEPARATOR, UIntPtr.Zero, null);
             AppendMenu(menu, MF_STRING, MenuExit, Localizer.Get("Tray.Exit"));
             SetMenuDefaultItem(menu, MenuOpen, 0);
@@ -170,6 +182,10 @@ internal sealed class TrayIcon : IDisposable
             else if (command == MenuExit)
             {
                 ExitRequested?.Invoke(this, EventArgs.Empty);
+            }
+            else if (command == MenuBestMode)
+            {
+                BestModeToggleRequested?.Invoke(this, EventArgs.Empty);
             }
         }
         finally

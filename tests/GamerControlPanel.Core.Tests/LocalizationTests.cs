@@ -176,10 +176,29 @@ public class LanguageFileTests
             .Concat(Enum.GetNames<Storage.AddGameError>().Where(n => n != "None").Select(n => "Games.Error." + n))
             .Concat(Enum.GetNames<Overlay.OverlayStatus>().Select(n => "CrosshairState." + n))
             .Concat(Enum.GetNames<Overlay.OverlayStatus>().Select(n => "OverlayState." + n))
-            .Concat(Enum.GetNames<GpuVendorPreference>().Select(n => "GpuVendor." + n));
+            .Concat(Enum.GetNames<GpuVendorPreference>().Select(n => "GpuVendor." + n))
+            .Concat(Enum.GetNames<BackgroundAppAction>().Select(n => "AppAction." + n))
+            .Concat(Enum.GetNames<Boost.BestModeItem>().Select(n => "BestMode.Item." + n))
+            .Concat(Enum.GetNames<Boost.BestModeResult>().Select(n => "BestMode.Result." + n));
 
         var missing = expected.Where(k => !english.ContainsKey(k)).ToList();
         Assert.True(missing.Count == 0, "Missing labels: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void Every_best_mode_note_has_a_text()
+    {
+        // The Best Mode steps (Core) carry localization keys for their notes.
+        var english = StringsOf("en");
+        var boostDirectory = Path.Combine(RepositoryRoot(), "src", "GamerControlPanel.Core", "Boost");
+        var keys = Directory.EnumerateFiles(boostDirectory, "*.cs")
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"""(BestMode.Note.[A-Za-z]+)""").Select(m => m.Groups[1].Value))
+            .Distinct()
+            .ToList();
+
+        Assert.NotEmpty(keys);
+        var missing = keys.Where(k => !english.ContainsKey(k)).ToList();
+        Assert.True(missing.Count == 0, "Missing notes: " + string.Join(", ", missing));
     }
 
     private static string RepositoryRoot([CallerFilePath] string thisFile = "")

@@ -38,6 +38,30 @@
                 </Border>
             </UniformGrid>
 
+            <!-- Best Mode: status and the one-click button -->
+            <Border Style="{StaticResource Card}" Margin="0,6,0,0">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Command="{Binding GameMode.ToggleCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource AccentButton}">
+                                <Setter Property="Content" Value="{l:Tr GameMode.Activate}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding GameMode.IsActive}" Value="True">
+                                        <Setter Property="Content" Value="{l:Tr GameMode.Deactivate}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE945;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top"
+                               Foreground="{StaticResource Brush.Accent}" />
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock Text="{l:Tr GameMode.BestMode}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding GameMode.StatusText}" Style="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="700" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
             <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Left" Text="&#xE8A7;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top"

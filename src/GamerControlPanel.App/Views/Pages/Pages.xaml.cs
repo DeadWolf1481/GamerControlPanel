@@ -26,3 +26,8 @@ public partial class PlaceholderView : UserControl
 {
     public PlaceholderView() => InitializeComponent();
 }
+
+public partial class GameModeView : UserControl
+{
+    public GameModeView() => InitializeComponent();
+}

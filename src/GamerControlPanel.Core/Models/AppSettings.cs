@@ -47,9 +47,14 @@ public partial class AppSettings : ObservableObject
     /// <summary>The user asked to be added to "Performance Log Users" (FPS without admin rights).</summary>
     [ObservableProperty] private bool _fpsPermissionRequested;
 
+    /// <summary>What Best Mode does (Game Mode page). Shared by every game.</summary>
+    public BestModeOptions BestMode { get; set; } = new();
+
     public void Normalize()
     {
         Language ??= "";
+        BestMode ??= new BestModeOptions();
+        BestMode.Normalize();
         SensorIntervalSeconds = Math.Clamp(SensorIntervalSeconds, 1, 2);
         if (!Enum.IsDefined(GpuVendor))
         {

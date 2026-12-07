@@ -3,29 +3,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace GamerControlPanel.Core.Models;
 
 /// <summary>
-/// "Best Mode" options for a profile (stage 6). Every change is recorded in the restore journal
-/// before it is made and reverted when the game closes. Defaults are deliberately conservative.
+/// Per-game part of Best Mode (stage 6). What Best Mode does is chosen once for all games on
+/// the Game Mode page (<see cref="BestModeOptions"/>); a profile only says whether it turns on
+/// by itself when the game starts, and whether the game's own priority is raised.
 /// </summary>
 public partial class BoostSettings : ObservableObject
 {
-    /// <summary>Apply Best Mode automatically when this profile's game starts.</summary>
+    /// <summary>Turn Best Mode on automatically when this profile's game starts (off again when it closes).</summary>
     [ObservableProperty] private bool _enabled;
-
-    [ObservableProperty] private bool _highPerformancePowerPlan = true;
-    [ObservableProperty] private bool _windowsGameMode = true;
-    [ObservableProperty] private bool _silenceNotifications = true;
-
-    /// <summary>Lower the priority of background apps the user approved on the Game Mode page.</summary>
-    [ObservableProperty] private bool _lowerBackgroundApps = true;
-
-    /// <summary>Close only the apps the user explicitly marked as "close".</summary>
-    [ObservableProperty] private bool _closeApprovedApps;
-
-    /// <summary>Deleting temporary files cannot be undone, so it is off by default.</summary>
-    [ObservableProperty] private bool _cleanTempFiles;
-
-    /// <summary>Frees the standby memory list. Requires administrator rights.</summary>
-    [ObservableProperty] private bool _purgeStandbyMemory;
 
     /// <summary>Never applied to games protected by anti-cheat (no handle is opened to them).</summary>
     [ObservableProperty] private bool _raiseGamePriority;
@@ -44,13 +29,6 @@ public partial class BoostSettings : ObservableObject
     {
         var d = new BoostSettings();
         Enabled = d.Enabled;
-        HighPerformancePowerPlan = d.HighPerformancePowerPlan;
-        WindowsGameMode = d.WindowsGameMode;
-        SilenceNotifications = d.SilenceNotifications;
-        LowerBackgroundApps = d.LowerBackgroundApps;
-        CloseApprovedApps = d.CloseApprovedApps;
-        CleanTempFiles = d.CleanTempFiles;
-        PurgeStandbyMemory = d.PurgeStandbyMemory;
         RaiseGamePriority = d.RaiseGamePriority;
         GamePriority = d.GamePriority;
     }

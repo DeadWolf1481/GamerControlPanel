@@ -6,6 +6,7 @@ using GamerControlPanel.App.Services;
 using GamerControlPanel.App.Tray;
 using GamerControlPanel.App.ViewModels;
 using GamerControlPanel.App.Views;
+using GamerControlPanel.Core.Boost;
 using GamerControlPanel.Core.Detection;
 using GamerControlPanel.Core.Diagnostics;
 using GamerControlPanel.Core.Display;
@@ -50,6 +51,7 @@ internal sealed class AppHost : IDisposable
     private readonly OverlayStateViewModel _overlayState = OverlayStateViewModel.ForPerformance();
     private readonly SensorAccessViewModel _access;
     private readonly PerformanceOverlayCoordinator _overlay;
+    private readonly GameModeViewModel _gameMode;
 
     private HotkeyService? _hotkeys;
     private TrayIcon? _tray;
@@ -78,13 +80,17 @@ internal sealed class AppHost : IDisposable
         var journal = new RestoreJournal(_paths.RestoreJournalFile);
         var gamma = new GammaRampService(journal);
         var color = new ColorEffectService(journal);
-        _restore = new RestoreCoordinator(journal, [gamma, color]);
+        var power = new PowerModeService(journal);
+        var windowsGameMode = new WindowsGameModeSetting(journal);
+        var priority = new ProcessPriorityService(journal);
+        _restore = new RestoreCoordinator(journal, [gamma, color, power, windowsGameMode, priority]);
         RecoverPreviousSession();
         var displayController = new DisplayController(gamma, color);
 
         _games = new GameCatalog(_paths.CustomGamesFile);
         LoadBuiltInGames(_games);
-        _watcher = new GameWatcher(_games, new WindowsDesktopInspector());
+        var inspector = new WindowsDesktopInspector();
+        _watcher = new GameWatcher(_games, inspector);
         _watcher.GameStarted += OnGameStarted;
         _watcher.GameStopped += OnGameStopped;
 
@@ -97,17 +103,20 @@ internal sealed class AppHost : IDisposable
             OverlayState = _overlayState,
             Access = _access,
         };
-        profiles.GameNameLookup = id => _games.Find(id)?.Name;
+        profiles.GameLookup = _games.Find;
         foreach (var gameId in _games.RemovedNonGames)
         {
             profiles.DeleteForGame(gameId); // e.g. "explorer" added by mistake: its profile goes to backups
         }
 
         _session = new SessionViewModel(profiles.DefaultProfile);
+        var bestMode = new BestModeService(_restore, power, windowsGameMode, priority, inspector);
+        _gameMode = new GameModeViewModel(bestMode, _settings, inspector, GameExecutables);
         _mainViewModel = new MainViewModel(
-            new DashboardViewModel(_session, load),
+            new DashboardViewModel(_session, load, _gameMode),
             profiles,
             new GamesViewModel(_games, profiles, _session, _dialogs, _watcher),
+            _gameMode,
             new SettingsViewModel(_settings, _paths, _displayState, _crosshairState, _overlayState, _access),
             load);
         _display = new DisplayCoordinator(displayController, _session, _mainViewModel, _displayState);
@@ -146,6 +155,9 @@ internal sealed class AppHost : IDisposable
         _tray = new TrayIcon(Localizer.Get("App.Title"));
         _tray.OpenRequested += (_, _) => ShowMainWindow();
         _tray.ExitRequested += (_, _) => Exit();
+        _tray.BestModeState = () => (_gameMode.IsActive, _gameMode.CanToggle);
+        _tray.BestModeToggleRequested += (_, _) => _gameMode.ToggleCommand.Execute(null);
+        _gameMode.StateChanged += (_, _) => UpdateTrayTooltip();
         Localizer.Instance.LanguageChanged += (_, _) => UpdateTrayTooltip();
         SingleInstance.ListenForActivation(() => _app.Dispatcher.BeginInvoke(ShowMainWindow));
         SingleInstance.ListenForExit(() => _app.Dispatcher.BeginInvoke(Exit));
@@ -235,6 +247,7 @@ internal sealed class AppHost : IDisposable
         _display.Dispose();  // screen back to its original gamma and colors
         _crosshair.Dispose(); // crosshair window closed
         _overlay.Dispose();   // overlay window closed, FPS session and sensors released
+        _gameMode.ShutDown();  // Best Mode changes reverted, closed apps started again (if chosen)
         _hotkeys?.Dispose();
         _hotkeys = null;
         _mainViewModel.Profiles.FlushPendingSaves();
@@ -326,7 +339,8 @@ internal sealed class AppHost : IDisposable
         }
 
         // The display, crosshair and overlay coordinators follow ActiveProfile by themselves.
-        // Stage 6 adds the boost here.
+        // Best Mode turns on here if the profile asks for it (on a background thread).
+        _gameMode.OnGameStarted(session.Game, session, profile);
     }
 
     private void OnGameStopped(object? sender, GameSession session)
@@ -336,7 +350,8 @@ internal sealed class AppHost : IDisposable
         UpdateTrayTooltip();
 
         // The display, crosshair and overlay coordinators switch back to the desktop profile by
-        // themselves. Stage 6 reverts the boost here.
+        // themselves. Best Mode is reverted if it was turned on for this game.
+        _gameMode.OnGameStopped(session.Game);
 
         // Closing the sensors and the FPS session touches memory; give it back while in the tray.
         if (_window is null)
@@ -414,13 +429,18 @@ internal sealed class AppHost : IDisposable
         }
     }
 
+    /// <summary>Every exe of every known game: Best Mode never lowers or closes them. Call on the UI thread.</summary>
+    private ISet<string> GameExecutables() =>
+        new HashSet<string>(_games.All.SelectMany(g => g.Executables), StringComparer.OrdinalIgnoreCase);
+
     private IntPtr MainWindowHandle() =>
         _window is null ? IntPtr.Zero : new System.Windows.Interop.WindowInteropHelper(_window).Handle;
 
     private void UpdateTrayTooltip()
     {
         var title = Localizer.Get("App.Title");
-        _tray?.SetTooltip(_session.CurrentGame is { } game ? Localizer.Format("Tray.TooltipInGame", title, game.Name) : title);
+        var text = _session.CurrentGame is { } game ? Localizer.Format("Tray.TooltipInGame", title, game.Name) : title;
+        _tray?.SetTooltip(_gameMode.IsActive ? text + " · " + Localizer.Get("Tray.BestModeOn") : text);
     }
 
     private static void LoadBuiltInGames(GameCatalog catalog)

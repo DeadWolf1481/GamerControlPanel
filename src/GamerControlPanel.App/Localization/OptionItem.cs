@@ -55,6 +55,9 @@ public static class Options
         new(false, () => Localizer.Get("Games.AntiCheatNo")),
     ];
 
+    /// <summary>What Best Mode does with a background app.</summary>
+    public static IReadOnlyList<OptionItem<BackgroundAppAction>> AppActions { get; } = ForEnum<BackgroundAppAction>("AppAction");
+
     public static IReadOnlyList<OptionItem<GpuVendorPreference>> GpuVendors { get; } = ForEnum<GpuVendorPreference>("GpuVendor");
 
     /// <summary>How often the overlay reads the sensors (1 or 2 seconds).</summary>

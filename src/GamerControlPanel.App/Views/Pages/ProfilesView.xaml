@@ -204,7 +204,7 @@
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,0,10,0">
                                 <Border Style="{StaticResource Card}">
-                                    <ed:BoostEditor DataContext="{Binding Selected.Boost}" />
+                                    <ed:BoostEditor /> <!-- needs the profile list (anti-cheat of the selected game) -->
                                 </Border>
                                 <Button Content="{l:Tr Editor.Reset}" Command="{Binding ResetSectionCommand}" CommandParameter="boost" HorizontalAlignment="Left" Margin="0,12,0,0" />
                             </StackPanel>

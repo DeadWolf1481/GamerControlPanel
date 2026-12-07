@@ -20,7 +20,7 @@ internal static class Win32
     internal const int NIN_KEYSELECT = 0x0401;
 
     // Menus
-    internal const uint MF_STRING = 0x0, MF_SEPARATOR = 0x800;
+    internal const uint MF_STRING = 0x0, MF_SEPARATOR = 0x800, MF_CHECKED = 0x8, MF_GRAYED = 0x1;
     internal const uint TPM_RIGHTBUTTON = 0x2, TPM_NONOTIFY = 0x80, TPM_RETURNCMD = 0x100;
 
     internal const int SM_CXSMICON = 49;

@@ -30,15 +30,20 @@ internal static class SmokeTest
                 for (var i = 0; i < vm.NavItems.Count; i++)
                 {
                     vm.SelectedNav = vm.NavItems[i];
+                    if (vm.NavItems[i].Page is GameModeViewModel)
+                    {
+                        await Task.Delay(1000); // the running apps are listed in the background
+                    }
+
                     await Capture(window, outputDirectory, $"{language}-{i}-{vm.NavItems[i].TitleKey}");
 
-                    if (vm.NavItems[i].Page is SettingsViewModel && FindChild<System.Windows.Controls.ScrollViewer>(window) is { } scroller)
+                    if (vm.NavItems[i].Page is SettingsViewModel or GameModeViewModel && FindChild<System.Windows.Controls.ScrollViewer>(window) is { } scroller)
                     {
-                        // The settings page is long: capture the lower parts too.
+                        // Long pages: capture the lower parts too.
                         for (var part = 1; part <= 3; part++)
                         {
                             scroller.ScrollToVerticalOffset(part * scroller.ViewportHeight * 0.9);
-                            await Capture(window, outputDirectory, $"{language}-{i}-settings-part{part}");
+                            await Capture(window, outputDirectory, $"{language}-{i}-page-part{part}");
                         }
 
                         scroller.ScrollToTop();
@@ -58,6 +63,95 @@ internal static class SmokeTest
             }
 
             Localizer.Instance.SetLanguage(originalLanguage);
+
+            // Per-game Best Mode tab: a game without anti-cheat and one with it.
+            var gamesPage = (GamesViewModel)vm.NavItems.First(n => n.Page is GamesViewModel).Page;
+            foreach (var item in new[] { gamesPage.Games.FirstOrDefault(g => !g.AntiCheat), gamesPage.Games.FirstOrDefault(g => g.AntiCheat) })
+            {
+                if (item is not null)
+                {
+                    vm.ShowProfile(vm.Profiles.GetOrCreateForGame(item.Game));
+                    vm.Profiles.SelectedTab = 3;
+                    await Capture(window, outputDirectory, item.AntiCheat ? "boost-tab-anticheat" : "boost-tab-no-anticheat");
+                }
+            }
+
+            vm.Profiles.SelectedTab = 0;
+            vm.Profiles.Selected = vm.Profiles.DefaultProfile;
+
+            // Best Mode: turn it on and off once with the default options (power mode, Game Mode).
+            // Everything it changes is put back by "off".
+            var gameMode = (GameModeViewModel)vm.NavItems.First(n => n.Page is GameModeViewModel).Page;
+            vm.SelectedNav = vm.NavItems.First(n => n.Page == gameMode);
+            await gameMode.ActivateCommand.ExecuteAsync(null);
+            var bestModeOn = gameMode.IsActive;
+            var stepsOn = string.Join(" | ", gameMode.Steps.Select(s => $"{s.Title}: {s.Result} {s.Detail}"));
+            await Capture(window, outputDirectory, "gamemode-on");
+            await gameMode.DeactivateCommand.ExecuteAsync(null);
+            var stepsOff = string.Join(" | ", gameMode.Steps.Select(s => $"{s.Title}: {s.Result} {s.Detail}"));
+            await Capture(window, outputDirectory, "gamemode-off");
+            await File.WriteAllTextAsync(Path.Combine(outputDirectory, "gamemode.txt"),
+                $"on: {bestModeOn}\nsteps on: {stepsOn}\noff: {!gameMode.IsActive}\nsteps off: {stepsOff}\n"
+                + $"apps: {string.Join(", ", gameMode.Apps.Select(a => a.ExeName))}\n");
+            if (!bestModeOn || gameMode.IsActive)
+            {
+                throw new InvalidOperationException("Best Mode did not turn on and off.");
+            }
+
+            // Automatic Best Mode: a game whose profile asks for it turns it on, closing the game turns
+            // it off. Character Map stands in for a game without anti-cheat (its priority is raised).
+            using (var fakeGame = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "charmap.exe")) { UseShellExecute = true }))
+            {
+                if (fakeGame is not null)
+                {
+                    var before = fakeGame.PriorityClass; // inherits this app's below-normal priority
+                    var game = new Core.Models.GameDefinition { Id = "c-smoke", Name = "Smoke Game", Executables = ["charmap.exe"], AntiCheat = false, IsCustom = true };
+                    var profile = vm.Profiles.GetOrCreateForGame(game);
+                    profile.Boost.Enabled = true;
+                    profile.Boost.RaiseGamePriority = true;
+                    var session = new Core.Detection.GameSession { Game = game, ProcessId = fakeGame.Id, ExeName = "charmap.exe", Window = IntPtr.Zero };
+                    gameMode.OnGameStarted(game, session, profile);
+                    await WaitUntil(() => gameMode.IsActive && !gameMode.IsBusy);
+                    fakeGame.Refresh();
+                    var raised = fakeGame.PriorityClass;
+                    var status = gameMode.StatusText;
+                    var autoSteps = string.Join(" | ", gameMode.Steps.Select(s => $"{s.Title}: {s.Result} {s.Detail}"));
+                    await Capture(window, outputDirectory, "gamemode-auto-on");
+
+                    gameMode.OnGameStopped(game);
+                    await WaitUntil(() => !gameMode.IsActive && !gameMode.IsBusy);
+                    fakeGame.Refresh();
+                    var after = fakeGame.PriorityClass;
+                    fakeGame.Kill();
+                    await File.WriteAllTextAsync(Path.Combine(outputDirectory, "gamemode-auto.txt"),
+                        $"status: {status}\nsteps: {autoSteps}\ngame priority before: {before}, while on: {raised}, after: {after}\n");
+                    if (raised != System.Diagnostics.ProcessPriorityClass.AboveNormal || after != before)
+                    {
+                        throw new InvalidOperationException($"Automatic Best Mode: priority {raised} / {after}.");
+                    }
+
+                    // A closed app that Best Mode starts again must run at normal priority, not at
+                    // this app's below-normal one.
+                    fakeGame.WaitForExit(3000);
+                    var charmap = Path.Combine(Environment.SystemDirectory, "charmap.exe");
+                    var reopen = Core.Boost.AppCloser.Reopen([new Core.Boost.ClosedApp("charmap.exe", charmap)], new Core.Detection.WindowsDesktopInspector().GetProcesses());
+                    await Task.Delay(1500);
+                    var reopened = System.Diagnostics.Process.GetProcessesByName("charmap");
+                    var reopenedPriority = reopened.FirstOrDefault()?.PriorityClass;
+                    foreach (var process in reopened)
+                    {
+                        process.Kill();
+                        process.Dispose();
+                    }
+
+                    await File.AppendAllTextAsync(Path.Combine(outputDirectory, "gamemode-auto.txt"),
+                        $"own priority: {System.Diagnostics.Process.GetCurrentProcess().PriorityClass}, reopen: {reopen.Result}, reopened priority: {reopenedPriority}\n");
+                    if (reopen.Result != Core.Boost.BestModeResult.Applied || reopenedPriority != System.Diagnostics.ProcessPriorityClass.Normal)
+                    {
+                        throw new InvalidOperationException($"Reopened app: {reopen.Result}, priority {reopenedPriority}.");
+                    }
+                }
+            }
 
             // Live preview: turning a display setting on must reach the screen, and turning it
             // off must put the screen back. A tiny 3 % brightness change keeps this unnoticeable.
@@ -159,6 +253,15 @@ internal static class SmokeTest
         {
             Fail(outputDirectory, ex);
             Application.Current.Shutdown(1);
+        }
+    }
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        var timeout = DateTime.UtcNow.AddSeconds(20);
+        while (!condition() && DateTime.UtcNow < timeout)
+        {
+            await Task.Delay(100);
         }
     }
 

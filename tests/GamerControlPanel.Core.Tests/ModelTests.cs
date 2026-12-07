@@ -36,7 +36,7 @@ public class SettingsModelTests
         display.ColorFilter = ColorFilterMode.Tritanopia;
         profile.Crosshair.Size = 77;
         profile.Overlay.ShowFps = false;
-        profile.Boost.CleanTempFiles = true;
+        profile.Boost.RaiseGamePriority = true;
         profile.Graphics.Preset = GraphicsPreset.QualityFirst;
 
         profile.Display.ResetToDefaults();
@@ -50,7 +50,7 @@ public class SettingsModelTests
         Assert.Equal(ColorFilterMode.None, profile.Display.ColorFilter);
         Assert.Equal(20, profile.Crosshair.Size);
         Assert.True(profile.Overlay.ShowFps);
-        Assert.False(profile.Boost.CleanTempFiles);
+        Assert.False(profile.Boost.RaiseGamePriority);
         Assert.Equal(GraphicsPreset.Balanced, profile.Graphics.Preset);
     }
 
@@ -59,11 +59,15 @@ public class SettingsModelTests
     {
         var boost = new BoostSettings();
         Assert.False(boost.Enabled);
-        Assert.False(boost.CleanTempFiles);
-        Assert.False(boost.PurgeStandbyMemory);
         Assert.False(boost.RaiseGamePriority);
-        Assert.False(boost.CloseApprovedApps);
         Assert.Equal(GamePriorityLevel.AboveNormal, boost.GamePriority);
+
+        // Irreversible / administrator-only Best Mode steps are off until the user turns them on,
+        // and no app is closed or lowered until the user picks it.
+        var options = new BestModeOptions();
+        Assert.False(options.CleanTemp);
+        Assert.False(options.PurgeStandby);
+        Assert.Empty(options.Apps);
     }
 }
 

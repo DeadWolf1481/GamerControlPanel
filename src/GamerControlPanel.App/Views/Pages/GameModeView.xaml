@@ -1,0 +1,174 @@
+<UserControl x:Class="GamerControlPanel.App.Views.Pages.GameModeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GamerControlPanel.App.Localization"
+             xmlns:vm="clr-namespace:GamerControlPanel.App.ViewModels">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,8,0" MaxWidth="860" HorizontalAlignment="Left">
+            <TextBlock Text="{l:Tr GameMode.Title}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Tr GameMode.Subtitle}" Style="{StaticResource PageSubtitle}" />
+
+            <!-- Status + the one-click button -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <Button Content="{l:Tr GameMode.Activate}" Command="{Binding ActivateCommand}" Style="{StaticResource AccentButton}"
+                                    Visibility="{Binding IsActive, Converter={StaticResource InverseBoolToVisibility}}" />
+                            <Button Content="{l:Tr GameMode.Deactivate}" Command="{Binding DeactivateCommand}"
+                                    Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="&#xE945;" FontSize="22" VerticalAlignment="Center" Margin="0,0,14,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+                                    <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Success}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{l:Tr GameMode.BestMode}" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding HasSteps, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding StepsTitle}" Style="{StaticResource Caption}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <ItemsControl ItemsSource="{Binding Steps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:BestModeStepViewModel}">
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock DockPanel.Dock="Left" FontSize="13" Margin="2,1,10,0" VerticalAlignment="Top">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+                                                    <Setter Property="Text" Value="&#xE73E;" />
+                                                    <Setter Property="Foreground" Value="{StaticResource Brush.Success}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Tone}" Value="Neutral">
+                                                            <Setter Property="Text" Value="&#xE738;" />
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Tone}" Value="Warning">
+                                                            <Setter Property="Text" Value="&#xE7BA;" />
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <StackPanel>
+                                            <TextBlock TextWrapping="Wrap">
+                                                <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding Result, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                                       Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- What Best Mode does (all games) -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" IsEnabled="{Binding CanToggle}">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr GameMode.Options}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{l:Tr GameMode.OptionsHint}" Style="{StaticResource Hint}" Margin="0,0,0,10" />
+
+                    <CheckBox Content="{l:Tr BestMode.PowerMode}" IsChecked="{Binding Options.PowerMode}" />
+                    <TextBlock Text="{l:Tr BestMode.PowerModeHint}" Style="{StaticResource Hint}" Margin="48,0,0,8" />
+
+                    <CheckBox Content="{l:Tr BestMode.GameMode}" IsChecked="{Binding Options.GameMode}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="48,0,0,8">
+                        <Run Text="{l:Tr BestMode.GameModeHint}" />
+                        <Hyperlink Command="{Binding OpenGamingSettingsCommand}" Foreground="{StaticResource Brush.AccentHover}">
+                            <Run Text="{l:Tr GameMode.OpenGamingSettings}" />
+                        </Hyperlink>
+                    </TextBlock>
+
+                    <CheckBox Content="{l:Tr BestMode.LowerApps}" IsChecked="{Binding Options.LowerApps}" />
+                    <TextBlock Text="{l:Tr BestMode.LowerAppsHint}" Style="{StaticResource Hint}" Margin="48,0,0,8" />
+
+                    <CheckBox Content="{l:Tr BestMode.CloseApps}" IsChecked="{Binding Options.CloseApps}" />
+                    <CheckBox Content="{l:Tr BestMode.ReopenApps}" IsChecked="{Binding Options.ReopenClosedApps}" Margin="48,2,0,8"
+                              IsEnabled="{Binding Options.CloseApps}" />
+
+                    <CheckBox Content="{l:Tr BestMode.CleanTemp}" IsChecked="{Binding Options.CleanTemp}" />
+                    <TextBlock Text="{l:Tr BestMode.CleanTempHint}" Style="{StaticResource Hint}" Margin="48,0,0,8" />
+
+                    <CheckBox Content="{l:Tr BestMode.PurgeStandby}" IsChecked="{Binding Options.PurgeStandby}" />
+                    <TextBlock Text="{l:Tr BestMode.PurgeStandbyHint}" Style="{StaticResource Hint}" Margin="48,0,0,0" />
+                    <TextBlock Text="{l:Tr BestMode.PurgeStandbyNotAdmin}" Style="{StaticResource Caption}" Foreground="{StaticResource Brush.Warning}"
+                               Margin="48,2,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Background apps: the user decides for each one -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{l:Tr GameMode.AppsRefresh}" Command="{Binding RefreshAppsCommand}" Padding="12,6" />
+                        <TextBlock Text="{l:Tr GameMode.Apps}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
+                    </DockPanel>
+                    <TextBlock Text="{l:Tr GameMode.AppsHint}" Style="{StaticResource Hint}" Margin="0,6,0,0" />
+                    <Border Style="{StaticResource WarningBox}" Margin="0,10,0,6">
+                        <TextBlock Text="{l:Tr GameMode.CloseWarning}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" />
+                    </Border>
+
+                    <TextBlock Text="{l:Tr GameMode.AppsLoading}" Style="{StaticResource Caption}" Margin="0,6,0,0"
+                               Visibility="{Binding AppsLoading, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{l:Tr GameMode.AppsEmpty}" Style="{StaticResource Caption}" Margin="0,6,0,0"
+                               Visibility="{Binding HasNoApps, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding Apps}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:BackgroundAppViewModel}">
+                                <Border BorderBrush="{StaticResource Brush.CardBorder}" BorderThickness="0,1,0,0" Padding="0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="200" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Details}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1" VerticalAlignment="Center" ItemsSource="{x:Static l:Options.AppActions}"
+                                                  SelectedValuePath="Value" SelectedValue="{Binding Action}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Notifications: Windows does this itself; we only point to the setting -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr GameMode.Notifications}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{l:Tr GameMode.NotificationsText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    <Button Content="{l:Tr GameMode.OpenNotificationSettings}" Command="{Binding OpenNotificationSettingsCommand}"
+                            HorizontalAlignment="Left" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xEA18;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top"
+                               Foreground="{StaticResource Brush.Accent}" />
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock Text="{l:Tr GameMode.Safety}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                        <TextBlock Text="{l:Tr GameMode.SafetyText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

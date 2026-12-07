@@ -9,8 +9,33 @@ back to Windows (about 3 MB in Task Manager while in the tray). Its window is dr
 not the GPU: it never shares the graphics card with your game (and uses ~45 MB instead of ~190 MB
 while open).
 
-> Status: **stage 5 of 8** (profiles, tray, TR/EN UI, game detection, display adjustments,
-> crosshair, FPS / temperature overlay). See the roadmap.
+> Status: **stage 6 of 8** (profiles, tray, TR/EN UI, game detection, display adjustments,
+> crosshair, FPS / temperature overlay, Best Mode). See the roadmap.
+
+## Game Mode: "Best Mode" (one click, fully reversible)
+
+- One button (Game Mode page, dashboard or the tray menu) gets the PC ready for a game; a game
+  profile can also turn it on by itself when that game starts. Turning it off, closing the game,
+  exiting the app or the next start after a crash puts everything back.
+- What it does is chosen once for all games:
+  - **Power mode "Best performance"** (Windows 11 Settings → Power, no administrator rights). With
+    another power plan, the "High performance" plan is used if it exists. A mode the user changes
+    in the meantime is kept.
+  - **Windows Game Mode** is turned on only if the user had turned it off.
+  - **Background apps:** the page lists the apps that are open; for each one the user picks
+    *Leave alone*, *Lower priority* or *Close*. Nothing is touched by default. "Close" first asks
+    the app to close like its X button, and ends it only if it is still running after 5 seconds
+    (tray apps); closed apps can be started again afterwards (as the normal user, at normal
+    priority). Windows parts, launchers (Steam, Epic, ...), anti-cheat services, security software
+    and games never appear in the list and are never touched.
+  - **Game priority** (per profile, *Above normal* or *High*): only for games without anti-cheat.
+    Games with anti-cheat (or unknown) are never opened.
+  - **Temp cleaning** (off by default, cannot be undone): files older than 1 day in the user's own
+    Temp folder, files in use are skipped, background disk priority.
+  - **Standby memory purge** (off by default): needs administrator rights; skipped otherwise.
+- Notifications are not changed by the app: Windows 11 silences them by itself while a game is
+  played ("Do not disturb" → "when playing a game"); the page links to that setting.
+- After each run the page lists what was done, skipped or already set.
 
 ## Performance overlay (FPS, temperatures, usage)
 
@@ -138,7 +163,8 @@ Useful command-line options:
 ```
 src/GamerControlPanel.Core    UI-independent logic: models, storage, restore journal,
                               localization, process tuning, crosshair geometry,
-                              sensors (LibreHardwareMonitor), FPS counter (ETW)
+                              sensors (LibreHardwareMonitor), FPS counter (ETW),
+                              Best Mode (power mode, priorities, app closing, cleanup)
 src/GamerControlPanel.App     WPF (MVVM) UI, tray icon, dark theme, language files
 tests/GamerControlPanel.Core.Tests
 installer/GamerControlPanel.iss   Inno Setup installer script
@@ -186,7 +212,7 @@ in a `Languages` folder next to `GamerControlPanel.exe`; it is loaded on start.
 3. ✅ Brightness / gamma / color filters
 4. ✅ Crosshair overlay
 5. ✅ FPS and temperature overlay
-6. Game mode and FPS boost (safe, reversible)
+6. ✅ Game mode and FPS boost (safe, reversible)
 7. Per-game graphics recommendations
 8. Performance overhead test and optimization
 
@@ -201,6 +227,10 @@ boştayken hiçbir şeyi yoklamaz.
 - **Overlay:** oyunun köşesinde FPS, CPU/GPU kullanımı, GPU sıcaklığı, RAM ve uygulama yükü
   (Ctrl+Alt+F11). FPS izni ve CPU sıcaklığı tamamen kullanıcının tercihine bırakılır; CPU
   sıcaklığı varsayılan olarak kapalıdır (PawnIO sürücüsü + yönetici izni gerekir).
+- **En İyi Mod:** tek tıkla (Oyun Modu sayfası, ana ekran veya tepsi menüsü) güç modunu "En iyi
+  performans"a alır, seçtiğin arka plan uygulamalarının önceliğini düşürür veya kapatır, istersen
+  geçici dosyaları temizler. Her değişiklik önce kaydedilir ve kapatınca geri alınır. Oyun profili
+  isterse oyun açılınca kendiliğinden açılır. Anti-cheat'li oyunlara hiç dokunulmaz.
 - **İndirmek için:** Releases sayfasından `GamerControlPanel-Setup-vX.Y.Z.exe` dosyasını
   (yaklaşık 4 MB) indir, çift tıkla, kurulumu tamamla. Bilgisayarda .NET 10 yoksa kurulum onu
   Microsoft'tan bir kez indirir. SmartScreen uyarısı çıkarsa: **Ek bilgi → Yine de çalıştır**.

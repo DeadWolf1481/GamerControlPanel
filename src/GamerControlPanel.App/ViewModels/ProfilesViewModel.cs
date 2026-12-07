@@ -28,6 +28,7 @@ public sealed partial class ProfilesViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+    [NotifyPropertyChangedFor(nameof(SelectedIsGame), nameof(SelectedHasAntiCheat), nameof(CanRaiseGamePriority))]
     private GameProfile? _selected;
 
     [ObservableProperty] private int _selectedTab;
@@ -194,8 +195,23 @@ public sealed partial class ProfilesViewModel : ObservableObject
         }
     }
 
-    /// <summary>Set by the app: the game's own name, for "standard name" on a game profile.</summary>
-    public Func<string, string?>? GameNameLookup { get; set; }
+    /// <summary>Set by the app: finds a game in the list (its name, whether it has anti-cheat).</summary>
+    public Func<string, GameDefinition?>? GameLookup { get; set; }
+
+    /// <summary>A game profile (not the desktop profile).</summary>
+    public bool SelectedIsGame => Selected is { IsDefault: false };
+
+    /// <summary>Unknown counts as "has anti-cheat" (the safe side).</summary>
+    public bool SelectedHasAntiCheat => Selected?.GameId is not { } id || GameLookup?.Invoke(id)?.AntiCheat != false;
+
+    /// <summary>The game's priority may only be raised for games without anti-cheat.</summary>
+    public bool CanRaiseGamePriority => SelectedIsGame && !SelectedHasAntiCheat;
+
+    /// <summary>Set by the main view model: opens the Game Mode page.</summary>
+    public Action? OpenGameModeRequested { get; set; }
+
+    [RelayCommand]
+    private void OpenGameMode() => OpenGameModeRequested?.Invoke();
 
     /// <summary>Gives the selected profile its standard name back (desktop, or the game's name).</summary>
     [RelayCommand]
@@ -207,7 +223,7 @@ public sealed partial class ProfilesViewModel : ObservableObject
         }
 
         var standard = profile.IsDefault ? Localizer.Get("Profiles.DefaultName")
-            : profile.GameId is { } gameId ? GameNameLookup?.Invoke(gameId) : null;
+            : profile.GameId is { } gameId ? GameLookup?.Invoke(gameId)?.Name : null;
         if (!string.IsNullOrWhiteSpace(standard))
         {
             profile.Name = standard;

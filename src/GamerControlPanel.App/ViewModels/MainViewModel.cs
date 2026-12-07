@@ -6,11 +6,15 @@ namespace GamerControlPanel.App.ViewModels;
 
 public sealed class DashboardViewModel : ObservableObject
 {
-    public DashboardViewModel(SessionViewModel session, AppLoadViewModel load)
+    public DashboardViewModel(SessionViewModel session, AppLoadViewModel load, GameModeViewModel gameMode)
     {
         Session = session;
         Load = load;
+        GameMode = gameMode;
     }
+
+    /// <summary>Best Mode status and its one-click button.</summary>
+    public GameModeViewModel GameMode { get; }
 
     public SessionViewModel Session { get; }
 
@@ -27,6 +31,7 @@ public sealed partial class MainViewModel : ObservableObject
         DashboardViewModel dashboard,
         ProfilesViewModel profiles,
         GamesViewModel games,
+        GameModeViewModel gameMode,
         SettingsViewModel settings,
         AppLoadViewModel load)
     {
@@ -37,7 +42,7 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("Nav.Dashboard", "", dashboard),
             new NavItem("Nav.Profiles", "", profiles),
             new NavItem("Nav.Games", "", games),
-            new NavItem("Nav.GameMode", "", new PlaceholderViewModel("Nav.GameMode", 6)),
+            new NavItem("Nav.GameMode", "", gameMode),
             new NavItem("Nav.Graphics", "", new PlaceholderViewModel("Nav.Graphics", 7)),
             new NavItem("Nav.PerfTest", "", new PlaceholderViewModel("Nav.PerfTest", 8)),
             new NavItem("Nav.Settings", "", settings),
@@ -46,6 +51,7 @@ public sealed partial class MainViewModel : ObservableObject
         games.OpenProfileRequested = ShowProfile;
         profiles.OpenGamesRequested = () => SelectedNav = NavItems.First(n => n.Page == games);
         profiles.OpenSettingsRequested = () => SelectedNav = NavItems.First(n => n.Page == settings);
+        profiles.OpenGameModeRequested = () => SelectedNav = NavItems.First(n => n.Page == gameMode);
     }
 
     public IReadOnlyList<NavItem> NavItems { get; }
@@ -56,7 +62,23 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string VersionText => "v" + AppVersion.Display;
 
-    public void OnWindowOpened() => Load.Start();
+    /// <summary>The Game Mode page lists the running apps when it is opened (not in the background).</summary>
+    partial void OnSelectedNavChanged(NavItem value)
+    {
+        if (value.Page is GameModeViewModel gameMode)
+        {
+            gameMode.RefreshAppsCommand.Execute(null);
+        }
+    }
+
+    public void OnWindowOpened()
+    {
+        Load.Start();
+        if (SelectedNav.Page is GameModeViewModel gameMode)
+        {
+            gameMode.RefreshAppsCommand.Execute(null);
+        }
+    }
 
     public void OnWindowClosed() => Load.Stop();
 
