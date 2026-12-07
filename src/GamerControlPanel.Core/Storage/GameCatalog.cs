@@ -27,6 +27,7 @@ public sealed partial class GameCatalog
     private readonly List<GameDefinition> _builtIn = [];
     private readonly List<GameDefinition> _custom = [];
     private readonly List<string> _removedNonGames = [];
+    private readonly List<(string CustomId, string BuiltInId)> _nowBuiltIn = [];
 
     public GameCatalog(string customGamesFile)
     {
@@ -61,6 +62,12 @@ public sealed partial class GameCatalog
 
     /// <summary>Custom entries dropped on load because they are not games (their profiles can go too).</summary>
     public IReadOnlyList<string> RemovedNonGames => _removedNonGames;
+
+    /// <summary>
+    /// Custom entries dropped on load because the built-in list now has the same game
+    /// (their profiles can move to the built-in entry).
+    /// </summary>
+    public IReadOnlyList<(string CustomId, string BuiltInId)> NowBuiltIn => _nowBuiltIn;
 
     public event EventHandler? Changed;
 
@@ -97,6 +104,7 @@ public sealed partial class GameCatalog
                 }
             }
 
+            DropCustomCoveredByBuiltIn();
             BuiltInSource = file.Source;
             BuiltInUpdated = file.Updated;
             Changed?.Invoke(this, EventArgs.Empty);
@@ -172,7 +180,7 @@ public sealed partial class GameCatalog
                 return (null, AddGameError.Launcher);
         }
 
-        if (IsKnownExecutable(exeName))
+        if (OwnerOf(exeName) is not null)
         {
             return (null, AddGameError.AlreadyListed);
         }
@@ -202,6 +210,39 @@ public sealed partial class GameCatalog
         SaveCustom();
         Changed?.Invoke(this, EventArgs.Empty);
         return true;
+    }
+
+    /// <summary>
+    /// The game that always matches this exe (one without a window-title condition). Exe names a
+    /// built-in game only claims with a title check (e.g. Client-Win64-Shipping.exe) can still be added.
+    /// </summary>
+    private GameDefinition? OwnerOf(string exeName) =>
+        All.FirstOrDefault(g => string.IsNullOrEmpty(g.WindowTitleContains)
+            && g.Executables.Exists(e => string.Equals(e, exeName, StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>
+    /// A game the user added by hand that a newer built-in list now covers: the built-in entry
+    /// always wins the match, so the custom copy would only show up twice in the list.
+    /// </summary>
+    private void DropCustomCoveredByBuiltIn()
+    {
+        _nowBuiltIn.Clear();
+        foreach (var game in _custom.ToArray())
+        {
+            var builtIn = _builtIn.FirstOrDefault(b => string.IsNullOrEmpty(b.WindowTitleContains)
+                && game.Executables.TrueForAll(e => b.Executables.Exists(x => string.Equals(x, e, StringComparison.OrdinalIgnoreCase))));
+            if (builtIn is not null)
+            {
+                Log.Info($"'{game.Name}' is now a built-in game ('{builtIn.Name}'); removing the custom copy.");
+                _custom.Remove(game);
+                _nowBuiltIn.Add((game.Id, builtIn.Id));
+            }
+        }
+
+        if (_nowBuiltIn.Count > 0)
+        {
+            SaveCustom();
+        }
     }
 
     private static bool IsValid(GameDefinition game, bool custom) =>

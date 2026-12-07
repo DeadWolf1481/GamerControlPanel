@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
 
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
     <Product>Gamer Control Panel</Product>
     <Copyright>Copyright (c) 2026 DeadWolf1481</Copyright>
     <Authors>DeadWolf1481</Authors>

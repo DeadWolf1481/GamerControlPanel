@@ -63,7 +63,7 @@ overlay'i, tek tıkla "En İyi Mod", oyun oyun grafik önerileri ve oyun geçmi�
   uygulamalarının önceliğini düşürür veya kapatır, istersen geçici dosyaları temizler. Her
   değişiklik önce kaydedilir, kapatınca geri alınır. Oyun profili isterse oyun açılınca
   kendiliğinden açılır.
-- **Grafik önerileri:** 20 oyun için oyunun kendi ayar menüsünde neyi seçmen gerektiğini,
+- **Grafik önerileri:** 51 oyun için oyunun kendi ayar menüsünde neyi seçmen gerektiğini,
   nedeniyle birlikte gösterir. Tercihin (FPS öncelikli / Dengeli / Kalite öncelikli) ve
   bilgisayarının seviyesi dikkate alınır. Listede olmayan oyunlar için genel öneriler çıkar;
   oyunda seçtiğin değerleri ve kendi ayar satırlarını yazabilir, son oyun oturumunu (FPS, sıcaklık,
@@ -79,9 +79,21 @@ overlay'i, tek tıkla "En İyi Mod", oyun oyun grafik önerileri ve oyun geçmi�
   hafif / beklenenden yüksek" diye gösterilir.
 - **Türkçe ve İngilizce** arayüz.
 
-**Tanıdığı oyunlar:** Roblox, PUBG: Battlegrounds, League of Legends, VALORANT, Counter-Strike 2,
-Fortnite, GTA V, Minecraft, Apex Legends, Dota 2, Marvel Rivals, Overwatch, Rainbow Six Siege X,
-Call of Duty, Rocket League, Rust, Escape from Tarkov, THE FINALS, Battlefield 6, ARC Raiders.
+**Tanıdığı oyunlar (51):** Steam, Epic ve kendi başlatıcılarında en çok oynananlar.
+
+- **Rekabetçi / nişancı:** Counter-Strike 2, VALORANT, Fortnite, PUBG: Battlegrounds, Apex Legends,
+  Call of Duty, Overwatch, Rainbow Six Siege X, Marvel Rivals, THE FINALS, Battlefield 6,
+  ARC Raiders, Escape from Tarkov, Delta Force, Arena Breakout: Infinite, Hunt: Showdown 1896,
+  Deadlock, Team Fortress 2, War Thunder
+- **MOBA / spor / yarış:** League of Legends, Dota 2, Rocket League, EA SPORTS FC, Forza Horizon 6
+- **Aksiyon / co-op:** HELLDIVERS 2, Destiny 2, Warframe, NARAKA: BLADEPOINT, Dead by Daylight,
+  Fall Guys
+- **Açık dünya / RPG:** GTA V, Red Dead Redemption 2, Cyberpunk 2077, ELDEN RING, Baldur's Gate 3,
+  The Witcher 3, Monster Hunter Wilds, Path of Exile 2, Phantom Blade Zero, AION 2
+- **Gacha:** Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves
+- **Hayatta kalma / simülasyon:** Minecraft, Roblox, Rust, Palworld, Valheim, DayZ,
+  Euro Truck Simulator 2
+
 Listede olmayan bir oyunu Oyunlar sayfasından tek tıkla ekleyebilirsin.
 
 ## Ban riski var mı?
@@ -201,7 +213,7 @@ Windows shows a download link when you start it.
 - The level is a rough guess from the graphics card model (read with DXGI, the standard Windows
   adapter list), lowered when memory or the processor would hold games back. The user can pick
   the level by hand. The hardware is read once, when the page is first opened.
-- Advice for the 20 built-in games and general tips for every other game:
+- Advice for the 51 built-in games and general tips for every other game:
   [`src/GamerControlPanel.App/Data/graphics.json`](src/GamerControlPanel.App/Data/graphics.json),
   with its source and review date. Setting names are as in each game's English menu; games
   whose menus change often are marked "medium confidence". A `graphics.json` in a `Data` folder
@@ -375,11 +387,13 @@ User data lives in `%APPDATA%\GamerControlPanel\`:
 ### Game list
 
 The built-in list is [`src/GamerControlPanel.App/Data/games.json`](src/GamerControlPanel.App/Data/games.json)
-(Roblox, PUBG, League of Legends, Valorant, CS2, Fortnite, GTA V, Minecraft, Apex Legends,
-Dota 2, Marvel Rivals, Overwatch, Rainbow Six Siege X, Call of Duty, Rocket League, Rust,
-Escape from Tarkov, THE FINALS, Battlefield 6, ARC Raiders), with its source and review date.
-Entries with `"confidence": "low"` have an exe name that still needs confirming on a real
-install. To update the list without a new build, put a `games.json` in a `Data` folder next to
+(51 of the most played games on Steam, Epic and their own launchers; the full list is in the
+Turkish section above), with its source and review date. Entries with `"confidence": "low"` have
+an exe name that still needs confirming on a real install. Exe names that other programs use too
+(for example Unreal Engine's `Client-Win64-Shipping.exe`) also need a word from the window title
+(`"windowTitleContains"`). `"antiCheat": false` is only set for games known to ship without one;
+anything uncertain counts as protected. A custom game that a newer built-in list covers is
+dropped on start, and its profile moves to the built-in entry. To update the list without a new build, put a `games.json` in a `Data` folder next to
 `GamerControlPanel.exe`. Users add their own games on the Games page (stored in
 `%APPDATA%\GamerControlPanel\custom-games.json`).
 

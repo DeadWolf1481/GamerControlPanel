@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updated": "2026-12-07",
-  "source": "Process names as commonly found in each game's install folder, compiled on the date above. They were not re-checked against fresh installs: entries with confidence \"low\" especially need confirmation. Anti-cheat names are the publicly announced systems.",
+  "source": "Process names as commonly found in each game's install folder, compiled on the date above. They were not re-checked against fresh installs: entries with confidence \"low\" especially need confirmation. Anti-cheat names are the publicly announced systems. Checked against PCGamingWiki, Steam depot file lists, developer support pages and patch notes where they could be read.",
   "games": [
     {
       "id": "roblox",
@@ -171,6 +171,282 @@
       "antiCheatName": "Easy Anti-Cheat",
       "confidence": "medium",
       "note": "PioneerGame.exe is named in Embark's troubleshooting help."
+    },
+    {
+      "id": "deadlock",
+      "name": "Deadlock",
+      "executables": [ "deadlock.exe", "project8.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "VAC",
+      "confidence": "high",
+      "note": "Matches game\\bin\\win64\\deadlock.exe (current builds). project8.exe was the name in 2024 builds (Project8Staging folder); kept for old installs."
+    },
+    {
+      "id": "deltaforce",
+      "name": "Delta Force",
+      "executables": [ "DeltaForceClient-Win64-Shipping.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "ACE (Anti-Cheat Expert)",
+      "confidence": "low",
+      "note": "Matches Game\\DeltaForce\\Binaries\\Win64\\DeltaForceClient-Win64-Shipping.exe (Warfare / Operations client). Steam first starts Launcher\\df_launcher.exe, which is not included. The Black Hawk Down campaign (UE5, DLC folder) may run a different exe that could not be confirmed."
+    },
+    {
+      "id": "tf2",
+      "name": "Team Fortress 2",
+      "executables": [ "tf_win64.exe", "tf.exe" ],
+      "windowTitleContains": "Team Fortress 2",
+      "antiCheat": true,
+      "antiCheatName": "VAC",
+      "confidence": "high",
+      "note": "tf_win64.exe is the 64-bit default since April 2024, tf.exe the 32-bit build (hl2.exe is no longer used). tf.exe is also Microsoft's Team Foundation command-line tool, hence the window title check."
+    },
+    {
+      "id": "hunt",
+      "name": "Hunt: Showdown 1896",
+      "executables": [ "HuntGame.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat + AnyBrain",
+      "confidence": "high",
+      "note": "Matches bin\\win_x64\\HuntGame.exe, the game process. hunt.exe in the install root is only the starter that Steam launches."
+    },
+    {
+      "id": "abi",
+      "name": "Arena Breakout: Infinite",
+      "executables": [ "UAGame.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "ACE (Anti-Cheat Expert)",
+      "confidence": "high",
+      "note": "Matches ABInfinite\\Binaries\\Win64\\UAGame.exe. Steam first starts Launcher\\arena_breakout_infinite_launcher.exe, which is not included."
+    },
+    {
+      "id": "warthunder",
+      "name": "War Thunder",
+      "executables": [ "aces.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "BattlEye",
+      "confidence": "high",
+      "note": "Matches win64\\aces.exe (win32\\aces.exe has the same name). launcher.exe and the BattlEye starter beac_wt_mlauncher.exe are not the game process. BattlEye replaced Easy Anti-Cheat in December 2024."
+    },
+    {
+      "id": "helldivers2",
+      "name": "HELLDIVERS 2",
+      "executables": [ "helldivers2.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat",
+      "confidence": "high",
+      "note": "The game process in the bin folder. Switched from nProtect GameGuard to Easy Anti-Cheat on 2026-10-20."
+    },
+    {
+      "id": "destiny2",
+      "name": "Destiny 2",
+      "executables": [ "destiny2.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "BattlEye",
+      "confidence": "high",
+      "note": "Matches the game process, not the BattlEye launcher (destiny2launcher.exe)."
+    },
+    {
+      "id": "warframe",
+      "name": "Warframe",
+      "executables": [ "Warframe.x64.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Digital Extremes (built-in)",
+      "confidence": "high",
+      "note": "Same exe for DirectX 11 and DirectX 12. Not the updater (Tools\\Launcher.exe). The global client has no separate third-party anti-cheat, but cheat detection is built into the game, so it is treated as protected."
+    },
+    {
+      "id": "naraka",
+      "name": "NARAKA: BLADEPOINT",
+      "executables": [ "NarakaBladepoint.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "NEAC Protect (NetEase)",
+      "confidence": "high",
+      "note": "Matches the game process, not LauncherGame.exe or the anti-cheat client (NeacClient.exe). Kernel-level driver NeacSafe64.sys."
+    },
+    {
+      "id": "dbd",
+      "name": "Dead by Daylight",
+      "executables": [ "DeadByDaylight-Win64-Shipping.exe", "DeadByDaylight-EGS-Shipping.exe", "DeadByDaylight-WinGDK-Shipping.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat",
+      "confidence": "high",
+      "note": "Steam (Win64), Epic Games Store (EGS) and Microsoft Store / Game Pass (WinGDK) builds. Not the DeadByDaylight.exe bootstrapper in the root folder."
+    },
+    {
+      "id": "fallguys",
+      "name": "Fall Guys",
+      "executables": [ "FallGuys_client_game.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat",
+      "confidence": "high",
+      "note": "Matches the game process, not the Easy Anti-Cheat launcher (FallGuys_client.exe). Same exe for Epic Games Store and the delisted Steam version."
+    },
+    {
+      "id": "rdr2",
+      "name": "Red Dead Redemption 2",
+      "executables": [ "RDR2.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Rockstar (online mode)",
+      "confidence": "high",
+      "note": "Matches the game process, not PlayRDR2.exe (launch stub) or the Rockstar Games Launcher. Story Mode and Red Dead Online share RDR2.exe. No BattlEye/kernel anti-cheat is listed for RDR2 (BattlEye went to GTA Online only), but Rockstar bans cheaters online, so it is treated as protected."
+    },
+    {
+      "id": "cyberpunk",
+      "name": "Cyberpunk 2077",
+      "executables": [ "Cyberpunk2077.exe" ],
+      "antiCheat": false,
+      "confidence": "high",
+      "note": "bin\\x64\\Cyberpunk2077.exe (Steam, GOG, Epic). Matches the game process, not the REDlauncher. Single-player, no anti-cheat."
+    },
+    {
+      "id": "eldenring",
+      "name": "ELDEN RING",
+      "executables": [ "eldenring.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Easy Anti-Cheat",
+      "confidence": "high",
+      "note": "Game\\eldenring.exe. start_protected_game.exe is only the Easy Anti-Cheat bootstrapper that starts it. ELDEN RING NIGHTREIGN is a separate game with its own exe (not covered here)."
+    },
+    {
+      "id": "bg3",
+      "name": "Baldur's Gate 3",
+      "executables": [ "bg3.exe", "bg3_dx11.exe" ],
+      "antiCheat": false,
+      "confidence": "high",
+      "note": "bin\\bg3.exe is the Vulkan build, bin\\bg3_dx11.exe the DirectX 11 build; Launcher\\LariLauncher.exe is the Larian launcher and is not matched. Has co-op multiplayer but no anti-cheat (none on PCGamingWiki or the Steam page; Larian supports mods officially)."
+    },
+    {
+      "id": "witcher3",
+      "name": "The Witcher 3: Wild Hunt",
+      "executables": [ "witcher3.exe" ],
+      "antiCheat": false,
+      "confidence": "high",
+      "note": "Current Remastered version (patch 5.0x, Sept 2026) is DirectX 12 only: bin\\x64_dx12\\witcher3.exe. The old DX11 build used bin\\x64\\witcher3.exe (same file name). Single-player, DRM-free, no anti-cheat. REDprelauncher is not matched."
+    },
+    {
+      "id": "mhwilds",
+      "name": "Monster Hunter Wilds",
+      "executables": [ "MonsterHunterWilds.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Capcom anti-cheat",
+      "confidence": "high",
+      "note": "Steam only. Denuvo Anti-Tamper is listed on the Steam page; press reports also describe Capcom's own anti-cheat and bans for cheats and data-changing mods, so it is treated as protected."
+    },
+    {
+      "id": "genshin",
+      "name": "Genshin Impact",
+      "executables": [ "GenshinImpact.exe", "YuanShen.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "HoYoverse (kernel driver)",
+      "confidence": "high",
+      "note": "GenshinImpact.exe is the global build (HoYoPlay launcher and Epic Games Store); YuanShen.exe is the Chinese mainland build. Matches the game process, not the HoYoPlay launcher."
+    },
+    {
+      "id": "hsr",
+      "name": "Honkai: Star Rail",
+      "executables": [ "StarRail.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "HoYoverse (kernel driver)",
+      "confidence": "high",
+      "note": "Matches the game process, not the HoYoPlay launcher. Same exe name on the global and Chinese builds; the Epic Games Store build is assumed to use it too."
+    },
+    {
+      "id": "zzz",
+      "name": "Zenless Zone Zero",
+      "executables": [ "ZenlessZoneZero.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "HoYoverse (kernel driver)",
+      "confidence": "high",
+      "note": "Matches the game process, not the HoYoPlay launcher. The Steam build (since June 2026) and the Epic build are assumed to use the same exe; not verified."
+    },
+    {
+      "id": "wuwa",
+      "name": "Wuthering Waves",
+      "executables": [ "Client-Win64-Shipping.exe" ],
+      "windowTitleContains": "Wuthering Waves",
+      "antiCheat": true,
+      "antiCheatName": "ACE (Anti-Cheat Expert)",
+      "confidence": "high",
+      "note": "Generic Unreal Engine exe name (Wuthering Waves Game\\Client\\Binaries\\Win64), so the window title is checked too. Same exe for the Kuro launcher, Steam and Epic builds; the launcher.exe is not the game."
+    },
+    {
+      "id": "phantomblade",
+      "name": "Phantom Blade Zero",
+      "executables": [ "PBZ.exe" ],
+      "antiCheat": false,
+      "confidence": "low",
+      "note": "Single-player only; the Steam page lists Denuvo (anti-tamper DRM, not anti-cheat) and no anti-cheat. Exe name from guide sites only (Task Manager and mod guides); not checked on SteamDB or PCGamingWiki. Epic build exe not verified."
+    },
+    {
+      "id": "aion2",
+      "name": "AION 2",
+      "executables": [ "AION2.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "NCGuard (NCSOFT)",
+      "confidence": "low",
+      "note": "Exe name from a user's NCGuard log on Steam Community and from error dialogs quoted by guide sites; not checked on SteamDB or PCGamingWiki. Assumed the same for Steam and PURPLE launcher builds. PURPLE builds also run VIOLET anti-cheat."
+    },
+    {
+      "id": "palworld",
+      "name": "Palworld",
+      "executables": [ "Palworld-Win64-Shipping.exe", "Palworld-WinGDK-Shipping.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Unconfirmed (treated as protected)",
+      "confidence": "high",
+      "note": "Palworld.exe is only the starter Steam runs; the game window belongs to Palworld-Win64-Shipping.exe (Steam). Palworld-WinGDK-Shipping.exe is the Xbox / Game Pass build (one source). No anti-cheat is confirmed; marked true to stay safe because Pocketpair announced one for official servers in 2024."
+    },
+    {
+      "id": "valheim",
+      "name": "Valheim",
+      "executables": [ "valheim.exe" ],
+      "antiCheat": false,
+      "confidence": "high",
+      "note": "Same exe for the DirectX and Vulkan modes (Steam launch config). No built-in anti-cheat; anti-cheat exists only as optional community server mods. The Xbox / Microsoft Store exe name was not checked."
+    },
+    {
+      "id": "dayz",
+      "name": "DayZ",
+      "executables": [ "DayZ_x64.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "BattlEye",
+      "confidence": "high",
+      "note": "DayZ_BE.exe only starts BattlEye and DayZLauncher.exe is the launcher; the game window belongs to DayZ_x64.exe (Steam launches \"DayZ_BE.exe -exe DayZ_x64.exe\")."
+    },
+    {
+      "id": "ets2",
+      "name": "Euro Truck Simulator 2",
+      "executables": [ "eurotrucks2.exe" ],
+      "antiCheat": false,
+      "confidence": "high",
+      "note": "Same exe name for the DirectX 11 and OpenGL modes (bin\\win_x64). No anti-cheat in the game or its Convoy mode; the third-party TruckersMP mod runs inside the same exe with its own rules."
+    },
+    {
+      "id": "eafc",
+      "name": "EA SPORTS FC 26 / FC 27",
+      "executables": [ "FC26.exe", "FC27.exe", "fc27_trial.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "EA Javelin",
+      "confidence": "high",
+      "note": "Kernel-level anti-cheat. Same exes for the EA app and Steam. FC26.exe is named in many EA forum reports; FC27.exe and fc27_trial.exe (EA Play trial) in fewer reports. The FC 26 trial exe name is not confirmed."
+    },
+    {
+      "id": "forza",
+      "name": "Forza Horizon 6",
+      "executables": [ "ForzaHorizon6.exe" ],
+      "antiCheat": true,
+      "antiCheatName": "Playground Games (built-in)",
+      "confidence": "high",
+      "note": "Name from Steam's launch config and several crash guides. The Microsoft Store / Game Pass build is expected to use the same name (as Forza Horizon 5 did) but was not checked. Forza Horizon 5 is not included: its graphics menu is quite different."
+    },
+    {
+      "id": "poe2",
+      "name": "Path of Exile 2",
+      "executables": [ "PathOfExile.exe", "PathOfExileSteam.exe", "PathOfExile_x64Steam.exe", "PathOfExile_KG.exe" ],
+      "windowTitleContains": "Path of Exile 2",
+      "antiCheat": true,
+      "antiCheatName": "Grinding Gear Games (built-in)",
+      "confidence": "high",
+      "note": "Path of Exile 1 uses the same exe names, so the window title must contain \"Path of Exile 2\". PathOfExile.exe = standalone, PathOfExileSteam.exe = Steam; PathOfExile_x64Steam.exe and PathOfExile_KG.exe (Korean Kakao build) come from one forum report each. The Epic Games exe name is not confirmed."
     }
   ]
 }

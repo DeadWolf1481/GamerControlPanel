@@ -128,6 +128,21 @@ public sealed partial class ProfilesViewModel : ObservableObject
         return profile;
     }
 
+    /// <summary>
+    /// A game the user added by hand is now built in: its profile (with the user's settings) moves
+    /// to the built-in entry. If that already has a profile, it stays as a normal profile.
+    /// </summary>
+    public void MoveGameProfile(string fromGameId, string toGameId)
+    {
+        if (FindForGame(fromGameId) is not { } profile)
+        {
+            return;
+        }
+
+        profile.GameId = FindForGame(toGameId) is null ? toGameId : null;
+        LastSaveFailed = !TrySave(profile);
+    }
+
     /// <summary>Removes a game's profile without asking (the caller already confirmed).</summary>
     public void DeleteForGame(string gameId)
     {

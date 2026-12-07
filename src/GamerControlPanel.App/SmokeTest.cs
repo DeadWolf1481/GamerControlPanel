@@ -364,7 +364,7 @@ internal static class SmokeTest
         report.AppendLine($"custom game: {custom?.Id ?? addError.ToString()}");
         var problems = new List<string>();
 
-        foreach (var id in new[] { "valorant", "cs2", "fortnite", "minecraft", custom?.Id })
+        foreach (var id in new[] { "valorant", "cs2", "fortnite", "minecraft", "cyberpunk", "wuwa", custom?.Id })
         {
             if (id is null)
             {
@@ -407,6 +407,31 @@ internal static class SmokeTest
         {
             problems.Add("a game without its own guide did not get the general tips");
         }
+
+        // Every built-in game has its own advice for every preset (no screenshots).
+        var builtIn = graphics.Games.Where(g => !g.Game.IsCustom).Select(g => g.Game.Id).ToList();
+        foreach (var id in builtIn)
+        {
+            graphics.SelectGame(id);
+            if (graphics.IsGeneral)
+            {
+                problems.Add($"{id}: no guide of its own");
+                continue;
+            }
+
+            foreach (var preset in Enum.GetValues<Core.Models.GraphicsPreset>())
+            {
+                graphics.Preset = preset;
+                if (graphics.Rows.Count == 0 || graphics.Rows.Any(r => string.IsNullOrWhiteSpace(r.Value) || r.Value.Contains('{')))
+                {
+                    problems.Add($"{id} / {preset}: empty or unfilled advice");
+                }
+            }
+
+            graphics.Preset = Core.Models.GraphicsPreset.Balanced;
+        }
+
+        report.AppendLine($"built-in games checked: {builtIn.Count}");
 
         // Notes land in the game's profile.
         graphics.SelectGame("cs2");

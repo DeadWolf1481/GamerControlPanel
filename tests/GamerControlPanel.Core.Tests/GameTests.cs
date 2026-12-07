@@ -17,16 +17,20 @@ public class GameCatalogTests
     }
 
     [Fact]
-    public void Shipped_list_has_the_twenty_games_with_source_and_date()
+    public void Shipped_list_has_the_built_in_games_with_source_and_date()
     {
         using var temp = new TempFolder();
         var catalog = LoadShipped(temp);
 
-        Assert.Equal(20, catalog.All.Count);
+        Assert.Equal(51, catalog.All.Count);
         Assert.False(string.IsNullOrWhiteSpace(catalog.BuiltInSource));
         Assert.Matches(@"^\d{4}-\d{2}-\d{2}$", catalog.BuiltInUpdated);
         foreach (var name in new[] { "Roblox", "PUBG", "League of Legends", "Valorant", "Counter-Strike 2", "Fortnite", "Grand Theft Auto V", "Minecraft", "Apex Legends", "Dota 2",
-            "Marvel Rivals", "Overwatch", "Rainbow Six Siege", "Call of Duty", "Rocket League", "Rust", "Escape from Tarkov", "THE FINALS", "Battlefield 6", "ARC Raiders" })
+            "Marvel Rivals", "Overwatch", "Rainbow Six Siege", "Call of Duty", "Rocket League", "Rust", "Escape from Tarkov", "THE FINALS", "Battlefield 6", "ARC Raiders",
+            "Deadlock", "Delta Force", "Team Fortress 2", "Hunt: Showdown", "Arena Breakout", "War Thunder", "HELLDIVERS 2", "Destiny 2", "Warframe",
+            "NARAKA", "Dead by Daylight", "Fall Guys", "Red Dead Redemption 2", "Cyberpunk 2077", "ELDEN RING", "Baldur's Gate 3", "The Witcher 3",
+            "Monster Hunter Wilds", "Genshin Impact", "Honkai: Star Rail", "Zenless Zone Zero", "Wuthering Waves", "Phantom Blade Zero", "AION 2",
+            "Palworld", "Valheim", "DayZ", "Euro Truck Simulator 2", "EA SPORTS FC", "Forza Horizon 6", "Path of Exile 2" })
         {
             Assert.Contains(catalog.All, g => g.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
         }
@@ -45,12 +49,13 @@ public class GameCatalogTests
     }
 
     [Fact]
-    public void Only_minecraft_is_without_anti_cheat_and_uncertain_entries_explain_why()
+    public void Only_games_known_to_have_no_anti_cheat_are_marked_so_and_uncertain_entries_explain_why()
     {
         using var temp = new TempFolder();
         var games = LoadShipped(temp).All;
 
-        Assert.Equal(["minecraft"], games.Where(g => !g.AntiCheat).Select(g => g.Id));
+        // Single-player games (and Valheim, which ships none). Everything else, also "not sure", counts as protected.
+        Assert.Equal(["bg3", "cyberpunk", "ets2", "minecraft", "phantomblade", "valheim", "witcher3"], games.Where(g => !g.AntiCheat).Select(g => g.Id).Order());
         Assert.All(games.Where(g => g.IsLowConfidence), g => Assert.False(string.IsNullOrWhiteSpace(g.Note)));
     }
 
@@ -62,6 +67,14 @@ public class GameCatalogTests
     [InlineData("RustClient.exe", "", "rust")]
     [InlineData("Marvel-Win64-Shipping.exe", "", "marvelrivals")]
     [InlineData("Overwatch Launcher.exe", "", null)]                         // the launcher is not the game
+    [InlineData("aces.exe", "", "warthunder")]
+    [InlineData("Client-Win64-Shipping.exe", "Wuthering Waves  ", "wuwa")]
+    [InlineData("Client-Win64-Shipping.exe", "Some other Unreal game", null)]  // generic Unreal Engine name
+    [InlineData("tf.exe", "Team Fortress 2 - Direct3D 9 - 64 Bit", "tf2")]
+    [InlineData("tf.exe", "", null)]                                         // also Microsoft's Team Foundation tool
+    [InlineData("PathOfExile.exe", "Path of Exile 2", "poe2")]
+    [InlineData("PathOfExile.exe", "Path of Exile", null)]                   // the first game uses the same exe names
+    [InlineData("start_protected_game.exe", "", null)]                       // anti-cheat starter, not the game
     [InlineData("javaw.exe", "Some other Java tool", null)]                   // generic host
     [InlineData("notepad.exe", "", null)]
     public void Match_finds_the_right_game(string exe, string title, string? expectedId)
@@ -81,7 +94,7 @@ public class GameCatalogTests
         Assert.Equal(AddGameError.NotAnExe, catalog.AddCustom("X", @"C:\Games\readme.txt", true).Error);
         Assert.Equal(AddGameError.AlreadyListed, catalog.AddCustom("My CS", @"D:\Steam\cs2.exe", true).Error);
 
-        var (game, error) = catalog.AddCustom("Elden Ring", @"D:\Games\ELDEN RING\Game\eldenring.exe", antiCheat: true);
+        var (game, error) = catalog.AddCustom("Stardew Valley", @"D:\Games\Stardew Valley\Stardew Valley.exe", antiCheat: false);
         Assert.Equal(AddGameError.None, error);
         Assert.NotNull(game);
         Assert.True(game.IsCustom);
@@ -90,9 +103,9 @@ public class GameCatalogTests
         // Survives a restart
         var reloaded = LoadShipped(temp);
         var saved = Assert.Single(reloaded.All, g => g.IsCustom);
-        Assert.Equal("Elden Ring", saved.Name);
-        Assert.Equal(["eldenring.exe"], saved.Executables);
-        Assert.Equal("Elden Ring", reloaded.Match("eldenring.exe", () => "")?.Name);
+        Assert.Equal("Stardew Valley", saved.Name);
+        Assert.Equal(["Stardew Valley.exe"], saved.Executables);
+        Assert.Equal("Stardew Valley", reloaded.Match("Stardew Valley.exe", () => "")?.Name);
 
         Assert.True(reloaded.RemoveCustom(saved.Id));
         Assert.DoesNotContain(LoadShipped(temp).All, g => g.IsCustom);
@@ -118,15 +131,51 @@ public class GameCatalogTests
         File.WriteAllText(temp.File("custom-games.json"), """
             { "games": [
                 { "id": "c-explorer", "name": "explorer", "executables": ["explorer.exe"] },
-                { "id": "c-eldenrng", "name": "Elden Ring", "executables": ["eldenring.exe"] } ] }
+                { "id": "c-stardew", "name": "Stardew Valley", "executables": ["Stardew Valley.exe"] } ] }
             """);
 
         var catalog = LoadShipped(temp);
 
         Assert.Equal(["c-explorer"], catalog.RemovedNonGames);
         Assert.Null(catalog.Match("explorer.exe", () => ""));
-        Assert.Equal("Elden Ring", catalog.Match("eldenring.exe", () => "")?.Name);
+        Assert.Equal("Stardew Valley", catalog.Match("Stardew Valley.exe", () => "")?.Name);
         Assert.Empty(LoadShipped(temp).RemovedNonGames); // the file was cleaned up
+    }
+
+    [Fact]
+    public void A_custom_game_that_is_now_built_in_is_dropped_so_it_is_not_listed_twice()
+    {
+        using var temp = new TempFolder();
+        File.WriteAllText(temp.File("custom-games.json"), """
+            { "games": [
+                { "id": "c-elden", "name": "Elden Ring", "executables": ["ELDENRING.EXE"], "antiCheat": false },
+                { "id": "c-poe1", "name": "Path of Exile", "executables": ["PathOfExile.exe"] },
+                { "id": "c-stardew", "name": "Stardew Valley", "executables": ["Stardew Valley.exe"] } ] }
+            """);
+
+        var catalog = LoadShipped(temp);
+
+        Assert.Equal([("c-elden", "eldenring")], catalog.NowBuiltIn);
+        var elden = catalog.Match("eldenring.exe", () => "");
+        Assert.Equal("eldenring", elden?.Id);
+        Assert.True(elden?.AntiCheat); // the built-in entry knows about Easy Anti-Cheat
+        Assert.Equal(["c-poe1", "c-stardew"], catalog.All.Where(g => g.IsCustom).Select(g => g.Id));
+        Assert.Empty(LoadShipped(temp).NowBuiltIn); // the file was cleaned up
+    }
+
+    [Fact]
+    public void An_exe_a_built_in_game_only_claims_by_window_title_can_still_be_added()
+    {
+        using var temp = new TempFolder();
+        var catalog = LoadShipped(temp);
+
+        var (game, error) = catalog.AddCustom("Path of Exile", @"C:\Games\Path of Exile\PathOfExile.exe", antiCheat: true);
+
+        Assert.Equal(AddGameError.None, error);
+        Assert.Equal("poe2", catalog.Match("PathOfExile.exe", () => "Path of Exile 2")?.Id);
+        Assert.Equal(game, catalog.Match("PathOfExile.exe", () => "Path of Exile"));
+        Assert.Equal(AddGameError.AlreadyListed, catalog.AddCustom("Again", @"D:\PathOfExile.exe", antiCheat: true).Error);
+        Assert.Equal(AddGameError.AlreadyListed, catalog.AddCustom("Elden", @"D:\eldenring.exe", antiCheat: true).Error);
     }
 
     [Fact]

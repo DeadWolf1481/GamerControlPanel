@@ -112,6 +112,11 @@ internal sealed class AppHost : IDisposable
             profiles.DeleteForGame(gameId); // e.g. "explorer" added by mistake: its profile goes to backups
         }
 
+        foreach (var (customId, builtInId) in _games.NowBuiltIn)
+        {
+            profiles.MoveGameProfile(customId, builtInId); // added by hand in an older version, now built in
+        }
+
         _session = new SessionViewModel(profiles.DefaultProfile);
         var bestMode = new BestModeService(_restore, power, windowsGameMode, priority, inspector);
         _gameMode = new GameModeViewModel(bestMode, _settings, inspector, GameExecutables);
