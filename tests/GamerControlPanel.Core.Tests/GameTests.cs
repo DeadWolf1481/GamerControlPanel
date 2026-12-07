@@ -253,6 +253,24 @@ public class GameWatcherTests
     }
 
     [Fact]
+    public void An_unknown_program_in_front_is_remembered_so_it_can_be_added()
+    {
+        using var temp = new TempFolder();
+        var (watcher, desktop, _) = Create(temp);
+        using var __ = watcher;
+
+        desktop.Launch(800, "TslGame_Custom.exe", 60, "PUBG: BATTLEGROUNDS");
+        watcher.OnForegroundChanged(60);
+
+        Assert.Null(watcher.Current);
+        Assert.Equal(new ForegroundApp("TslGame_Custom.exe", "PUBG: BATTLEGROUNDS"), watcher.LastUnknownForeground);
+
+        desktop.Launch(801, "cs2.exe", 61);
+        watcher.OnForegroundChanged(61); // a known game does not overwrite it
+        Assert.Equal("TslGame_Custom.exe", watcher.LastUnknownForeground?.ExeName);
+    }
+
+    [Fact]
     public void A_second_game_does_not_replace_the_running_one()
     {
         using var temp = new TempFolder();

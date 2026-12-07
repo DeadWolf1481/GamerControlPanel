@@ -94,7 +94,7 @@ internal sealed class AppHost : IDisposable
         _mainViewModel = new MainViewModel(
             new DashboardViewModel(_session, load),
             profiles,
-            new GamesViewModel(_games, profiles, _session, _dialogs),
+            new GamesViewModel(_games, profiles, _session, _dialogs, _watcher),
             new SettingsViewModel(_settings, _paths, _displayState, _crosshairState),
             load);
         _display = new DisplayCoordinator(displayController, _session, _mainViewModel, _displayState);

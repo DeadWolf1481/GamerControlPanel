@@ -5,6 +5,9 @@ using GamerControlPanel.Core.Storage;
 
 namespace GamerControlPanel.Core.Detection;
 
+/// <summary>A program that came to the front but is not a known game.</summary>
+public sealed record ForegroundApp(string ExeName, string Title);
+
 public sealed class GameSession
 {
     public required GameDefinition Game { get; init; }
@@ -67,6 +70,12 @@ public sealed class GameWatcher : IDisposable
     public event EventHandler<GameSession>? GameWindowChanged;
 
     public GameSession? Current { get; private set; }
+
+    /// <summary>
+    /// The last program in front that is not a known game. Lets the user add a game the app did
+    /// not recognize: start it, come back, and add it in one click.
+    /// </summary>
+    public ForegroundApp? LastUnknownForeground { get; private set; }
 
     public bool IsStarted { get; private set; }
 
@@ -136,6 +145,10 @@ public sealed class GameWatcher : IDisposable
         if (game is not null)
         {
             BeginSession(game, processId, exeName, window);
+        }
+        else
+        {
+            LastUnknownForeground = new ForegroundApp(exeName, _desktop.GetWindowTitle(window));
         }
     }
 

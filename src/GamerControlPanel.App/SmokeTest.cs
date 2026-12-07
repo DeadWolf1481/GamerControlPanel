@@ -52,7 +52,19 @@ internal static class SmokeTest
             var profilePage = vm.Profiles;
             vm.SelectedNav = vm.NavItems.First(n => n.Page == profilePage);
             profilePage.SelectedTab = 0;
-            var display = profilePage.Selected!.Display;
+
+            // The desktop profile never changes the screen.
+            profilePage.Selected = profilePage.DefaultProfile;
+            await Task.Delay(300);
+            if (host.DisplayState.Result.State != Core.Display.DisplayState.Off)
+            {
+                throw new InvalidOperationException("The desktop profile changed the screen.");
+            }
+
+            // A game profile's Display tab previews live.
+            var gameProfile = profilePage.GetOrCreateForGame(new Core.Models.GameDefinition { Id = "smoke-test", Name = "Smoke test", Executables = ["smoke-test.exe"] });
+            profilePage.Selected = gameProfile;
+            var display = gameProfile.Display;
             display.Enabled = true;
             display.Brightness = 103;
             await Task.Delay(400);

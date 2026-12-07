@@ -5,6 +5,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GamerControlPanel.App.Services;
+using GamerControlPanel.Core.Detection;
 using GamerControlPanel.Core.Localization;
 using GamerControlPanel.Core.Models;
 using GamerControlPanel.Core.Storage;
@@ -54,13 +55,18 @@ public sealed partial class GamesViewModel : ObservableObject
     [ObservableProperty] private bool _newHasAntiCheat = true;
     [ObservableProperty] private string _addError = "";
 
-    public GamesViewModel(GameCatalog catalog, ProfilesViewModel profiles, SessionViewModel session, IDialogService dialogs)
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLastSeen), nameof(LastSeenKnownAs))]
+    private ForegroundApp? _lastSeen;
+
+    public GamesViewModel(GameCatalog catalog, ProfilesViewModel profiles, SessionViewModel session, IDialogService dialogs, GameWatcher watcher)
     {
         _catalog = catalog;
         _profiles = profiles;
         _session = session;
         _dialogs = dialogs;
 
+        watcher.ForegroundChanged += (_, _) => LastSeen = watcher.LastUnknownForeground;
         _catalog.Changed += (_, _) => Refresh();
         _profiles.Profiles.CollectionChanged += (_, _) => UpdateRowStates();
         _session.PropertyChanged += OnSessionChanged;
@@ -76,6 +82,28 @@ public sealed partial class GamesViewModel : ObservableObject
     public string SourceText => Localizer.Format("Games.Source", _catalog.BuiltInUpdated ?? "?");
 
     public string? SourceDetails => _catalog.BuiltInSource;
+
+    public bool HasLastSeen => LastSeen is not null;
+
+    /// <summary>Name of the listed game that already uses this exe, if any (then detection should work).</summary>
+    public string? LastSeenKnownAs =>
+        LastSeen is { } app ? _catalog.All.FirstOrDefault(g => g.Executables.Exists(e => string.Equals(e, app.ExeName, StringComparison.OrdinalIgnoreCase)))?.Name : null;
+
+    /// <summary>Adds the last program that was in front as a game (anti-cheat assumed: the safe side).</summary>
+    [RelayCommand]
+    private void UseLastSeen()
+    {
+        if (LastSeen is not { } app)
+        {
+            return;
+        }
+
+        NewExePath = app.ExeName;
+        var title = app.Title.Trim();
+        NewName = title.Length is > 0 and <= GameDefinition.MaxNameLength ? title : Path.GetFileNameWithoutExtension(app.ExeName);
+        NewHasAntiCheat = true;
+        AddGame();
+    }
 
     [RelayCommand]
     private void Browse()

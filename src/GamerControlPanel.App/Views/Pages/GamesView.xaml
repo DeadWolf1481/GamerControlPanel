@@ -8,6 +8,32 @@
             <TextBlock Text="{l:Tr Games.Title}" Style="{StaticResource PageTitle}" />
             <TextBlock Text="{l:Tr Games.Subtitle}" Style="{StaticResource PageSubtitle}" />
 
+            <!-- Game not recognized? Show the last program that was in front -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Games.NotDetectedTitle}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                    <TextBlock Text="{l:Tr Games.NotDetectedText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    <DockPanel Margin="0,12,0,0" Visibility="{Binding HasLastSeen, Converter={StaticResource BoolToVisibility}}">
+                        <Button DockPanel.Dock="Right" Content="{l:Tr Games.UseLastSeen}" Command="{Binding UseLastSeenCommand}"
+                                Style="{StaticResource AccentButton}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock>
+                                <Run Text="{l:Tr Games.LastSeen}" Foreground="{StaticResource Brush.TextSecondary}" />
+                                <Run Text="{Binding LastSeen.ExeName, Mode=OneWay}" FontWeight="SemiBold" />
+                                <Run Text="—" Foreground="{StaticResource Brush.TextMuted}" />
+                                <Run Text="{Binding LastSeen.Title, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap"
+                                       Visibility="{Binding LastSeenKnownAs, Converter={StaticResource NullToCollapsed}}">
+                                <Run Text="{l:Tr Games.AlreadyKnownAs}" /><Run Text=" " /><Run Text="{Binding LastSeenKnownAs, Mode=OneWay}" FontWeight="SemiBold" />
+                            </TextBlock>
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Text="{l:Tr Games.NothingSeenYet}" Style="{StaticResource Hint}" Margin="0,10,0,0"
+                               Visibility="{Binding HasLastSeen, Converter={StaticResource InverseBoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+
             <!-- Add your own game -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>

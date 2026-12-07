@@ -24,11 +24,12 @@
             <!-- Profile list -->
             <Border Style="{StaticResource Card}" Padding="10">
                 <DockPanel>
-                    <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="0,0,0,10">
-                        <Button Content="{l:Tr Profiles.New}" Command="{Binding NewProfileCommand}" Style="{StaticResource AccentButton}" Padding="4,6" Margin="0,0,3,0" />
-                        <Button Content="{l:Tr Profiles.Duplicate}" Command="{Binding DuplicateCommand}" Padding="4,6" Margin="3,0" />
-                        <Button Content="{l:Tr Profiles.Delete}" Command="{Binding DeleteCommand}" Style="{StaticResource DangerButton}" Padding="4,6" Margin="3,0,0,0" />
-                    </UniformGrid>
+                    <!-- Game profiles come from the Games page; deleting one resets that game's settings. -->
+                    <StackPanel DockPanel.Dock="Bottom" Margin="4,10,4,0">
+                        <TextBlock Text="{l:Tr Profiles.ListHint}" Style="{StaticResource Hint}" />
+                        <Button Content="{l:Tr Profiles.Delete}" Command="{Binding DeleteCommand}" Style="{StaticResource DangerButton}"
+                                Padding="10,6" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                    </StackPanel>
                     <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Profiles">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -68,6 +69,7 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{l:Tr Profiles.Name}" Style="{StaticResource FieldLabel}" Margin="0,0,12,0" />
                     <TextBox Grid.Column="1" MaxWidth="360" HorizontalAlignment="Stretch" MaxLength="64"
+                             IsReadOnly="{Binding Selected.IsDefault}"
                              Text="{Binding Selected.Name, UpdateSourceTrigger=PropertyChanged}" />
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                         <TextBlock Text="{l:Tr Profiles.Saving}" Style="{StaticResource Caption}"
@@ -81,9 +83,26 @@
                     </StackPanel>
                 </Grid>
 
-                <TextBlock DockPanel.Dock="Bottom" Text="{l:Tr Profiles.NotAppliedYet}" Style="{StaticResource Hint}" Margin="0,10,0,0" />
+                <TextBlock DockPanel.Dock="Bottom" Text="{l:Tr Profiles.NotAppliedYet}" Style="{StaticResource Hint}" Margin="0,10,0,0"
+                           Visibility="{Binding Selected.IsDefault, Converter={StaticResource InverseBoolToVisibility}}" />
 
-                <TabControl SelectedIndex="{Binding SelectedTab}">
+                <!-- Desktop profile: nothing to set, the desktop is never changed -->
+                <Border DockPanel.Dock="Top" Style="{StaticResource Card}" VerticalAlignment="Top"
+                        Visibility="{Binding Selected.IsDefault, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="&#xE7F4;" Style="{StaticResource Glyph}" FontSize="22" VerticalAlignment="Top"
+                                   Foreground="{StaticResource Brush.Accent}" />
+                        <StackPanel Margin="14,0,0,0" MaxWidth="620" HorizontalAlignment="Left">
+                            <TextBlock Text="{l:Tr Profiles.DesktopTitle}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                            <TextBlock Text="{l:Tr Profiles.DesktopText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <Button Content="{l:Tr Profiles.GoToGames}" Command="{Binding OpenGamesCommand}" Style="{StaticResource AccentButton}"
+                                    HorizontalAlignment="Left" Margin="0,14,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <TabControl SelectedIndex="{Binding SelectedTab}"
+                            Visibility="{Binding Selected.IsDefault, Converter={StaticResource InverseBoolToVisibility}}">
                     <TabItem Header="{l:Tr Tab.Display}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,0,10,0">

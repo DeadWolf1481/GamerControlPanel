@@ -12,8 +12,7 @@ namespace GamerControlPanel.App.Services;
 /// <list type="bullet">
 /// <item>A game profile's crosshair shows only while that game is the foreground window, at the
 /// center of the game's window (Alt+Tab to another app hides it).</item>
-/// <item>The desktop profile's crosshair shows in the middle of the primary screen all the time
-/// (useful for games the app does not recognize).</item>
+/// <item>Never on the desktop.</item>
 /// <item>The shortcut hides it until pressed again; "test" shows a profile's crosshair for 5 s.</item>
 /// </list>
 /// Nothing here polls: it reacts to foreground changes, game start/stop and setting changes.
@@ -160,13 +159,12 @@ internal sealed class CrosshairCoordinator : IDisposable
             return CrosshairStatus.Suspended;
         }
 
+        // Never on the desktop: only over a running game.
         var game = _watcher.Current;
         if (active.IsDefault || game is null)
         {
-            // Desktop profile (or no game known): middle of the primary screen.
-            var (x, y) = ScreenGeometry.MonitorCenter(IntPtr.Zero);
-            _overlay.Show(settings, x, y);
-            return CrosshairStatus.VisibleDesktop;
+            _overlay.Hide();
+            return CrosshairStatus.Waiting;
         }
 
         if (ScreenGeometry.ProcessIdOf(ScreenGeometry.ForegroundWindow) != game.ProcessId)
@@ -203,9 +201,7 @@ internal sealed class CrosshairCoordinator : IDisposable
             return CrosshairStatus.Suspended;
         }
 
-        return shown == active ? activeStatus
-            : shown.IsDefault ? CrosshairStatus.VisibleDesktop
-            : CrosshairStatus.Waiting;
+        return shown == active ? activeStatus : CrosshairStatus.Waiting;
     }
 
     private void Watch(ref CrosshairSettings? field, CrosshairSettings? settings)

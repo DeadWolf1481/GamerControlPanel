@@ -28,7 +28,6 @@ public sealed partial class ProfilesViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
-    [NotifyCanExecuteChangedFor(nameof(DuplicateCommand))]
     private GameProfile? _selected;
 
     [ObservableProperty] private int _selectedTab;
@@ -125,17 +124,11 @@ public sealed partial class ProfilesViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private void NewProfile() => Add(ProfileRepository.CreateNew(Localizer.Format("Profiles.NewName", Profiles.Count)));
+    /// <summary>Set by the main view model: opens the Games page.</summary>
+    public Action? OpenGamesRequested { get; set; }
 
-    [RelayCommand(CanExecute = nameof(HasSelection))]
-    private void Duplicate()
-    {
-        if (Selected is { } source)
-        {
-            Add(ProfileRepository.Duplicate(source, Localizer.Format("Profiles.CopyName", source.Name)));
-        }
-    }
+    [RelayCommand]
+    private void OpenGames() => OpenGamesRequested?.Invoke();
 
     [RelayCommand(CanExecute = nameof(CanDelete))]
     private void Delete()
@@ -203,17 +196,7 @@ public sealed partial class ProfilesViewModel : ObservableObject
         }
     }
 
-    private bool HasSelection() => Selected is not null;
-
     private bool CanDelete() => Selected is { IsDefault: false };
-
-    private void Add(GameProfile profile)
-    {
-        Profiles.Add(profile);
-        Track(profile);
-        LastSaveFailed = !TrySave(profile);
-        Selected = profile;
-    }
 
     private void Track(GameProfile profile)
     {

@@ -39,19 +39,19 @@
             </UniformGrid>
 
             <Border Style="{StaticResource Card}" Margin="0,12,0,0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE8A7;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top"
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE8A7;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top"
                                Foreground="{StaticResource Brush.Accent}" />
                     <StackPanel Margin="14,0,0,0">
                         <TextBlock Text="{l:Tr Dashboard.Background}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
                         <TextBlock Text="{l:Tr Dashboard.BackgroundText}" Style="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="700" />
                     </StackPanel>
-                </StackPanel>
+                </DockPanel>
             </Border>
 
             <Border Style="{StaticResource Card}" Margin="0,12,0,0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xEA18;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top"
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xEA18;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top"
                                Foreground="{StaticResource Brush.Accent}" />
                     <StackPanel Margin="14,0,0,0">
                         <TextBlock Text="{l:Tr Dashboard.Admin}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
@@ -60,7 +60,7 @@
                         <TextBlock Text="{l:Tr Dashboard.AdminNo}" Style="{StaticResource Caption}"
                                    Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVisibility}}" />
                     </StackPanel>
-                </StackPanel>
+                </DockPanel>
             </Border>
         </StackPanel>
     </ScrollViewer>

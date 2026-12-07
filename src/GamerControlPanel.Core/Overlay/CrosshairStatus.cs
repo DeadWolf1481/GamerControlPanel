@@ -12,9 +12,6 @@ public enum CrosshairStatus
     /// <summary>Shown over the game now.</summary>
     Visible,
 
-    /// <summary>The desktop profile: shown in the middle of the screen all the time.</summary>
-    VisibleDesktop,
-
     /// <summary>The game runs but another window is in front.</summary>
     Background,
 

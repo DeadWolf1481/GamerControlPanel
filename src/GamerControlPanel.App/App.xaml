@@ -13,6 +13,7 @@
             <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
             <conv:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" Invert="True" />
             <conv:HexToBrushConverter x:Key="HexToBrush" />
+            <conv:NullToCollapsedConverter x:Key="NullToCollapsed" />
 
             <!-- Localized ComboBox choices -->
             <DataTemplate DataType="{x:Type l:OptionItem}">

@@ -17,8 +17,7 @@ while open).
 - A separate, always-on-top, click-through window that never takes focus (no injection). It
   is drawn once when a setting changes (pure C# anti-aliased rasterizer) and then costs nothing.
 - A game profile's crosshair shows only while that game is in front, at the center of the
-  game's window; Alt+Tab to another app hides it. The desktop profile's crosshair shows in the
-  middle of the main screen all the time (for games the app does not recognize).
+  game's window; Alt+Tab to another app hides it. Never on the desktop.
 - **Ctrl+Alt+F10** (changeable) hides and shows it; "Show on screen for 5 s" tests it without a
   game. The settings preview uses real screen pixels, so it matches the game at any Windows
   display scaling.
@@ -34,8 +33,11 @@ while open).
   Magnification API (like Windows' own color filters). Visible in borderless/windowed games,
   not in exclusive fullscreen. Filters use daltonization (Machado et al. 2009 simulation +
   Fidaner et al. error shift).
-- The game's profile is applied when it starts and the desktop profile when it closes. While
-  editing a profile's Display tab, the change is previewed live.
+- **The desktop is never changed.** A game's profile is applied when the game starts and fully
+  undone when it closes. While editing a game profile's Display tab, the change is previewed
+  live and undone when you leave the tab.
+- Game not recognized? Start it, come back to the Games page: the last program that was in
+  front is shown and can be added as a game in one click.
 - **Ctrl+Alt+F9** (changeable in Settings) turns everything off and on, also in games.
 - The original gamma ramp is saved in the restore journal before any change; after a crash or
   power loss, the next start puts the screen back.

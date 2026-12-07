@@ -17,6 +17,16 @@ public sealed class BoolToVisibilityConverter : IValueConverter
         (value is Visibility.Visible) ^ Invert;
 }
 
+/// <summary>Null or empty → collapsed, anything else → visible.</summary>
+public sealed class NullToCollapsedConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is null || (value is string s && s.Length == 0) ? Visibility.Collapsed : Visibility.Visible;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
 /// <summary>"#RRGGBB" → frozen brush; invalid text → transparent.</summary>
 public sealed class HexToBrushConverter : IValueConverter
 {

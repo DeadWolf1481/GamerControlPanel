@@ -9,9 +9,9 @@ namespace GamerControlPanel.App.Services;
 /// <summary>
 /// Decides which profile's display settings are on screen and applies them:
 /// <list type="bullet">
-/// <item>The active profile (the game's while it runs, the desktop profile otherwise).</item>
-/// <item>While editing the Display tab of another profile (no game running), that profile is
-/// previewed live; leaving the tab or closing the window goes back.</item>
+/// <item>Only a running game's profile is applied; the desktop is never changed.</item>
+/// <item>While editing a game profile's Display tab (no game running), that profile is
+/// previewed live; leaving the tab or closing the window puts the screen back.</item>
 /// <item>The global shortcut suspends everything until pressed again.</item>
 /// </list>
 /// Slider moves are coalesced (at most ~25 applies per second). While a game runs with
@@ -107,11 +107,18 @@ internal sealed class DisplayCoordinator : IDisposable
             return null;
         }
 
+        // Editing a game profile's Display tab (no game running): preview it while the tab is open.
         var profiles = _main.Profiles;
         var previewing = _windowOpen && !_session.IsInGame && _main.SelectedNav.Page == profiles
-                         && profiles.SelectedTab == 0 && profiles.Selected is not null && profiles.Selected != _session.ActiveProfile;
+                         && profiles.SelectedTab == 0 && profiles.Selected is { IsDefault: false };
         _state.IsPreview = previewing;
-        return previewing ? profiles.Selected!.Display : _session.ActiveProfile.Display;
+        if (previewing)
+        {
+            return profiles.Selected!.Display;
+        }
+
+        // The desktop is never changed: only a running game's profile is applied.
+        return _session.IsInGame && !_session.ActiveProfile.IsDefault ? _session.ActiveProfile.Display : null;
     }
 
     private void Refresh()

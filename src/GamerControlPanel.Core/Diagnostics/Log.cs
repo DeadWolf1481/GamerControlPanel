@@ -48,12 +48,34 @@ public static class Log
                     File.Move(file, Path.ChangeExtension(file, ".old.log"), overwrite: true);
                 }
 
-                File.AppendAllText(file, line + Environment.NewLine);
+                Append(file, line);
             }
-            catch
+            catch (Exception ex)
             {
-                // Logging must never take the app down.
+                // Never lose the log silently: write to a per-process file, with the reason.
+                try
+                {
+                    var fallback = Path.Combine(Path.GetDirectoryName(file)!, $"app-{Environment.ProcessId}.log");
+                    if (!File.Exists(fallback))
+                    {
+                        Append(fallback, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [WARN] Could not write {file}: {ex.GetType().Name}: {ex.Message}");
+                    }
+
+                    Append(fallback, line);
+                }
+                catch
+                {
+                    // Logging must never take the app down.
+                }
             }
         }
+    }
+
+    private static void Append(string path, string line)
+    {
+        // Shared access: a log viewer or another copy of the app must not make writes fail.
+        using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+        using var writer = new StreamWriter(stream);
+        writer.WriteLine(line);
     }
 }
