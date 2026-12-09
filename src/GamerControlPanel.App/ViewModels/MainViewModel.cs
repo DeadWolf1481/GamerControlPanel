@@ -38,6 +38,7 @@ public sealed partial class MainViewModel : ObservableObject
         GameModeViewModel gameMode,
         ResolutionViewModel resolution,
         GraphicsViewModel graphics,
+        SensitivityViewModel sensitivity,
         PerformanceTestViewModel perfTest,
         SettingsViewModel settings,
         AppLoadViewModel load)
@@ -53,7 +54,8 @@ public sealed partial class MainViewModel : ObservableObject
             new NavItem("Nav.GameMode", "", gameMode),
             new NavItem("Nav.Resolution", "", resolution),
             new NavItem("Nav.Graphics", "", graphics),
-            new NavItem("Nav.PerfTest", "", perfTest),
+            new NavItem("Nav.Sensitivity", "", sensitivity),
+            new NavItem("Nav.PerfTest","", perfTest),
             new NavItem("Nav.Settings", "", settings),
         ];
         _selectedNav = NavItems[0];
@@ -101,6 +103,14 @@ public sealed partial class MainViewModel : ObservableObject
         {
             perfTest.OnShown();
         }
+        else if (value.Page is GamesViewModel games)
+        {
+            games.OnShown();
+        }
+        else if (value.Page is ProfilesViewModel profiles)
+        {
+            profiles.OnShown();
+        }
     }
 
     public void OnWindowOpened()
@@ -122,6 +132,14 @@ public sealed partial class MainViewModel : ObservableObject
         else if (SelectedNav.Page is PerformanceTestViewModel perfTest)
         {
             perfTest.OnShown();
+        }
+        else if (SelectedNav.Page is GamesViewModel games)
+        {
+            games.OnShown();
+        }
+        else if (SelectedNav.Page is ProfilesViewModel profiles)
+        {
+            profiles.OnShown();
         }
     }
 

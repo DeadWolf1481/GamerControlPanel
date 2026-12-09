@@ -29,6 +29,9 @@
         <DataTemplate DataType="{x:Type vm:ResolutionViewModel}">
             <pages:ResolutionView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SensitivityViewModel}">
+            <pages:SensitivityView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:GraphicsViewModel}">
             <pages:GraphicsView />
         </DataTemplate>

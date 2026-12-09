@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GamerControlPanel.App.Services;
 using GamerControlPanel.Core.Detection;
+using GamerControlPanel.Core.Launch;
 using GamerControlPanel.Core.Localization;
 using GamerControlPanel.Core.Models;
 using GamerControlPanel.Core.Storage;
@@ -18,6 +19,12 @@ public sealed partial class GameItemViewModel : ObservableObject
 {
     [ObservableProperty] private bool _hasProfile;
     [ObservableProperty] private bool _isRunning;
+
+    /// <summary>Installed (a store lists it) or a shortcut was picked: the Play button shows.</summary>
+    [ObservableProperty] private bool _canPlay;
+
+    /// <summary>"Steam", "Epic Games", "Riot Client", "Shortcut"...</summary>
+    [ObservableProperty] private string _sourceText = "";
 
     public GameItemViewModel(GameDefinition game)
     {
@@ -49,18 +56,28 @@ public sealed partial class GamesViewModel : ObservableObject
     private readonly ProfilesViewModel _profiles;
     private readonly SessionViewModel _session;
     private readonly IDialogService _dialogs;
+    private readonly GameLaunchService _launcher;
 
     [ObservableProperty] private string _newName = "";
     [ObservableProperty] private string _newExePath = "";
     [ObservableProperty] private bool _newHasAntiCheat = true;
     [ObservableProperty] private string _addError = "";
 
+    /// <summary>The game a shortcut is picked for (games no store lists: Battle.net, Ubisoft Connect...).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShortcutGameHasShortcut))]
+    [NotifyCanExecuteChangedFor(nameof(PickShortcutCommand))]
+    private GameItemViewModel? _shortcutGame;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLastSeen), nameof(LastSeenKnownAs), nameof(LastSeenIsLauncher), nameof(CanUseLastSeen))]
     private ForegroundApp? _lastSeen;
 
-    public GamesViewModel(GameCatalog catalog, ProfilesViewModel profiles, SessionViewModel session, IDialogService dialogs, GameWatcher watcher)
+    public GamesViewModel(GameCatalog catalog, ProfilesViewModel profiles, SessionViewModel session, IDialogService dialogs, GameWatcher watcher,
+        GameLaunchService launcher)
     {
+        _launcher = launcher;
+        _launcher.Changed += (_, _) => UpdateRowStates();
         _catalog = catalog;
         _profiles = profiles;
         _session = session;
@@ -75,7 +92,11 @@ public sealed partial class GamesViewModel : ObservableObject
         };
         _profiles.Profiles.CollectionChanged += (_, _) => UpdateRowStates();
         _session.PropertyChanged += OnSessionChanged;
-        Localizer.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(SourceText));
+        Localizer.Instance.LanguageChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(SourceText));
+            UpdateRowStates();
+        };
         Refresh();
     }
 
@@ -83,6 +104,72 @@ public sealed partial class GamesViewModel : ObservableObject
     public Action<GameProfile>? OpenProfileRequested { get; set; }
 
     public ObservableCollection<GameItemViewModel> Games { get; } = [];
+
+    /// <summary>The games that can be started from here (installed, or with a shortcut).</summary>
+    public ObservableCollection<GameItemViewModel> InstalledGames { get; } = [];
+
+    public GameLaunchService Launcher => _launcher;
+
+    public bool HasInstalledGames => InstalledGames.Count > 0;
+
+    /// <summary>Nothing found (after a look): which stores were looked at.</summary>
+    public string NoInstalledText => _launcher.Stores.Count == 0
+        ? Localizer.Get("Launch.NoStores")
+        : Localizer.Format("Launch.NoneFound", string.Join(", ", _launcher.Stores.Select(GameLaunchService.SourceName)));
+
+    public bool ShowNoInstalled => _launcher.HasScanned && !_launcher.IsScanning && InstalledGames.Count == 0;
+
+    public bool ShortcutGameHasShortcut => ShortcutGame is { } item && _launcher.HasShortcut(item.Game);
+
+    /// <summary>The page was opened: look for installed games (at most once a minute).</summary>
+    public void OnShown() => _launcher.RefreshIfStale();
+
+    [RelayCommand]
+    private void Play(GameItemViewModel? item)
+    {
+        if (item is not null)
+        {
+            _launcher.Play(item.Game);
+        }
+    }
+
+    [RelayCommand]
+    private Task RefreshInstalled() => _launcher.RefreshAsync();
+
+    [RelayCommand(CanExecute = nameof(CanPickShortcut))]
+    private void PickShortcut()
+    {
+        if (ShortcutGame is not { } item)
+        {
+            return;
+        }
+
+        var dialog = new OpenFileDialog
+        {
+            Filter = Localizer.Get("Launch.ShortcutFilter") + "|*.lnk;*.url;*.exe",
+            CheckFileExists = true,
+            DereferenceLinks = false, // keep the shortcut itself: it may carry the launcher's arguments
+            Title = Localizer.Format("Launch.PickShortcutTitle", item.Name),
+        };
+        if (dialog.ShowDialog() == true && !_launcher.SetShortcut(item.Game, dialog.FileName))
+        {
+            _dialogs.ShowError(Localizer.Get("Launch.ShortcutTitle"), Localizer.Get("Launch.ShortcutWrongType"));
+        }
+
+        OnPropertyChanged(nameof(ShortcutGameHasShortcut));
+    }
+
+    private bool CanPickShortcut() => ShortcutGame is not null;
+
+    [RelayCommand]
+    private void RemoveShortcut()
+    {
+        if (ShortcutGame is { } item)
+        {
+            _launcher.RemoveShortcut(item.Game);
+            OnPropertyChanged(nameof(ShortcutGameHasShortcut));
+        }
+    }
 
     public string SourceText => Localizer.Format("Games.Source", _catalog.BuiltInUpdated ?? "?");
 
@@ -217,7 +304,25 @@ public sealed partial class GamesViewModel : ObservableObject
         {
             row.HasProfile = _profiles.FindForGame(row.Game.Id) is not null;
             row.IsRunning = _session.CurrentGame?.Id == row.Game.Id;
+            var target = _launcher.TargetFor(row.Game);
+            row.CanPlay = target is not null;
+            row.SourceText = target is null ? "" : GameLaunchService.SourceName(target.Source);
         }
+
+        var installed = Games.Where(g => g.CanPlay).ToList();
+        if (!installed.SequenceEqual(InstalledGames))
+        {
+            InstalledGames.Clear();
+            foreach (var row in installed)
+            {
+                InstalledGames.Add(row);
+            }
+        }
+
+        OnPropertyChanged(nameof(HasInstalledGames));
+        OnPropertyChanged(nameof(ShowNoInstalled));
+        OnPropertyChanged(nameof(NoInstalledText));
+        OnPropertyChanged(nameof(ShortcutGameHasShortcut));
     }
 
     private void OnSessionChanged(object? sender, PropertyChangedEventArgs e)

@@ -41,7 +41,7 @@ internal static class SmokeTest
 
                     await Capture(window, outputDirectory, $"{language}-{i}-{vm.NavItems[i].TitleKey}");
 
-                    if (vm.NavItems[i].Page is SettingsViewModel or GameModeViewModel or GraphicsViewModel or ResolutionViewModel
+                    if (vm.NavItems[i].Page is SettingsViewModel or GameModeViewModel or GraphicsViewModel or ResolutionViewModel or SensitivityViewModel or GamesViewModel
                         && FindChild<System.Windows.Controls.ScrollViewer>(window) is { } scroller)
                     {
                         // Long pages: capture the lower parts too.
@@ -96,6 +96,8 @@ internal static class SmokeTest
             await CheckPlayStatsAsync(host, window, outputDirectory);
             await CheckPerformanceTestAsync(host, window, outputDirectory);
             await CheckResolutionAsync(host, window, outputDirectory);
+            await CheckLaunchAsync(host, window, outputDirectory);
+            await CheckSensitivityAsync(host, window, outputDirectory);
 
             // Best Mode: turn it on and off once with the default options (power mode, Game Mode).
             // Everything it changes is put back by "off".
@@ -513,6 +515,168 @@ internal static class SmokeTest
     /// Resolution page. The real Windows calls are only asked (CDS_TEST), never applied: the smoke
     /// test must not switch the screen. The page itself runs against a simulated screen.
     /// </summary>
+    /// <summary>
+    /// The Play button: a shortcut stands in for a store (nothing is really started), the game
+    /// profile's resolution is switched before the "game" starts and put back when it closes or
+    /// never shows up. The real store scan runs too (read-only).
+    /// </summary>
+    private static async Task CheckLaunchAsync(AppHost host, Window window, string outputDirectory)
+    {
+        var report = new System.Text.StringBuilder();
+        var problems = new List<string>();
+        var vm = host.MainViewModel;
+        var launcher = host.Launcher;
+        var resolution = (ResolutionViewModel)vm.NavItems.First(n => n.Page is ResolutionViewModel).Page;
+        var gamesPage = (GamesViewModel)vm.NavItems.First(n => n.Page is GamesViewModel).Page;
+
+        // Real scan of this PC's stores: only reads their lists.
+        await launcher.RefreshAsync();
+        report.AppendLine($"stores on this PC: {string.Join(", ", launcher.Stores)}; installed games found: {gamesPage.InstalledGames.Count(g => g.SourceText is "Steam" or "Epic Games" or "Riot Client")}");
+
+        // The administrator path (opening through the desktop's Explorer) on a harmless, hidden command.
+        var viaExplorer = Core.Launch.ExplorerLauncher.ShellExecute("cmd.exe", "/c exit", null, show: 0);
+        report.AppendLine($"open through Explorer (used when running as administrator): {viaExplorer}");
+        if (!viaExplorer)
+        {
+            problems.Add("opening through Explorer failed");
+        }
+
+        var (game, addError) = host.Games.AddCustom("Smoke Launch Game", @"C:\Games\SmokeLaunch\smokelaunch.exe", antiCheat: true);
+        if (game is null)
+        {
+            throw new InvalidOperationException("Launch: could not add the smoke game: " + addError);
+        }
+
+        var started = new List<Core.Launch.LaunchTarget>();
+        launcher.StartOverride = started.Add;
+        var shortcut = Path.Combine(outputDirectory, "Smoke Launch Game.lnk");
+        await File.WriteAllTextAsync(shortcut, "not a real shortcut: never opened");
+        try
+        {
+            if (!launcher.SetShortcut(game, shortcut) || launcher.SetShortcut(game, Path.Combine(outputDirectory, "result.txt")))
+            {
+                problems.Add("the shortcut was not taken, or a .txt file was");
+            }
+
+            var profile = vm.Profiles.GetOrCreateForGame(game);
+            profile.Resolution.Set(1280, 960);
+            var session = new Core.Detection.GameSession { Game = game, ProcessId = Environment.ProcessId, ExeName = "smokelaunch.exe", Window = IntPtr.Zero };
+
+            // 1. Play: resolution first, then the game starts and closes.
+            vm.SelectedNav = vm.NavItems.First(n => n.Page == gamesPage);
+            var row = gamesPage.InstalledGames.FirstOrDefault(g => g.Game.Id == game.Id);
+            gamesPage.PlayCommand.Execute(row);
+            var switchedBeforeStart = resolution.IsChanged;
+            report.AppendLine($"play: started={started.Count} ({started.LastOrDefault()?.Source}), resolution switched before start={switchedBeforeStart} · {launcher.Message}");
+            await Task.Delay(300);
+            await Capture(window, outputDirectory, "games-play");
+            if (row is null || started.Count != 1 || started[0].FileOrUri != shortcut || !switchedBeforeStart)
+            {
+                problems.Add("Play did not switch the resolution first and start the shortcut");
+            }
+
+            resolution.OnGameStarted(session, profile);
+            resolution.OnGameStopped(session);
+            report.AppendLine($"game closed: changed={resolution.IsChanged} · {resolution.StatusText}");
+            if (resolution.IsChanged)
+            {
+                problems.Add("the resolution stayed after the game closed");
+            }
+
+            // 2. Play, but the game never shows up: given up, desktop back.
+            launcher.Play(game);
+            var grace = resolution.LaunchGrace;
+            resolution.LaunchGrace = TimeSpan.Zero;
+            resolution.CheckLaunch();
+            resolution.LaunchGrace = grace;
+            report.AppendLine($"never started: changed={resolution.IsChanged} · {resolution.StatusText}");
+            if (resolution.IsChanged || started.Count != 2)
+            {
+                problems.Add("the resolution was not put back when the game did not start");
+            }
+
+            // 3. The store fails to start: nothing stays changed.
+            launcher.StartOverride = _ => throw new System.ComponentModel.Win32Exception(2);
+            launcher.Play(game);
+            report.AppendLine($"start failed: changed={resolution.IsChanged} · {launcher.Message}");
+            if (resolution.IsChanged || !launcher.MessageIsWarning)
+            {
+                problems.Add("a failed start left the resolution changed or said nothing");
+            }
+
+            // 4. The profile page's Play button.
+            vm.ShowProfile(profile);
+            report.AppendLine($"profile page: can play={vm.Profiles.SelectedCanPlay}");
+            await Task.Delay(200);
+            await Capture(window, outputDirectory, "profile-play");
+            if (!vm.Profiles.SelectedCanPlay)
+            {
+                problems.Add("the profile page shows no Play button for a launchable game");
+            }
+
+            profile.Resolution.Clear();
+        }
+        finally
+        {
+            launcher.StartOverride = null;
+            launcher.RemoveShortcut(game);
+            vm.Profiles.Selected = vm.Profiles.DefaultProfile;
+            vm.Profiles.DeleteForGame(game.Id);
+            host.Games.RemoveCustom(game.Id);
+        }
+
+        await File.WriteAllTextAsync(Path.Combine(outputDirectory, "launch.txt"), report.ToString());
+        if (problems.Count > 0)
+        {
+            throw new InvalidOperationException("Launch: " + string.Join("; ", problems));
+        }
+    }
+
+    /// <summary>The sensitivity converter: CS2 → Valorant and back, the every-game table and a bad input.</summary>
+    private static async Task CheckSensitivityAsync(AppHost host, Window window, string outputDirectory)
+    {
+        var vm = host.MainViewModel;
+        var page = (SensitivityViewModel)vm.NavItems.First(n => n.Page is SensitivityViewModel).Page;
+        var report = new System.Text.StringBuilder();
+        var problems = new List<string>();
+        vm.SelectedNav = vm.NavItems.First(n => n.Page == page);
+        report.AppendLine($"games: {page.Games.Count} ({string.Join(", ", page.Games.Select(g => g.Id))})");
+
+        page.FromGame = page.Games.FirstOrDefault(g => g.Id == "cs2");
+        page.ToGame = page.Games.FirstOrDefault(g => g.Id == "valorant");
+        page.DpiText = "800";
+        page.SensitivityText = "1,0"; // a Turkish keyboard's decimal comma
+        report.AppendLine($"cs2 1.0 @800 → valorant: {page.ResultText} · {page.TurnText} · {page.EdpiText}");
+        if (page.ResultText != "0.314" || page.AllGames.Count != page.Games.Count)
+        {
+            problems.Add($"CS2 1.0 at 800 DPI should be 0.314 in Valorant, not {page.ResultText}");
+        }
+
+        await Task.Delay(200);
+        await Capture(window, outputDirectory, "sensitivity-result");
+        page.SwapCommand.Execute(null);
+        report.AppendLine($"swapped: {page.FromGame?.Id} {page.SensitivityText} → {page.ToGame?.Id} {page.ResultText}");
+        if (page.FromGame?.Id != "valorant" || page.ResultText != "0.999")
+        {
+            problems.Add($"swapping back should give 0.999 in CS2, not {page.ResultText}");
+        }
+
+        page.SensitivityText = "abc";
+        report.AppendLine($"bad input: has result={page.HasResult} · {page.InputError}");
+        if (page.HasResult || page.InputError.Length == 0)
+        {
+            problems.Add("a bad sensitivity gave a result");
+        }
+
+        page.SwapCommand.Execute(null);
+        page.SensitivityText = "1";
+        await File.WriteAllTextAsync(Path.Combine(outputDirectory, "sensitivity.txt"), report.ToString());
+        if (problems.Count > 0)
+        {
+            throw new InvalidOperationException("Sensitivity: " + string.Join("; ", problems));
+        }
+    }
+
     private static async Task CheckResolutionAsync(AppHost host, Window window, string outputDirectory)
     {
         var report = new System.Text.StringBuilder();

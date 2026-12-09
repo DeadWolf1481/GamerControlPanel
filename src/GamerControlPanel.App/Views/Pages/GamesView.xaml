@@ -8,6 +8,72 @@
             <TextBlock Text="{l:Tr Games.Title}" Style="{StaticResource PageTitle}" />
             <TextBlock Text="{l:Tr Games.Subtitle}" Style="{StaticResource PageSubtitle}" />
 
+            <!-- Installed games: Play prepares the profile first, then starts the game through its store -->
+            <Border x:Name="InstalledCard" Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{l:Tr Launch.Refresh}" Command="{Binding RefreshInstalledCommand}" Padding="10,5" VerticalAlignment="Top" />
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Launch.Title}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                            <TextBlock Text="{l:Tr Launch.Text}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Text="{l:Tr Launch.Scanning}" Style="{StaticResource Hint}" Margin="0,10,0,0"
+                               Visibility="{Binding Launcher.IsScanning, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding NoInstalledText}" Style="{StaticResource Hint}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding ShowNoInstalled, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding InstalledGames}" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Brush.Hover}" CornerRadius="8" Padding="12,8" Margin="0,4,8,4" Width="250">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Padding="12,5" VerticalAlignment="Center"
+                                                Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE768;" Style="{StaticResource Glyph}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                <TextBlock Text="{l:Tr Launch.Play}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding SourceText}" Style="{StaticResource Caption}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Launcher.Message}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Visibility="{Binding Launcher.Message, Converter={StaticResource NullToCollapsed}}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                <Setter Property="Foreground" Value="{StaticResource Brush.Success}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Launcher.MessageIsWarning}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Games no store lists: the player picks the shortcut once -->
+                    <TextBlock Text="{l:Tr Launch.ShortcutTitle}" FontWeight="SemiBold" Margin="0,16,0,2" />
+                    <TextBlock Text="{l:Tr Launch.ShortcutText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <ComboBox Width="260" ItemsSource="{Binding Games}" DisplayMemberPath="Name" SelectedItem="{Binding ShortcutGame}" />
+                        <Button Content="{l:Tr Launch.PickShortcut}" Command="{Binding PickShortcutCommand}" Margin="8,0,0,0" />
+                        <Button Content="{l:Tr Launch.RemoveShortcut}" Command="{Binding RemoveShortcutCommand}" Margin="8,0,0,0"
+                                Visibility="{Binding ShortcutGameHasShortcut, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Game not recognized? Show the last program that was in front -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
@@ -120,6 +186,14 @@
                                     <TextBlock Text="{Binding ExecutablesText}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource AccentButton}" Padding="12,6" Margin="0,0,8,0"
+                                            Visibility="{Binding CanPlay, Converter={StaticResource BoolToVisibility}}"
+                                            Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE768;" Style="{StaticResource Glyph}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <TextBlock Text="{l:Tr Launch.Play}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                     <Button Content="{l:Tr Games.OpenProfile}" Padding="12,6"
                                             Command="{Binding DataContext.OpenProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     <Button Content="{l:Tr Games.Remove}" Style="{StaticResource DangerButton}" Padding="12,6" Margin="8,0,0,0"

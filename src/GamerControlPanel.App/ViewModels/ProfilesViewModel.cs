@@ -272,7 +272,51 @@ public sealed partial class ProfilesViewModel : ObservableObject
         }
     }
 
-    partial void OnSelectedChanged(GameProfile? value) => RefreshResolutionChoices();
+    partial void OnSelectedChanged(GameProfile? value)
+    {
+        RefreshResolutionChoices();
+        RefreshPlay();
+    }
+
+    /// <summary>Set by the app: finds installed games and starts them (the Play button).</summary>
+    public GameLaunchService? Launcher
+    {
+        get => _launcher;
+        set
+        {
+            _launcher = value;
+            if (value is not null)
+            {
+                value.Changed += (_, _) => RefreshPlay();
+            }
+
+            RefreshPlay();
+        }
+    }
+
+    private GameLaunchService? _launcher;
+
+    /// <summary>The selected game profile's game can be started from here.</summary>
+    [ObservableProperty] private bool _selectedCanPlay;
+
+    /// <summary>The page was opened: look for installed games (at most once a minute).</summary>
+    public void OnShown() => _launcher?.RefreshIfStale();
+
+    /// <summary>Prepares this profile (its resolution first), then starts the game through its store.</summary>
+    [RelayCommand]
+    private void Play()
+    {
+        if (_launcher is not null && SelectedGame() is { } game)
+        {
+            _launcher.Play(game);
+        }
+    }
+
+    private void RefreshPlay() =>
+        SelectedCanPlay = _launcher is not null && SelectedGame() is { } game && _launcher.TargetFor(game) is not null;
+
+    private GameDefinition? SelectedGame() =>
+        Selected is { IsDefault: false, GameId: { } id } ? GameLookup?.Invoke(id) : null;
 
     private void RefreshResolutionChoices()
     {

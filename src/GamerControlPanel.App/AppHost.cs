@@ -11,11 +11,13 @@ using GamerControlPanel.Core.Detection;
 using GamerControlPanel.Core.Diagnostics;
 using GamerControlPanel.Core.Display;
 using GamerControlPanel.Core.Graphics;
+using GamerControlPanel.Core.Launch;
 using GamerControlPanel.Core.Localization;
 using GamerControlPanel.Core.Models;
 using GamerControlPanel.Core.Overlay;
 using GamerControlPanel.Core.Platform;
 using GamerControlPanel.Core.Restore;
+using GamerControlPanel.Core.Sensitivity;
 using GamerControlPanel.Core.Stats;
 using GamerControlPanel.Core.Storage;
 
@@ -34,6 +36,7 @@ internal sealed class AppHost : IDisposable
     private readonly App _app;
     private readonly AppArguments _arguments;
     private readonly AppPaths _paths;
+    private readonly GameLaunchService _launcher;
     private readonly SettingsService _settings;
     private readonly RestoreCoordinator _restore;
     private readonly MainViewModel _mainViewModel;
@@ -129,13 +132,16 @@ internal sealed class AppHost : IDisposable
         _crosshair = new CrosshairCoordinator(new CrosshairOverlay(), _session, _watcher, profiles, _crosshairState, MainWindowHandle);
         _resolution = new ResolutionViewModel(displayModes, _settings, _dialogs, () => _watcher.Current);
         _watcher.ForegroundChanged += (_, window) => _resolution.OnForegroundChanged(window);
+        _launcher = new GameLaunchService(_games, InstalledGameFinder.ForThisPc(), new LaunchShortcutStore(_paths), inspector, profiles, _resolution, _session);
+        profiles.Launcher = _launcher;
         _mainViewModel = new MainViewModel(
             new DashboardViewModel(_session, load, _gameMode, new PlayStatsViewModel(_stats, _dialogs)),
             profiles,
-            new GamesViewModel(_games, profiles, _session, _dialogs, _watcher),
+            new GamesViewModel(_games, profiles, _session, _dialogs, _watcher, _launcher),
             _gameMode,
             _resolution,
             new GraphicsViewModel(LoadGraphicsGuide, _games, profiles, _session, _settings, lastSessionFor: id => _stats.Store.LastFor(id)),
+            new SensitivityViewModel(LoadSensitivity(), _settings),
             new PerformanceTestViewModel(_stats, _crosshair, _overlay, _settings, () => _watcher.Current is not null),
             new SettingsViewModel(_settings, _paths, _displayState, _crosshairState, _overlayState, _access),
             load);
@@ -148,6 +154,9 @@ internal sealed class AppHost : IDisposable
 
     /// <summary>For the smoke test.</summary>
     internal GameCatalog Games => _games;
+
+    /// <summary>For the smoke test.</summary>
+    internal GameLaunchService Launcher => _launcher;
 
     public DisplayStateViewModel DisplayState => _displayState;
 
@@ -493,6 +502,28 @@ internal sealed class AppHost : IDisposable
         if (embedded is not null)
         {
             catalog.Load(embedded, "embedded graphics.json");
+        }
+
+        return catalog;
+    }
+
+    private static SensitivityCatalog LoadSensitivity()
+    {
+        var catalog = new SensitivityCatalog();
+        var external = Path.Combine(AppContext.BaseDirectory, "Data", "sensitivity.json");
+        if (File.Exists(external))
+        {
+            using var file = File.OpenRead(external);
+            if (catalog.Load(file, external))
+            {
+                return catalog;
+            }
+        }
+
+        using var embedded = typeof(AppHost).Assembly.GetManifestResourceStream("Data.sensitivity.json");
+        if (embedded is not null)
+        {
+            catalog.Load(embedded, "embedded sensitivity.json");
         }
 
         return catalog;

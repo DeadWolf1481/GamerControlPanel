@@ -59,6 +59,18 @@ public partial class AppSettings : ObservableObject
     /// <summary>Resolution page: the desktop resolution comes back while the player is Alt+Tabbed out of the game.</summary>
     [ObservableProperty] private bool _resolutionDesktopOnAltTab;
 
+    /// <summary>Sensitivity page: the game the player knows their sensitivity in.</summary>
+    [ObservableProperty] private string _sensitivityFromGame = "cs2";
+
+    [ObservableProperty] private double _sensitivityValue = 1.0;
+
+    [ObservableProperty] private int _sensitivityDpi = 800;
+
+    /// <summary>Sensitivity page: the game to convert to, and the mouse DPI there.</summary>
+    [ObservableProperty] private string _sensitivityToGame = "valorant";
+
+    [ObservableProperty] private int _sensitivityToDpi = 800;
+
     /// <summary>What Best Mode does (Game Mode page). Shared by every game.</summary>
     public BestModeOptions BestMode { get; set; } = new();
 
@@ -77,6 +89,16 @@ public partial class AppSettings : ObservableObject
         {
             ResolutionScaling = Display.ModeScaling.Stretch;
         }
+
+        SensitivityFromGame = string.IsNullOrWhiteSpace(SensitivityFromGame) ? "cs2" : SensitivityFromGame;
+        SensitivityToGame = string.IsNullOrWhiteSpace(SensitivityToGame) ? "valorant" : SensitivityToGame;
+        if (!double.IsFinite(SensitivityValue) || SensitivityValue <= 0 || SensitivityValue > 1000)
+        {
+            SensitivityValue = 1.0;
+        }
+
+        SensitivityDpi = SensitivityDpi is >= 50 and <= 64000 ? SensitivityDpi : 800;
+        SensitivityToDpi = SensitivityToDpi is >= 50 and <= 64000 ? SensitivityToDpi : 800;
 
         if (GraphicsTier is { } tier && !Enum.IsDefined(tier))
         {

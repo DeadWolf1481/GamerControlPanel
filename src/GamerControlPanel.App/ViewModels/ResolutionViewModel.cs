@@ -46,6 +46,12 @@ public sealed record ResolutionGroup(string AspectRatio, IReadOnlyList<Resolutio
 public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
 {
     public const int ConfirmSeconds = 15;
+
+    /// <summary>
+    /// After Play, how long to wait for the game before the desktop resolution is put back, unless
+    /// one of the game's processes is running (anti-cheat start-up, shader compiling...).
+    /// </summary>
+    internal TimeSpan LaunchGrace { get; set; } = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan AltTabDelay = TimeSpan.FromSeconds(1);
 
     private readonly DisplayModeService _modes;
@@ -64,6 +70,11 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
     private int? _gameProcessId;
 
     private bool _outForAltTab;
+
+    /// <summary>Play was pressed and the profile's resolution is on, but the game has not shown up yet.</summary>
+    private (string GameId, DateTime Since, Func<bool> StillStarting)? _launching;
+
+    private readonly DispatcherTimer _launchTimer;
     private IntPtr _lastForeground;
 
     [ObservableProperty] private string _currentText = "";
@@ -83,6 +94,8 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
             _altTabTimer.Stop();
             FollowForeground();
         };
+        _launchTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(10) };
+        _launchTimer.Tick += (_, _) => CheckLaunch();
         _settings.Current.PropertyChanged += OnSettingsChanged;
         Localizer.Instance.LanguageChanged += (_, _) => UpdateCurrentText();
     }
@@ -139,6 +152,7 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
                     return;
                 }
 
+                StopLaunchWait();
                 _picked = item.Choice.Mode;
                 _pickedScaling = _settings.Current.ResolutionScaling;
                 _outForAltTab = false;
@@ -171,6 +185,7 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void Revert()
     {
+        StopLaunchWait();
         _picked = null;
         _outForAltTab = false;
         _gameProcessId = null;
@@ -184,15 +199,92 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
     /// </summary>
     public void OnGameStarted(GameSession session, GameProfile profile)
     {
+        StopLaunchWait();
         if (_picked is not null)
         {
             _gameProcessId = session.ProcessId;
             return;
         }
 
-        if (profile.IsDefault || profile.Resolution is not { IsSet: true } wanted)
+        if (ApplyProfileResolution(session.Game.Name, profile))
+        {
+            _gameProcessId = session.ProcessId;
+        }
+    }
+
+    /// <summary>
+    /// Play was pressed in this app: the game profile's resolution is switched to before the game
+    /// starts, so it opens with it (no restart needed in "windowed fullscreen"). The desktop
+    /// resolution comes back when the game closes, or if the game does not start.
+    /// Nothing happens when a resolution was already picked, a game is running, or game
+    /// detection is off (then the game's end could not be noticed).
+    /// </summary>
+    /// <param name="stillStarting">True while one of the game's processes runs (it is loading).</param>
+    /// <returns>True when the resolution was switched.</returns>
+    public bool PrepareLaunch(GameDefinition game, GameProfile profile, Func<bool> stillStarting)
+    {
+        if (_picked is not null || _currentGame() is not null || DetectionOff)
+        {
+            return false;
+        }
+
+        if (!ApplyProfileResolution(game.Name, profile))
+        {
+            return false;
+        }
+
+        _launching = (game.Id, DateTime.UtcNow, stillStarting);
+        _launchTimer.Start();
+        return true;
+    }
+
+    /// <summary>The launch wait: gives up (desktop back) when the game did not start in time.</summary>
+    internal void CheckLaunch()
+    {
+        if (_launching is not { } launching || _gameProcessId is not null || _picked is null)
+        {
+            StopLaunchWait();
+            return;
+        }
+
+        if (DateTime.UtcNow - launching.Since < LaunchGrace || launching.StillStarting())
         {
             return;
+        }
+
+        Log.Info("The game did not start after Play; the desktop resolution is put back.");
+        StopLaunchWait();
+        _picked = null;
+        _outForAltTab = false;
+        PutBack("Resolution.LaunchGaveUp");
+    }
+
+    /// <summary>Play failed to start the game: the resolution switched for it is put back.</summary>
+    public void CancelLaunch()
+    {
+        if (_launching is null)
+        {
+            return;
+        }
+
+        StopLaunchWait();
+        _picked = null;
+        _outForAltTab = false;
+        PutBack("Resolution.Reverted");
+    }
+
+    private void StopLaunchWait()
+    {
+        _launchTimer.Stop();
+        _launching = null;
+    }
+
+    /// <summary>Switches to the profile's resolution, if it has one. True when it was switched.</summary>
+    private bool ApplyProfileResolution(string gameName, GameProfile profile)
+    {
+        if (profile.IsDefault || profile.Resolution is not { IsSet: true } wanted)
+        {
+            return false;
         }
 
         var choice = _modes.Choices().FirstOrDefault(c => c.Mode.Width == wanted.Width && c.Mode.Height == wanted.Height);
@@ -200,36 +292,36 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
         if (choice is null)
         {
             Log.Warn($"Profile '{profile.Name}' wants {size}, which this screen does not list.");
-            SetStatus(Localizer.Format("Resolution.ProfileNotAvailable", session.Game.Name, size), warning: true);
+            SetStatus(Localizer.Format("Resolution.ProfileNotAvailable", gameName, size), warning: true);
             Reload();
-            return;
+            return false;
         }
 
-        var desktop = _modes.CurrentMode;
-        if (desktop is { } d && d.SameSize(choice.Mode))
+        if (_modes.CurrentMode is { } desktop && desktop.SameSize(choice.Mode))
         {
-            return; // already this size
+            return false; // already this size
         }
 
         var result = _modes.Apply(choice.Mode, wanted.Scaling);
-        if (result is ModeChangeResult.Applied or ModeChangeResult.AppliedWithoutStretch)
+        var applied = result is ModeChangeResult.Applied or ModeChangeResult.AppliedWithoutStretch;
+        if (applied)
         {
             _picked = choice.Mode;
             _pickedScaling = wanted.Scaling;
             _outForAltTab = false;
-            _gameProcessId = session.ProcessId;
             SetStatus(
                 result == ModeChangeResult.AppliedWithoutStretch
                     ? Localizer.Get("Resolution.NoStretch")
-                    : Localizer.Format("Resolution.AppliedForGame", size, session.Game.Name),
+                    : Localizer.Format("Resolution.AppliedForGame", size, gameName),
                 warning: result != ModeChangeResult.Applied);
         }
         else
         {
-            SetStatus(Localizer.Format("Resolution.ProfileNotAvailable", session.Game.Name, size), warning: true);
+            SetStatus(Localizer.Format("Resolution.ProfileNotAvailable", gameName, size), warning: true);
         }
 
         Reload();
+        return applied;
     }
 
     /// <summary>The game closed: the desktop resolution comes back.</summary>
@@ -263,6 +355,7 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _altTabTimer.Stop();
+        _launchTimer.Stop();
         _settings.Current.PropertyChanged -= OnSettingsChanged;
     }
 

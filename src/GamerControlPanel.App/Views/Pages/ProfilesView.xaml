@@ -75,6 +75,14 @@
                         <TextBox MaxLength="64" Text="{Binding Selected.Name, UpdateSourceTrigger=PropertyChanged}" />
                     </DockPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Button Style="{StaticResource AccentButton}" Command="{Binding PlayCommand}" Padding="14,6" Margin="0,0,14,0"
+                                ToolTip="{l:Tr Launch.PlayProfileTip}"
+                                Visibility="{Binding SelectedCanPlay, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE768;" Style="{StaticResource Glyph}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="{l:Tr Launch.Play}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                         <TextBlock Text="{l:Tr Profiles.Saving}" Style="{StaticResource Caption}"
                                    Visibility="{Binding IsSaving, Converter={StaticResource BoolToVisibility}}" />
                         <StackPanel Orientation="Horizontal" Visibility="{Binding IsSaved, Converter={StaticResource BoolToVisibility}}">
@@ -85,6 +93,20 @@
                                    Visibility="{Binding IsSaveFailed, Converter={StaticResource BoolToVisibility}}" />
                     </StackPanel>
                 </Grid>
+
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Launcher.Message}" TextWrapping="Wrap" Margin="0,-6,0,12"
+                           Visibility="{Binding Launcher.Message, Converter={StaticResource NullToCollapsed}}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Success}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Launcher.MessageIsWarning}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
 
                 <TextBlock DockPanel.Dock="Bottom" Text="{l:Tr Profiles.NotAppliedYet}" Style="{StaticResource Hint}" Margin="0,10,0,0"
                            Visibility="{Binding Selected.IsDefault, Converter={StaticResource InverseBoolToVisibility}}" />

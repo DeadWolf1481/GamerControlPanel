@@ -33,6 +33,9 @@ public sealed class AppPaths
     /// <summary>Play history: last sessions and time per game.</summary>
     public string PlayStatsFile => Path.Combine(Root, "play-stats.json");
 
+    /// <summary>Shortcuts the player picked to start games no store lists.</summary>
+    public string LaunchShortcutsFile => Path.Combine(Root, "launch-shortcuts.json");
+
     public void EnsureCreated()
     {
         Directory.CreateDirectory(Root);

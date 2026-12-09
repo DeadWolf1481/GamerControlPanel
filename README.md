@@ -79,6 +79,15 @@ overlay'i, tek tıkla "En İyi Mod", oyun oyun grafik önerileri ve oyun geçmi�
   ayarından çözünürlük değiştirmekle aynı şey: oyuna ve dosyalarına dokunulmaz.
   Her oyunun profilinde (Profiller → Çözünürlük sekmesi) kendi çözünürlüğü de seçilebilir; o oyun
   açılınca kendiliğinden geçilir.
+- **Tek tıkla oyna:** Steam, Epic Games, Riot Client ve Ubisoft Connect'te yüklü oyunlar kendiliğinden bulunur
+  (yalnızca mağazanın kendi listesi okunur). "Oyna"ya basınca önce oyunun profili hazırlanır
+  (profilde çözünürlük seçtiysen hemen ona geçilir, oyun doğrudan onunla açılır), sonra oyun
+  mağazanın kendi "Oyna" düğmesiyle aynı şekilde başlatılır. Battle.net, EA app gibi başlatıcılar
+  için oyunun kısayolunu bir kez seçmen yeter.
+- **Hassasiyet çevirici:** bir oyundaki fare hassasiyetini başka bir oyuna çevirir (ör. CS2 →
+  VALORANT; 12 oyun); tüm oyunlardaki karşılığını, 360° dönüş mesafesini (cm/360) ve eDPI'ı da
+  gösterir.
+  Sadece hesaplama: değeri oyunun ayarlarına sen yazarsın.
 - **Oyun geçmişi:** son oyunun açık kaldığı ve önde olduğu süre, ortalama FPS, en yüksek GPU/CPU
   sıcaklığı, bugün ve son 7 günde oynanan süre, en çok oynanan oyunlar.
 - **Performans testi:** uygulamanın kendi işlemci ve bellek yükünü ölçer; sonuç "çok hafif /
@@ -115,6 +124,10 @@ Uygulama, anti-cheat'in sorun çıkarabileceği hiçbir şeyi yapmaz:
 - Çözünürlük sayfası yalnızca Windows'un ekran ayarını geçici olarak değiştirir (Windows ayarlarından
   ya da ekran kartı panelinden yapmakla aynı şey). Hiçbir anti-cheat bunu yasakladığını söylemedi,
   bilinen bir ban vakası yok. Oyunun ayar dosyasını düzenleyerek uzatma yapılmaz.
+- "Oyna" düğmesi oyunu Steam, Epic Games, Riot Client ya da Ubisoft Connect'in kendi bağlantısıyla (ya da senin
+  seçtiğin kısayolla) açar; oyunu mağazadan başlatmakla aynı şey. Yüklü oyunları bulmak için
+  yalnızca mağazanın kendi listesi okunur ve klasördeki dosya adlarına bakılır, hiçbir dosya açılmaz.
+- Hassasiyet çevirici yalnızca hesaplama yapar; oyuna ya da ayarlarına dokunmaz.
 - Sürücü kurmaz. CPU sıcaklığı için gereken PawnIO sürücüsü varsayılan olarak kapalıdır; bazı
   anti-cheat'ler (ör. FACEIT) bu sürücü yüklüyken açılmayabilir, uygulama bunu açıkça söyler.
 
@@ -173,7 +186,8 @@ while open).
 
 > Status: **all 8 stages done** (profiles, tray, TR/EN UI, game detection, display adjustments,
 > crosshair, FPS / temperature overlay, Best Mode, graphics tips, play history, performance test),
-> plus 4:3 stretched resolution switching.
+> plus 4:3 stretched resolution switching, a Play button for installed games and a sensitivity
+> converter.
 > See the roadmap.
 
 ### Download and install
@@ -349,6 +363,40 @@ Windows shows a download link when you start it.
   anti-cheat are never touched. No anti-cheat vendor has said it forbids this and no ban for it
   is known. Stretching through a game's config file is not offered.
 
+### Play (installed games)
+
+- Installed games are found from the stores' own local lists, read only: Steam
+  (`libraryfolders.vdf` + `appmanifest_*.acf`), Epic Games Launcher (`Manifests\*.item`),
+  Riot Client (`RiotClientInstalls.json` + `Metadata\*\*.product_settings.yaml`) and Ubisoft
+  Connect (`HKLM\SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs\<id>`, `InstallDir`). A store game
+  is matched to the game list by looking for the game's exe name in its install folder (file
+  names only; nothing is opened). This runs only when the Games or Profiles page is opened.
+- **Play** prepares the profile first: if the game's profile has a resolution, the screen
+  switches to it before the game starts, so a "windowed fullscreen" game opens with it. If the
+  game does not show up within 2 minutes (and none of its processes runs), the desktop
+  resolution comes back.
+- Then the game is started exactly like the store's own Play button or desktop shortcut:
+  `steam://rungameid/<id>`, the Epic launcher's `com.epicgames.launcher://apps/...?action=launch`
+  link, `RiotClientServices.exe --launch-product=<game> --launch-patchline=live`, or
+  `uplay://launch/<id>`. For other launchers (Battle.net, EA app...) the player picks the game's
+  shortcut once.
+- If the app runs as administrator, the game is opened through the desktop's Explorer
+  (`IShellDispatch2::ShellExecute` of the desktop's shell view, Microsoft's documented way), so it
+  does not inherit administrator rights.
+
+### Sensitivity converter
+
+- Converts hip-fire mouse sensitivity between games by keeping the same cm/360 (mouse travel
+  for a full turn): `target = sens × yaw(from) × DPI(from) / (yaw(to) × DPI(to))`. Shows the
+  value rounded as the target game's menu takes it, the cm/360, eDPI, and the value in every game.
+- Each game's yaw (degrees per mouse count at sensitivity 1, default FOV and options) is in
+  `Data\sensitivity.json`, with sources: Counter-Strike 2, Valorant, Apex Legends, Overwatch 2,
+  Fortnite, Rainbow Six Siege X, Call of Duty, Team Fortress 2, Destiny 2, and (marked "not fully
+  confirmed": sources differ a little) Marvel Rivals, Deadlock, Escape from Tarkov. Games whose
+  sensitivity is not linear or could not be confirmed (PUBG, Battlefield 6, Rust, THE FINALS...)
+  are not listed rather than guessed.
+- Arithmetic only: no game, file or setting is touched.
+
 ### Safety principles
 
 - No code injection, no hooks into games, no DLLs in game processes. Overlays are separate,
@@ -471,7 +519,8 @@ All are included unmodified. Copyright lines and license texts:
 7. ✅ Per-game graphics recommendations (shown only)
 8. ✅ Performance overhead test and optimization, play history
 
-After the 8 stages: 51 built-in games (v0.9), resolution switching for 4:3 stretched (v0.10).
+After the 8 stages: 51 built-in games (v0.9), resolution switching for 4:3 stretched (v0.10), Play button
+and sensitivity converter (v0.10).
 
 ## License / Lisans
 

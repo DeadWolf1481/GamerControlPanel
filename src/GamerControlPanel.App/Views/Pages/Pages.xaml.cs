@@ -46,3 +46,8 @@ public partial class ResolutionView : UserControl
 {
     public ResolutionView() => InitializeComponent();
 }
+
+public partial class SensitivityView : UserControl
+{
+    public SensitivityView() => InitializeComponent();
+}

@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-09",
+  "source": "Researched 2026-12-09. Yaw = degrees per mouse count at sensitivity 1, hip-fire, default FOV and options. Confirmed when two independent sources agree, or one authoritative source plus a worked example. Main sources: KovaaK's SensitivityMatcher (GitHub), Ubisoft's 'FOV and input sensitivity' article, the steamdb.com Sens Converter and csdb.gg converters (cross-checked), esports guides with fixed multipliers, and game forums. Menu ranges and decimals are given only where confirmed. Not listed (not linear or not confirmed): PUBG, Battlefield 6, Rust, THE FINALS, Delta Force, ARC Raiders, Hunt: Showdown 1896, Arena Breakout: Infinite, HELLDIVERS 2, Minecraft, Rocket League, Roblox.",
+  "games": [
+    {
+      "id": "cs2", "name": "Counter-Strike 2", "yaw": 0.022, "field": "Sensitivity",
+      "note": { "tr": "Konsoldaki \"sensitivity\" değeriyle aynı.", "en": "Same as the console \"sensitivity\" value." },
+      "sources": [
+        "https://github.com/KovaaK/SensitivityMatcher/blob/master/ReleaseAssets/bin/SensitivityMatcher.au3",
+        "https://steamdb.com/en/tools/sens-converter/cs2",
+        "https://csdb.gg/command/m-yaw/"
+      ]
+    },
+    {
+      "id": "valorant", "name": "Valorant", "yaw": 0.07, "field": "Sensitivity: Aim", "min": 0.01, "max": 10, "decimals": 3,
+      "sources": [
+        "https://steamdb.com/en/tools/sens-converter/valorant",
+        "https://www.gfinityesports.com/article/valorant-mouse-sensitivity-conversions-overwatch-cs-go-destiny-2-cod-warzone-apex-legends-r6s",
+        "https://csdb.gg/sensitivity-converter/"
+      ]
+    },
+    {
+      "id": "apex", "name": "Apex Legends", "yaw": 0.022, "field": "Mouse Sensitivity",
+      "note": {
+        "tr": "Yalnızca normal bakış; dürbün çarpanları ayrı. Menü 1 ondalık gösterir, daha hassas değer yazılabilir.",
+        "en": "Hip-fire only; scope multipliers are separate. The slider shows 1 decimal; finer values can be typed."
+      },
+      "sources": [
+        "https://steamdb.com/en/tools/sens-converter/apex-legends",
+        "https://csdb.gg/sensitivity-converter/",
+        "https://www.gfinityesports.com/article/valorant-mouse-sensitivity-conversions-overwatch-cs-go-destiny-2-cod-warzone-apex-legends-r6s"
+      ]
+    },
+    {
+      "id": "overwatch", "name": "Overwatch 2", "yaw": 0.0066, "field": "Sensitivity", "decimals": 2,
+      "sources": [
+        "https://github.com/KovaaK/SensitivityMatcher/blob/master/ReleaseAssets/bin/SensitivityMatcher.au3",
+        "https://steamdb.com/en/tools/sens-converter/overwatch-2",
+        "https://www.gfinityesports.com/article/valorant-mouse-sensitivity-conversions-overwatch-cs-go-destiny-2-cod-warzone-apex-legends-r6s"
+      ]
+    },
+    {
+      "id": "fortnite", "name": "Fortnite", "yaw": 0.005555, "field": "X-Axis Sensitivity (%)", "decimals": 1,
+      "note": {
+        "tr": "Menüde görünen yüzde değeri (ör. %6,5 için 6.5). Ayar dosyasındaki değer başka ölçektedir.",
+        "en": "The percentage shown in the menu (e.g. 6.5 for 6.5%). The value in the settings file uses another scale."
+      },
+      "sources": [
+        "https://github.com/KovaaK/SensitivityMatcher/blob/master/ReleaseAssets/CustomYawList.ini",
+        "https://steamdb.com/en/tools/sens-converter/fortnite",
+        "https://dotesports.com/fortnite/news/how-to-convert-your-cs2-sensitivity-to-fortnite-ballistic"
+      ]
+    },
+    {
+      "id": "r6siege", "name": "Rainbow Six Siege X", "yaw": 0.00572957795, "field": "Mouse Sensitivity Horizontal", "min": 1, "max": 100, "decimals": 0,
+      "note": {
+        "tr": "Oyunun ayar dosyasındaki MouseSensitivityMultiplierUnit varsayılan değerinde (0.02) olmalı. Normal bakış FOV'a bağlı değildir.",
+        "en": "Assumes MouseSensitivityMultiplierUnit is at its default (0.02) in the game's settings file. Hip-fire does not depend on FOV."
+      },
+      "sources": [
+        "https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/6kY6b5JByBY3P6vQWWinla/fov-and-input-sensitivity",
+        "https://github.com/KovaaK/SensitivityMatcher/blob/master/ReleaseAssets/bin/SensitivityMatcher.au3",
+        "https://csdb.gg/sensitivity-converter/siege-to-cs2/"
+      ]
+    },
+    {
+      "id": "cod", "name": "Call of Duty (Black Ops / Warzone)", "yaw": 0.0066, "field": "Mouse Sensitivity", "decimals": 2,
+      "note": {
+        "tr": "Yalnızca normal bakış; nişan alma (ADS) ayarları ayrıdır.",
+        "en": "Hip-fire only; aim-down-sights settings are separate."
+      },
+      "sources": [
+        "https://steamdb.com/en/tools/sens-converter/call-of-duty",
+        "https://csdb.gg/sensitivity-converter/",
+        "https://www.gfinityesports.com/article/valorant-mouse-sensitivity-conversions-overwatch-cs-go-destiny-2-cod-warzone-apex-legends-r6s"
+      ]
+    },
+    {
+      "id": "marvelrivals", "name": "Marvel Rivals", "yaw": 0.0175, "field": "Mouse Horizontal Sensitivity", "decimals": 2, "confidence": "medium",
+      "note": {
+        "tr": "Fare ivmesi ve fare yumuşatma kapalıyken (varsayılan).",
+        "en": "With Mouse Acceleration and Mouse Smoothing off (the default)."
+      },
+      "sources": [
+        "https://steamdb.com/en/tools/sens-converter/marvel-rivals",
+        "https://esports.gg/guides/marvel-rivals/how-to-convert-your-overwatch-sensitivity-to-marvel-rivals",
+        "https://prosettings.net/guides/marvel-rivals-options/"
+      ]
+    },
+    {
+      "id": "deadlock", "name": "Deadlock", "yaw": 0.044, "field": "Mouse Sensitivity", "confidence": "medium",
+      "note": {
+        "tr": "CS2 değerinin yarısı. Büyük Valve güncellemelerinden sonra değişebilir.",
+        "en": "Half of the CS2 value. May change after big Valve updates."
+      },
+      "sources": [
+        "https://forums.playdeadlock.com/threads/sensitivity-is-halved-compared-to-other-source-engine-games.24201",
+        "https://steamdb.com/en/tools/sens-converter/deadlock"
+      ]
+    },
+    {
+      "id": "tf2", "name": "Team Fortress 2", "yaw": 0.022, "field": "Mouse sensitivity",
+      "note": { "tr": "Konsoldaki \"sensitivity\" değeriyle aynı.", "en": "Same as the console \"sensitivity\" value." },
+      "sources": [
+        "https://steamcommunity.com/app/440/discussions/0/648814841849902445",
+        "https://teamfortress.tv/24331/m-yaw-sens-to-retain-same-mouse-feel",
+        "https://steamdb.com/en/tools/sens-converter/team-fortress-2"
+      ]
+    },
+    {
+      "id": "tarkov", "name": "Escape from Tarkov", "yaw": 0.125, "field": "Mouse sensitivity", "decimals": 2, "confidence": "medium",
+      "note": {
+        "tr": "Temel değer; baskında ağır kask ve zırh dönüşü yavaşlatır. Nişan alma hassasiyeti ayrıdır.",
+        "en": "Base value; heavy helmets and armour slow turning in raid. Aiming sensitivity is separate."
+      },
+      "sources": [
+        "https://steamdb.com/en/tools/sens-converter/escape-from-tarkov",
+        "https://csdb.gg/sensitivity-converter/",
+        "https://www.mouse-sensitivity.com/forums/topic/730-escape-from-tarkov/"
+      ]
+    },
+    {
+      "id": "destiny2", "name": "Destiny 2", "yaw": 0.0066, "field": "Look Sensitivity", "min": 1, "max": 20, "decimals": 0,
+      "note": {
+        "tr": "Yalnızca tam sayı alır; sonuç yuvarlanır.",
+        "en": "Whole numbers only; the result is rounded."
+      },
+      "sources": [
+        "https://steamdb.com/en/tools/sens-converter/destiny-2",
+        "https://www.gfinityesports.com/article/valorant-mouse-sensitivity-conversions-overwatch-cs-go-destiny-2-cod-warzone-apex-legends-r6s",
+        "https://csdb.gg/sensitivity-converter/"
+      ]
+    }
+  ]
+}

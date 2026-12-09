@@ -1,0 +1,146 @@
+<UserControl x:Class="GamerControlPanel.App.Views.Pages.SensitivityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GamerControlPanel.App.Localization">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,8,0" MaxWidth="860" HorizontalAlignment="Left">
+            <TextBlock Text="{l:Tr Sensitivity.Title}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:Tr Sensitivity.Subtitle}" Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" />
+
+            <!-- Converter -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Sensitivity.From}" Style="{StaticResource SectionTitle}" />
+                    <Grid Margin="0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="280" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{l:Tr Sensitivity.Game}" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Games}" DisplayMemberPath="Name" SelectedItem="{Binding FromGame}" />
+                        <TextBlock Grid.Row="1" Text="{l:Tr Sensitivity.Value}" Style="{StaticResource FieldLabel}" Margin="0,10,0,0" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" MaxLength="12"
+                                 Text="{Binding SensitivityText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Row="2" Text="{l:Tr Sensitivity.Dpi}" Style="{StaticResource FieldLabel}" Margin="0,10,0,0" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" MaxLength="6"
+                                 Text="{Binding DpiText, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                    <TextBlock Text="{Binding FromNote}" Style="{StaticResource Hint}" TextWrapping="Wrap"
+                               Visibility="{Binding FromNote, Converter={StaticResource NullToCollapsed}}" />
+
+                    <DockPanel Margin="0,16,0,0">
+                        <Button DockPanel.Dock="Right" Command="{Binding SwapCommand}" Padding="10,5" VerticalAlignment="Center"
+                                ToolTip="{l:Tr Sensitivity.SwapTip}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8AB;" Style="{StaticResource Glyph}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="{l:Tr Sensitivity.Swap}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{l:Tr Sensitivity.To}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
+                    </DockPanel>
+                    <Grid Margin="0,8,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                            <ColumnDefinition Width="280" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{l:Tr Sensitivity.Game}" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Games}" DisplayMemberPath="Name" SelectedItem="{Binding ToGame}" />
+                        <TextBlock Grid.Row="1" Text="{l:Tr Sensitivity.ToDpi}" Style="{StaticResource FieldLabel}" Margin="0,10,0,0" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" MaxLength="6"
+                                 Text="{Binding ToDpiText, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+
+                    <TextBlock Text="{Binding InputError}" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Visibility="{Binding InputError, Converter={StaticResource NullToCollapsed}}" />
+
+                    <!-- Result -->
+                    <Border Background="{StaticResource Brush.AccentSoft}" CornerRadius="10" Padding="16,12" Margin="0,14,0,0"
+                            Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ResultField}" Style="{StaticResource Caption}" />
+                            <DockPanel Margin="0,2,0,0">
+                                <Button DockPanel.Dock="Right" Content="{l:Tr Sensitivity.Copy}" Command="{Binding CopyCommand}" VerticalAlignment="Center" Padding="10,5" />
+                                <TextBlock Text="{Binding ResultText}" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text}" />
+                            </DockPanel>
+                            <TextBlock Text="{Binding ResultWarning}" Foreground="{StaticResource Brush.Warning}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding ResultWarning, Converter={StaticResource NullToCollapsed}}" />
+                            <TextBlock Text="{Binding TurnText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <TextBlock Text="{Binding EdpiText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding ToNote}" Style="{StaticResource Caption}" Foreground="{StaticResource Brush.Warning}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Visibility="{Binding ToNote, Converter={StaticResource NullToCollapsed}}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Every game at once -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Sensitivity.AllTitle}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                    <TextBlock Text="{l:Tr Sensitivity.AllText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding AllGames}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="RowBorder" CornerRadius="6" Padding="10,6" Background="Transparent" ToolTip="{Binding NoteTip}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="240" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="170" />
+                                            <Border Style="{StaticResource Badge}" Background="{StaticResource Brush.WarningSoft}"
+                                                    Visibility="{Binding IsMediumConfidence, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="{l:Tr Sensitivity.MediumBadge}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.Warning}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Field}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="ValueText" Grid.Column="2" Text="{Binding Value}" FontWeight="SemiBold" MinWidth="80" TextAlignment="Right" />
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsTarget}" Value="True">
+                                        <Setter TargetName="RowBorder" Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSource}" Value="True">
+                                        <Setter TargetName="RowBorder" Property="Background" Value="{StaticResource Brush.Hover}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding OutOfRange}" Value="True">
+                                        <Setter TargetName="ValueText" Property="Foreground" Value="{StaticResource Brush.Warning}" />
+                                        <Setter TargetName="ValueText" Property="ToolTip" Value="{l:Tr Sensitivity.OutOfRangeTip}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- How it works -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xEA18;" Style="{StaticResource Glyph}" FontSize="20" VerticalAlignment="Top"
+                               Foreground="{StaticResource Brush.Accent}" />
+                    <StackPanel Margin="14,0,0,0">
+                        <TextBlock Text="{l:Tr Sensitivity.HowTitle}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                        <TextBlock Text="{l:Tr Sensitivity.How}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="{l:Tr Sensitivity.NoData}" Style="{StaticResource Hint}" Margin="0,10,0,0"
+                       Visibility="{Binding HasGames, Converter={StaticResource InverseBoolToVisibility}}" />
+            <TextBlock Text="{Binding SourceText}" Style="{StaticResource Hint}" Margin="0,10,0,0" ToolTip="{Binding SourceDetails}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
