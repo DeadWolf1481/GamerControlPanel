@@ -61,6 +61,7 @@ public sealed partial class MainViewModel : ObservableObject
         profiles.OpenGamesRequested = () => SelectedNav = NavItems.First(n => n.Page == games);
         profiles.OpenSettingsRequested = () => SelectedNav = NavItems.First(n => n.Page == settings);
         profiles.OpenGameModeRequested = () => SelectedNav = NavItems.First(n => n.Page == gameMode);
+        profiles.OpenResolutionRequested = () => SelectedNav = NavItems.First(n => n.Page == resolution);
         profiles.OpenGraphicsRequested = gameId =>
         {
             SelectedNav = NavItems.First(n => n.Page == graphics);

@@ -51,6 +51,9 @@ public static class Options
 
     public static IReadOnlyList<OptionItem<GamePriorityLevel>> GamePriorities { get; } = ForEnum<GamePriorityLevel>("GamePriority");
 
+    /// <summary>A resolution with another shape than the screen: stretched or with black bars.</summary>
+    public static IReadOnlyList<OptionItem<Core.Display.ModeScaling>> ResolutionScalings { get; } = ForEnum<Core.Display.ModeScaling>("Resolution.Scaling");
+
     /// <summary>"Does this game have anti-cheat?" Unknown counts as yes (the safe side).</summary>
     public static IReadOnlyList<OptionItem<bool>> AntiCheatChoices { get; } =
     [

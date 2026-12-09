@@ -153,6 +153,30 @@ public class DisplayModeTests
         Assert.False(journal.HasPending);
     }
 
+    [Fact]
+    public void A_game_profile_keeps_its_resolution_and_bad_values_are_cleared()
+    {
+        using var temp = new TempFolder();
+        var repo = new Storage.ProfileRepository(new Storage.AppPaths(temp.Path));
+        var profile = Storage.ProfileRepository.CreateForGame("cs2", "Counter-Strike 2", ["default"]);
+        profile.Resolution.Set(1280, 960);
+        profile.Resolution.Scaling = ModeScaling.GpuDefault;
+        repo.Save(profile);
+
+        var loaded = repo.LoadAll("Desktop").Single(p => p.Id == profile.Id);
+        Assert.True(loaded.Resolution.IsSet);
+        Assert.Equal((1280, 960), (loaded.Resolution.Width, loaded.Resolution.Height));
+        Assert.Equal(ModeScaling.GpuDefault, loaded.Resolution.Scaling);
+
+        var copy = Storage.ProfileRepository.Duplicate(loaded, "Copy");
+        Assert.Equal(1280, copy.Resolution.Width);
+
+        var bad = new Models.ResolutionSettings { Enabled = true, Width = 320, Height = 200, Scaling = (ModeScaling)42 };
+        bad.Normalize();
+        Assert.False(bad.IsSet);
+        Assert.Equal(ModeScaling.Stretch, bad.Scaling);
+    }
+
     private sealed class FakeModeApi : IDisplayModeApi
     {
         private readonly DisplayMode _saved;

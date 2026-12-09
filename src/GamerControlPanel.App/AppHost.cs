@@ -110,6 +110,7 @@ internal sealed class AppHost : IDisposable
             Access = _access,
         };
         profiles.GameLookup = _games.Find;
+        profiles.ResolutionSource = displayModes.Choices;
         foreach (var gameId in _games.RemovedNonGames)
         {
             profiles.DeleteForGame(gameId); // e.g. "explorer" added by mistake: its profile goes to backups
@@ -365,7 +366,7 @@ internal sealed class AppHost : IDisposable
         // The display, crosshair and overlay coordinators follow ActiveProfile by themselves.
         // Best Mode turns on here if the profile asks for it (on a background thread).
         _gameMode.OnGameStarted(session.Game, session, profile);
-        _resolution.OnGameStarted(session);
+        _resolution.OnGameStarted(session, profile);
     }
 
     private void OnGameStopped(object? sender, GameSession session)

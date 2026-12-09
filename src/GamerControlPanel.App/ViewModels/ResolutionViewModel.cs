@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using GamerControlPanel.App.Localization;
 using GamerControlPanel.App.Services;
 using GamerControlPanel.Core.Detection;
+using GamerControlPanel.Core.Diagnostics;
 using GamerControlPanel.Core.Display;
 using GamerControlPanel.Core.Localization;
 using GamerControlPanel.Core.Models;
@@ -56,6 +57,9 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
     /// <summary>The mode the player picked (kept while Alt+Tabbed out to the desktop).</summary>
     private DisplayMode? _picked;
 
+    /// <summary>Stretched or black bars for <see cref="_picked"/> (the page's choice or the game profile's).</summary>
+    private ModeScaling _pickedScaling;
+
     /// <summary>The game that is played with the picked mode; its end puts the desktop back.</summary>
     private int? _gameProcessId;
 
@@ -89,11 +93,7 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
 
     public AppSettings Settings => _settings.Current;
 
-    public IReadOnlyList<OptionItem<ModeScaling>> ScalingChoices { get; } =
-    [
-        new(ModeScaling.Stretch, () => Localizer.Get("Resolution.Scaling.Stretch")),
-        new(ModeScaling.GpuDefault, () => Localizer.Get("Resolution.Scaling.GpuDefault")),
-    ];
+    public IReadOnlyList<OptionItem<ModeScaling>> ScalingChoices => Options.ResolutionScalings;
 
     public IReadOnlyList<OptionItem<bool>> AltTabChoices { get; } =
     [
@@ -140,6 +140,7 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
                 }
 
                 _picked = item.Choice.Mode;
+                _pickedScaling = _settings.Current.ResolutionScaling;
                 _outForAltTab = false;
                 var game = _currentGame();
                 _gameProcessId = game?.ProcessId;
@@ -176,13 +177,59 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
         PutBack("Resolution.Reverted");
     }
 
-    /// <summary>A game started: if a resolution was picked, this game is played with it.</summary>
-    public void OnGameStarted(GameSession session)
+    /// <summary>
+    /// A game started. A resolution picked on this page just before wins; otherwise the game
+    /// profile's resolution (Profiles → Display) is switched to now, without asking: the player
+    /// chose it for this game and it is undone when the game closes.
+    /// </summary>
+    public void OnGameStarted(GameSession session, GameProfile profile)
     {
         if (_picked is not null)
         {
             _gameProcessId = session.ProcessId;
+            return;
         }
+
+        if (profile.IsDefault || profile.Resolution is not { IsSet: true } wanted)
+        {
+            return;
+        }
+
+        var choice = _modes.Choices().FirstOrDefault(c => c.Mode.Width == wanted.Width && c.Mode.Height == wanted.Height);
+        var size = $"{wanted.Width}×{wanted.Height}";
+        if (choice is null)
+        {
+            Log.Warn($"Profile '{profile.Name}' wants {size}, which this screen does not list.");
+            SetStatus(Localizer.Format("Resolution.ProfileNotAvailable", session.Game.Name, size), warning: true);
+            Reload();
+            return;
+        }
+
+        var desktop = _modes.CurrentMode;
+        if (desktop is { } d && d.SameSize(choice.Mode))
+        {
+            return; // already this size
+        }
+
+        var result = _modes.Apply(choice.Mode, wanted.Scaling);
+        if (result is ModeChangeResult.Applied or ModeChangeResult.AppliedWithoutStretch)
+        {
+            _picked = choice.Mode;
+            _pickedScaling = wanted.Scaling;
+            _outForAltTab = false;
+            _gameProcessId = session.ProcessId;
+            SetStatus(
+                result == ModeChangeResult.AppliedWithoutStretch
+                    ? Localizer.Get("Resolution.NoStretch")
+                    : Localizer.Format("Resolution.AppliedForGame", size, session.Game.Name),
+                warning: result != ModeChangeResult.Applied);
+        }
+        else
+        {
+            SetStatus(Localizer.Format("Resolution.ProfileNotAvailable", session.Game.Name, size), warning: true);
+        }
+
+        Reload();
     }
 
     /// <summary>The game closed: the desktop resolution comes back.</summary>
@@ -238,7 +285,7 @@ public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
         else if (gameInFront && _outForAltTab)
         {
             _outForAltTab = false;
-            var result = _modes.Apply(picked, _settings.Current.ResolutionScaling);
+            var result = _modes.Apply(picked, _pickedScaling);
             SetStatus(
                 result is ModeChangeResult.Applied or ModeChangeResult.AppliedWithoutStretch
                     ? Localizer.Format("Resolution.BackInGame", Size(picked))

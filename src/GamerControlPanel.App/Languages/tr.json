@@ -490,10 +490,19 @@
     "Resolution.BackInGame": "Oyuna dönüldü: {0} yeniden açıldı.",
     "Resolution.DetectionOff": "Oyun algılama kapalı (Ayarlar): oyun kapanınca çözünürlük kendiliğinden geri dönmez. İşin bitince \"Masaüstüne geri dön\"e bas.",
     "Resolution.HowTitle": "Nasıl kullanılır?",
-    "Resolution.How": "1. Buradan çözünürlüğü seç ve \"Kalsın\" de.\n2. Oyunu başlat. Oyunda görüntü modu \"Tam ekran\" ise oyunun içinden de aynı çözünürlüğü seç (varsa görüntü oranını da 4:3 yap). \"Pencereli tam ekran / Kenarlıksız\" modda oyun masaüstü çözünürlüğünü kullanır.\n3. Oyunu kapatınca masaüstün kendiliğinden eski haline döner.\n\nDeğişiklik yalnızca ana ekranda yapılır ve geçicidir: Windows ayarlarına kaydedilmez. Uygulama kapanırsa, çökerse ya da bilgisayar yeniden başlarsa da eski hali geri gelir.",
+    "Resolution.How": "1. Buradan çözünürlüğü seç ve \"Kalsın\" de.\n2. Oyunu başlat. Oyunda görüntü modu \"Tam ekran\" ise oyunun içinden de aynı çözünürlüğü seç (varsa görüntü oranını da 4:3 yap). \"Pencereli tam ekran / Kenarlıksız\" modda oyun masaüstü çözünürlüğünü kullanır.\n3. Oyunu kapatınca masaüstün kendiliğinden eski haline döner.\n\nHer seferinde seçmek istemiyorsan: Profiller → oyunu seç → Çözünürlük sekmesi. O oyun açılınca kendiliğinden geçilir.\n\nDeğişiklik yalnızca ana ekranda yapılır ve geçicidir: Windows ayarlarına kaydedilmez. Uygulama kapanırsa, çökerse ya da bilgisayar yeniden başlarsa da eski hali geri gelir.",
     "Resolution.SafeTitle": "Ban riski var mı?",
     "Resolution.Safe": "Bu, Windows'un ekran ayarlarından ya da ekran kartı panelinden çözünürlük değiştirmekle aynı şey: oyuna, dosyalarına ya da anti-cheat'e hiç dokunulmaz. Hiçbir anti-cheat (Vanguard, Easy Anti-Cheat, BattlEye, FACEIT, Ricochet, ACE) bunu yasakladığını söylemedi ve bilinen bir ban vakası yok. Oyunun ayar dosyasını düzenleyerek uzatma yapılmaz; o yol risklidir. Turnuva kuralları ayrıdır: bazı turnuvalar görüntü oranını sınırlayabilir.",
     "Resolution.GamesTitle": "Oyunlara göre (topluluk bilgisi, resmi değil)",
-    "Resolution.Games": "Uzatılmış çalışır: Counter-Strike 2, Apex Legends, Rainbow Six Siege, PUBG. Oyunun içinden de aynı çözünürlüğü ya da 4:3 görüntü oranını seç.\nSiyah bant koyar, uzatmaz: VALORANT, Overwatch 2.\nFortnite: oyunun menüsünde 4:3 seçeneği yok.\nLeague of Legends: faydası yok.\nDiğer oyunlar: genelde \"Tam ekran\" + aynı çözünürlükle çalışır, ama denenmedi."
+    "Resolution.Games": "Uzatılmış çalışır: Counter-Strike 2, Apex Legends, Rainbow Six Siege, PUBG. Oyunun içinden de aynı çözünürlüğü ya da 4:3 görüntü oranını seç.\nSiyah bant koyar, uzatmaz: VALORANT, Overwatch 2.\nFortnite: oyunun menüsünde 4:3 seçeneği yok.\nLeague of Legends: faydası yok.\nDiğer oyunlar: genelde \"Tam ekran\" + aynı çözünürlükle çalışır, ama denenmedi.",
+    "Profiles.Resolution.Title": "Çözünürlük (bu oyun açılınca)",
+    "Profiles.Resolution.Mode": "Çözünürlük",
+    "Profiles.Resolution.None": "Değiştirme (masaüstü çözünürlüğü)",
+    "Profiles.Resolution.NotOnThisScreen": "{0} (bu ekranda yok)",
+    "Profiles.Resolution.Hint": "Oyun açılınca bu çözünürlüğe geçilir, oyun kapanınca masaüstün geri gelir. Oyunu \"Tam ekran\" modda oynuyorsan oyunun içinden de aynı çözünürlüğü seç. \"Pencereli tam ekran\" bir oyun yeni çözünürlüğü almazsa oyunu bir kez yeniden başlat. Alt+Tab davranışı Çözünürlük sayfasından ayarlanır.",
+    "Profiles.Resolution.Try": "Çözünürlük sayfasında dene",
+    "Resolution.AppliedForGame": "{1} profili: {0} açıldı. Oyun kapanınca masaüstün geri gelir.",
+    "Resolution.ProfileNotAvailable": "{0} profilindeki {1} çözünürlüğü bu ekranda kullanılamadı; çözünürlük değiştirilmedi.",
+    "Tab.Resolution": "Çözünürlük"
   }
 }

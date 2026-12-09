@@ -490,10 +490,19 @@
     "Resolution.BackInGame": "Back in the game: {0} is on again.",
     "Resolution.DetectionOff": "Game detection is off (Settings): the resolution does not come back by itself when the game closes. Press \"Back to desktop\" when you are done.",
     "Resolution.HowTitle": "How to use it",
-    "Resolution.How": "1. Pick a resolution here and press \"Keep\".\n2. Start the game. If its display mode is \"Fullscreen\", pick the same resolution in the game too (and set its aspect ratio to 4:3 if it has one). In \"Windowed fullscreen / Borderless\" the game uses the desktop resolution.\n3. When you close the game, your desktop goes back to how it was by itself.\n\nOnly the main screen is changed, and only temporarily: nothing is saved in Windows' settings. If the app closes, crashes or the PC restarts, the previous resolution comes back too.",
+    "Resolution.How": "1. Pick a resolution here and press \"Keep\".\n2. Start the game. If its display mode is \"Fullscreen\", pick the same resolution in the game too (and set its aspect ratio to 4:3 if it has one). In \"Windowed fullscreen / Borderless\" the game uses the desktop resolution.\n3. When you close the game, your desktop goes back to how it was by itself.\n\nDon't want to pick it every time? Profiles → pick the game → Resolution tab. It switches by itself when that game starts.\n\nOnly the main screen is changed, and only temporarily: nothing is saved in Windows' settings. If the app closes, crashes or the PC restarts, the previous resolution comes back too.",
     "Resolution.SafeTitle": "Can this get me banned?",
     "Resolution.Safe": "This is the same as changing the resolution in Windows' display settings or the graphics card's control panel: the game, its files and its anti-cheat are never touched. No anti-cheat (Vanguard, Easy Anti-Cheat, BattlEye, FACEIT, Ricochet, ACE) has said it forbids this, and no ban for it is known. Stretching by editing a game's config file is not done here; that route is risky. Tournament rules are separate: some tournaments may restrict the aspect ratio.",
     "Resolution.GamesTitle": "Per game (community reports, not official)",
-    "Resolution.Games": "Stretched works: Counter-Strike 2, Apex Legends, Rainbow Six Siege, PUBG. Pick the same resolution or the 4:3 aspect ratio in the game too.\nAdds black bars, does not stretch: VALORANT, Overwatch 2.\nFortnite: no 4:3 option in the game's menu.\nLeague of Legends: no benefit.\nOther games: usually work with \"Fullscreen\" + the same resolution, but this was not tested."
+    "Resolution.Games": "Stretched works: Counter-Strike 2, Apex Legends, Rainbow Six Siege, PUBG. Pick the same resolution or the 4:3 aspect ratio in the game too.\nAdds black bars, does not stretch: VALORANT, Overwatch 2.\nFortnite: no 4:3 option in the game's menu.\nLeague of Legends: no benefit.\nOther games: usually work with \"Fullscreen\" + the same resolution, but this was not tested.",
+    "Profiles.Resolution.Title": "Resolution (while this game runs)",
+    "Profiles.Resolution.Mode": "Resolution",
+    "Profiles.Resolution.None": "Do not change (desktop resolution)",
+    "Profiles.Resolution.NotOnThisScreen": "{0} (not on this screen)",
+    "Profiles.Resolution.Hint": "When the game starts, the screen switches to this resolution; when it closes, your desktop comes back. If you play in \"Fullscreen\" mode, pick the same resolution in the game too. If a \"Windowed fullscreen\" game does not pick up the new resolution, restart it once. Alt+Tab behaviour is set on the Resolution page.",
+    "Profiles.Resolution.Try": "Try it on the Resolution page",
+    "Resolution.AppliedForGame": "{1} profile: {0} is on. Your desktop comes back when the game closes.",
+    "Resolution.ProfileNotAvailable": "The {1} resolution in the {0} profile is not available on this screen; nothing changed.",
+    "Tab.Resolution": "Resolution"
   }
 }

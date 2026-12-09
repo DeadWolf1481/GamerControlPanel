@@ -77,6 +77,8 @@ overlay'i, tek tıkla "En İyi Mod", oyun oyun grafik önerileri ve oyun geçmi�
   birini seç (16:9, 16:10, 4:3, 5:4...), görüntü uzatılmış ya da siyah bantlı olsun. Oyun kapanınca
   masaüstün kendiliğinden eski haline döner; istersen Alt+Tab'da da döner. Windows'un ekran
   ayarından çözünürlük değiştirmekle aynı şey: oyuna ve dosyalarına dokunulmaz.
+  Her oyunun profilinde (Profiller → Çözünürlük sekmesi) kendi çözünürlüğü de seçilebilir; o oyun
+  açılınca kendiliğinden geçilir.
 - **Oyun geçmişi:** son oyunun açık kaldığı ve önde olduğu süre, ortalama FPS, en yüksek GPU/CPU
   sıcaklığı, bugün ve son 7 günde oynanan süre, en çok oynanan oyunlar.
 - **Performans testi:** uygulamanın kendi işlemci ve bellek yükünü ölçer; sonuç "çok hafif /
@@ -333,6 +335,9 @@ Windows shows a download link when you start it.
   main screen is switched at once with `ChangeDisplaySettingsEx(CDS_FULLSCREEN)`: temporary,
   never saved in Windows' settings, so desktop icons and windows are not rearranged.
 - Like Windows, the new mode must be confirmed within 15 seconds or it is undone.
+- Or per game: Profiles → the game → **Resolution** tab. That resolution is switched to (without
+  asking) when the game is detected, and undone when it closes. A "windowed fullscreen" game that
+  was already drawing at the old size may need one restart to pick it up.
 - The desktop resolution comes back when the game that was played with it closes, on exit, and
   after a crash at the next start (the original mode is journaled first). Optionally it also
   comes back while the player is Alt+Tabbed out (switched after a 1-second pause, so a quick

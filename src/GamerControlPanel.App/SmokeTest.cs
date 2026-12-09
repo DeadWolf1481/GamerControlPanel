@@ -56,7 +56,7 @@ internal static class SmokeTest
 
                     if (vm.NavItems[i].Page is ProfilesViewModel profiles)
                     {
-                        for (var tab = 0; tab < 5; tab++)
+                        for (var tab = 0; tab < 6; tab++)
                         {
                             profiles.SelectedTab = tab;
                             await Capture(window, outputDirectory, $"{language}-{i}-profiles-tab{tab}");
@@ -562,6 +562,7 @@ internal static class SmokeTest
         {
             var game = new Core.Models.GameDefinition { Id = "c-smoke-res", Name = "Smoke Game", Executables = ["smoke.exe"], IsCustom = true };
             var session = new Core.Detection.GameSession { Game = game, ProcessId = Environment.ProcessId, ExeName = "smoke.exe", Window = IntPtr.Zero };
+            var gameProfile = vm.Profiles.GetOrCreateForGame(game); // no resolution of its own yet
 
             // 1. Not confirmed: back at once.
             page.ConfirmChange = () => false;
@@ -578,7 +579,7 @@ internal static class SmokeTest
             page.ApplyCommand.Execute(target);
             await Capture(window, outputDirectory, "resolution-applied");
             report.AppendLine($"applied: changed={page.IsChanged} · {page.CurrentText} · {page.StatusText}");
-            page.OnGameStarted(session);
+            page.OnGameStarted(session, gameProfile);
             page.OnGameStopped(session);
             report.AppendLine($"game closed: changed={page.IsChanged} · {page.StatusText}");
             if (page.Groups.SelectMany(g => g.Items).Count(i => i.IsActive) != 0 || page.IsChanged)
@@ -591,7 +592,7 @@ internal static class SmokeTest
             settings.ResolutionDesktopOnAltTab = true;
             target = page.Groups.First(g => g.AspectRatio == "4:3").Items.First(i => !i.IsDesktop);
             page.ApplyCommand.Execute(target);
-            page.OnGameStarted(session);
+            page.OnGameStarted(session, gameProfile);
             page.OnForegroundChanged(IntPtr.Zero); // something else in front
             await WaitUntil(() => !page.IsChanged);
             var outForAltTab = !page.IsChanged;
@@ -607,6 +608,27 @@ internal static class SmokeTest
                 problems.Add("the Alt+Tab option did not switch back and forth");
             }
 
+            // 4. The game profile's own resolution (Profiles → Display): switched when the game starts, no question asked.
+            vm.ShowProfile(gameProfile);
+            vm.Profiles.SelectedTab = 5;
+            vm.Profiles.SelectedResolution = "1280x960";
+            vm.Profiles.Selected!.Resolution.Scaling = Core.Display.ModeScaling.Stretch;
+            await Capture(window, outputDirectory, "profile-resolution");
+            report.AppendLine($"profile choices: {vm.Profiles.ResolutionChoices.Count}, selected: {vm.Profiles.SelectedResolution}");
+            page.ConfirmChange = () => throw new InvalidOperationException("a profile resolution must not ask");
+            page.OnGameStarted(session, gameProfile);
+            var profileApplied = page.IsChanged;
+            report.AppendLine($"profile: changed={profileApplied} · {page.CurrentText} · {page.StatusText}");
+            page.OnGameStopped(session);
+            report.AppendLine($"profile game closed: changed={page.IsChanged} · {page.StatusText}");
+            if (!profileApplied || page.IsChanged || vm.Profiles.SelectedResolution != "1280x960")
+            {
+                problems.Add("the game profile's resolution was not switched to and back");
+            }
+
+            vm.Profiles.SelectedResolution = "";
+            vm.Profiles.SelectedTab = 0;
+            vm.Profiles.Selected = vm.Profiles.DefaultProfile;
             page.ConfirmChange = null;
         }
 

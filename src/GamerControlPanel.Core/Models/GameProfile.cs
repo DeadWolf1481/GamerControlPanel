@@ -26,6 +26,9 @@ public partial class GameProfile : ObservableObject
     public BoostSettings Boost { get; set; } = new();
     public GraphicsSettings Graphics { get; set; } = new();
 
+    /// <summary>Resolution switched to while this profile's game runs (e.g. 4:3 stretched).</summary>
+    public ResolutionSettings Resolution { get; set; } = new();
+
     [JsonIgnore]
     public bool IsDefault => string.Equals(Id, DefaultId, StringComparison.Ordinal);
 
@@ -39,12 +42,14 @@ public partial class GameProfile : ObservableObject
         Overlay ??= new OverlaySettings();
         Boost ??= new BoostSettings();
         Graphics ??= new GraphicsSettings();
+        Resolution ??= new ResolutionSettings();
 
         Display.Normalize();
         Crosshair.Normalize();
         Overlay.Normalize();
         Boost.Normalize();
         Graphics.Normalize();
+        Resolution.Normalize();
 
         var name = string.IsNullOrWhiteSpace(Name) ? fallbackName : Name.Trim();
         Name = name.Length > MaxNameLength ? name[..MaxNameLength] : name;

@@ -58,6 +58,7 @@ public sealed partial class ProfilesViewModel : ObservableObject
 
         DefaultProfile = Profiles[0];
         _selected = DefaultProfile;
+        Localizer.Instance.LanguageChanged += (_, _) => RefreshResolutionChoices();
     }
 
     public ObservableCollection<GameProfile> Profiles { get; }
@@ -234,6 +235,69 @@ public sealed partial class ProfilesViewModel : ObservableObject
     [RelayCommand]
     private void OpenGraphics() => OpenGraphicsRequested?.Invoke(Selected?.GameId);
 
+    /// <summary>Set by the main view model: opens the Resolution page (to try a resolution first).</summary>
+    public Action? OpenResolutionRequested { get; set; }
+
+    [RelayCommand]
+    private void OpenResolution() => OpenResolutionRequested?.Invoke();
+
+    /// <summary>Set by the app: the resolutions the main screen lists (read when a profile is shown).</summary>
+    public Func<IReadOnlyList<Core.Display.ModeChoice>>? ResolutionSource { get; set; }
+
+    /// <summary>"Do not change" + every listed resolution, for the selected profile's Display tab.</summary>
+    public ObservableCollection<ResolutionChoiceItem> ResolutionChoices { get; } = [];
+
+    /// <summary>The selected profile's resolution as "1280x960", or "" for "do not change".</summary>
+    public string SelectedResolution
+    {
+        get => Selected?.Resolution is { IsSet: true } r ? ResolutionChoiceItem.KeyOf(r.Width, r.Height) : "";
+        set
+        {
+            // WPF sends null while the list is being rebuilt: never clear the setting because of that.
+            if (Selected is not { } profile || value is null)
+            {
+                return;
+            }
+
+            if (value.Length == 0)
+            {
+                profile.Resolution.Clear();
+            }
+            else if (ResolutionChoiceItem.TryParse(value, out var width, out var height))
+            {
+                profile.Resolution.Set(width, height);
+            }
+
+            OnPropertyChanged();
+        }
+    }
+
+    partial void OnSelectedChanged(GameProfile? value) => RefreshResolutionChoices();
+
+    private void RefreshResolutionChoices()
+    {
+        var choices = ResolutionSource?.Invoke() ?? [];
+        ResolutionChoices.Clear();
+        ResolutionChoices.Add(new ResolutionChoiceItem("", Localizer.Get("Profiles.Resolution.None")));
+        foreach (var choice in choices)
+        {
+            ResolutionChoices.Add(new ResolutionChoiceItem(
+                ResolutionChoiceItem.KeyOf(choice.Mode.Width, choice.Mode.Height),
+                $"{choice.SizeText} · {choice.AspectRatio} · {choice.Mode.Frequency} Hz"));
+        }
+
+        // Saved on another screen (or a monitor that is not connected now): keep it visible.
+        if (Selected?.Resolution is { IsSet: true } saved
+            && !choices.Any(c => c.Mode.Width == saved.Width && c.Mode.Height == saved.Height))
+        {
+            ResolutionChoices.Add(new ResolutionChoiceItem(
+                ResolutionChoiceItem.KeyOf(saved.Width, saved.Height),
+                Localizer.Format("Profiles.Resolution.NotOnThisScreen", $"{saved.Width}×{saved.Height}")));
+        }
+
+        OnPropertyChanged(nameof(SelectedResolution));
+    }
+
     /// <summary>Gives the selected profile its standard name back (desktop, or the game's name).</summary>
     [RelayCommand]
     private void ResetName()
@@ -282,7 +346,7 @@ public sealed partial class ProfilesViewModel : ObservableObject
     private void Track(GameProfile profile)
     {
         PropertyChangedEventHandler handler = (_, _) => QueueSave(profile);
-        INotifyPropertyChanged[] sources = [profile, profile.Display, profile.Crosshair, profile.Overlay, profile.Boost, profile.Graphics];
+        INotifyPropertyChanged[] sources = [profile, profile.Display, profile.Crosshair, profile.Overlay, profile.Boost, profile.Graphics, profile.Resolution];
         foreach (var source in sources)
         {
             source.PropertyChanged += handler;
@@ -325,5 +389,18 @@ public sealed partial class ProfilesViewModel : ObservableObject
             Log.Error($"Could not save profile {profile.Id}.", ex);
             return false;
         }
+    }
+}
+
+/// <summary>One entry of a profile's resolution list: key "1280x960" ("" = do not change) and its text.</summary>
+public sealed record ResolutionChoiceItem(string Key, string Display)
+{
+    public static string KeyOf(int width, int height) => $"{width}x{height}";
+
+    public static bool TryParse(string key, out int width, out int height)
+    {
+        width = height = 0;
+        var parts = key.Split('x');
+        return parts.Length == 2 && int.TryParse(parts[0], out width) && int.TryParse(parts[1], out height) && width > 0 && height > 0;
     }
 }
