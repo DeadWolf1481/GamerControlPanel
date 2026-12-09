@@ -53,6 +53,12 @@ public partial class AppSettings : ObservableObject
     /// <summary>The user asked to be added to "Performance Log Users" (FPS without admin rights).</summary>
     [ObservableProperty] private bool _fpsPermissionRequested;
 
+    /// <summary>Resolution page: a mode with another shape than the screen is stretched or gets black bars.</summary>
+    [ObservableProperty] private Display.ModeScaling _resolutionScaling = Display.ModeScaling.Stretch;
+
+    /// <summary>Resolution page: the desktop resolution comes back while the player is Alt+Tabbed out of the game.</summary>
+    [ObservableProperty] private bool _resolutionDesktopOnAltTab;
+
     /// <summary>What Best Mode does (Game Mode page). Shared by every game.</summary>
     public BestModeOptions BestMode { get; set; } = new();
 
@@ -65,6 +71,11 @@ public partial class AppSettings : ObservableObject
         if (!Enum.IsDefined(GpuVendor))
         {
             GpuVendor = GpuVendorPreference.Auto;
+        }
+
+        if (!Enum.IsDefined(ResolutionScaling))
+        {
+            ResolutionScaling = Display.ModeScaling.Stretch;
         }
 
         if (GraphicsTier is { } tier && !Enum.IsDefined(tier))

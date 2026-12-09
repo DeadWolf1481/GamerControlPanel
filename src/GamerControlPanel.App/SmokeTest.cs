@@ -41,7 +41,7 @@ internal static class SmokeTest
 
                     await Capture(window, outputDirectory, $"{language}-{i}-{vm.NavItems[i].TitleKey}");
 
-                    if (vm.NavItems[i].Page is SettingsViewModel or GameModeViewModel or GraphicsViewModel
+                    if (vm.NavItems[i].Page is SettingsViewModel or GameModeViewModel or GraphicsViewModel or ResolutionViewModel
                         && FindChild<System.Windows.Controls.ScrollViewer>(window) is { } scroller)
                     {
                         // Long pages: capture the lower parts too.
@@ -95,6 +95,7 @@ internal static class SmokeTest
             await CheckGraphicsAsync(host, window, outputDirectory);
             await CheckPlayStatsAsync(host, window, outputDirectory);
             await CheckPerformanceTestAsync(host, window, outputDirectory);
+            await CheckResolutionAsync(host, window, outputDirectory);
 
             // Best Mode: turn it on and off once with the default options (power mode, Game Mode).
             // Everything it changes is put back by "off".
@@ -508,6 +509,114 @@ internal static class SmokeTest
         }
     }
 
+    /// <summary>
+    /// Resolution page. The real Windows calls are only asked (CDS_TEST), never applied: the smoke
+    /// test must not switch the screen. The page itself runs against a simulated screen.
+    /// </summary>
+    private static async Task CheckResolutionAsync(AppHost host, Window window, string outputDirectory)
+    {
+        var report = new System.Text.StringBuilder();
+        var problems = new List<string>();
+
+        // Real API, read-only: the DEVMODE layout, the mode list and a test of the current mode.
+        var api = new Core.Display.WindowsDisplayModeApi();
+        var device = api.PrimaryDevice();
+        var current = device is null ? null : api.Current(device);
+        var modes = device is null ? [] : api.Modes(device);
+        report.AppendLine($"real device: {device}, current: {current?.Mode} (fixed output {current?.FixedOutput}), modes: {modes.Count}");
+        if (device is null || current is null || modes.Count == 0)
+        {
+            problems.Add("the real display modes could not be read");
+        }
+        else
+        {
+            var testCurrent = api.Test(device, current.Value.Mode, current.Value.FixedOutput);
+            report.AppendLine($"real test of the current mode: {testCurrent}");
+            if (testCurrent != Core.Display.DisplayModeService.DispChangeSuccessful)
+            {
+                problems.Add($"testing the current mode returned {testCurrent}");
+            }
+
+            var sizes = modes.Where(m => m.BitsPerPixel == current.Value.Mode.BitsPerPixel)
+                .Select(m => $"{m.Width}×{m.Height}@{m.Frequency}").Distinct();
+            report.AppendLine($"real modes: {string.Join(", ", sizes)}");
+            foreach (var fourThree in modes.Where(m => m.BitsPerPixel == current.Value.Mode.BitsPerPixel
+                         && Core.Display.DisplayModeService.AspectRatio(m.Width, m.Height) == "4:3" && m.Width >= 800)
+                         .GroupBy(m => (m.Width, m.Height)).Select(g => g.MaxBy(m => m.Frequency)).Take(3))
+            {
+                report.AppendLine($"real test of {fourThree} stretched: {api.Test(device, fourThree, Core.Display.DisplayModeService.DmdfoStretch)}");
+            }
+        }
+
+        // The page, on the simulated screen.
+        var vm = host.MainViewModel;
+        var page = (ResolutionViewModel)vm.NavItems.First(n => n.Page is ResolutionViewModel).Page;
+        vm.SelectedNav = vm.NavItems.First(n => n.Page == page);
+        report.AppendLine($"groups: {string.Join(" | ", page.Groups.Select(g => g.AspectRatio + ": " + string.Join(", ", g.Items.Select(i => i.SizeText))))}");
+        var target = page.Groups.FirstOrDefault(g => g.AspectRatio == "4:3")?.Items.FirstOrDefault(i => !i.IsDesktop);
+        if (target is null)
+        {
+            problems.Add("no 4:3 choice on the simulated screen");
+        }
+        else
+        {
+            var game = new Core.Models.GameDefinition { Id = "c-smoke-res", Name = "Smoke Game", Executables = ["smoke.exe"], IsCustom = true };
+            var session = new Core.Detection.GameSession { Game = game, ProcessId = Environment.ProcessId, ExeName = "smoke.exe", Window = IntPtr.Zero };
+
+            // 1. Not confirmed: back at once.
+            page.ConfirmChange = () => false;
+            page.ApplyCommand.Execute(target);
+            report.AppendLine($"not confirmed: changed={page.IsChanged} · {page.StatusText}");
+            if (page.IsChanged)
+            {
+                problems.Add("a change that was not confirmed stayed");
+            }
+
+            // 2. Confirmed, then a game runs and closes: the desktop comes back.
+            page.ConfirmChange = () => true;
+            target = page.Groups.First(g => g.AspectRatio == "4:3").Items.First(i => !i.IsDesktop);
+            page.ApplyCommand.Execute(target);
+            await Capture(window, outputDirectory, "resolution-applied");
+            report.AppendLine($"applied: changed={page.IsChanged} · {page.CurrentText} · {page.StatusText}");
+            page.OnGameStarted(session);
+            page.OnGameStopped(session);
+            report.AppendLine($"game closed: changed={page.IsChanged} · {page.StatusText}");
+            if (page.Groups.SelectMany(g => g.Items).Count(i => i.IsActive) != 0 || page.IsChanged)
+            {
+                problems.Add("closing the game did not put the desktop resolution back");
+            }
+
+            // 3. Alt+Tab with "desktop resolution while Alt+Tabbed": this app's window stands in for the game.
+            var settings = page.Settings;
+            settings.ResolutionDesktopOnAltTab = true;
+            target = page.Groups.First(g => g.AspectRatio == "4:3").Items.First(i => !i.IsDesktop);
+            page.ApplyCommand.Execute(target);
+            page.OnGameStarted(session);
+            page.OnForegroundChanged(IntPtr.Zero); // something else in front
+            await WaitUntil(() => !page.IsChanged);
+            var outForAltTab = !page.IsChanged;
+            var gameWindow = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+            page.OnForegroundChanged(gameWindow); // back in the "game"
+            await WaitUntil(() => page.IsChanged);
+            var backInGame = page.IsChanged;
+            page.OnGameStopped(session);
+            settings.ResolutionDesktopOnAltTab = false;
+            report.AppendLine($"alt+tab: desktop while out={outForAltTab}, picked mode back in game={backInGame}, after game={page.IsChanged}");
+            if (!outForAltTab || !backInGame || page.IsChanged)
+            {
+                problems.Add("the Alt+Tab option did not switch back and forth");
+            }
+
+            page.ConfirmChange = null;
+        }
+
+        await File.WriteAllTextAsync(Path.Combine(outputDirectory, "resolution.txt"), report.ToString());
+        if (problems.Count > 0)
+        {
+            throw new InvalidOperationException("Resolution: " + string.Join("; ", problems));
+        }
+    }
+
     private static async Task WaitUntil(Func<bool> condition)
     {
         var timeout = DateTime.UtcNow.AddSeconds(20);
@@ -615,5 +724,45 @@ internal static class SmokeTest
         var safeName = string.Concat(name.Split(Path.GetInvalidFileNameChars()));
         await using var file = File.Create(Path.Combine(directory, safeName + ".png"));
         encoder.Save(file);
+    }
+}
+
+/// <summary>A 1080p screen in memory, so the smoke test never switches the real one.</summary>
+internal sealed class SimulatedDisplayModeApi : Core.Display.IDisplayModeApi
+{
+    private static readonly Core.Display.DisplayMode Desktop = new(1920, 1080, 144, 32);
+
+    private readonly List<Core.Display.DisplayMode> _modes =
+    [
+        Desktop, new(1920, 1080, 60, 32), new(1680, 1050, 60, 32), new(1600, 900, 144, 32), new(1440, 1080, 60, 32),
+        new(1280, 1024, 75, 32), new(1280, 960, 60, 32), new(1280, 720, 144, 32), new(1024, 768, 60, 32),
+        new(800, 600, 60, 32), new(640, 480, 60, 32),
+    ];
+
+    private (Core.Display.DisplayMode Mode, int FixedOutput) _current = (Desktop, 0);
+
+    public string? PrimaryDevice() => @"\.\SIMULATED1";
+
+    public (Core.Display.DisplayMode Mode, int FixedOutput)? Current(string device) => _current;
+
+    public IReadOnlyList<Core.Display.DisplayMode> Modes(string device) => _modes;
+
+    public int Test(string device, Core.Display.DisplayMode mode, int fixedOutput) => _modes.Contains(mode) ? 0 : -2;
+
+    public int SetTemporary(string device, Core.Display.DisplayMode mode, int fixedOutput)
+    {
+        if (!_modes.Contains(mode))
+        {
+            return -2;
+        }
+
+        _current = (mode, fixedOutput);
+        return 0;
+    }
+
+    public int ResetToSaved(string device)
+    {
+        _current = (Desktop, 0);
+        return 0;
     }
 }

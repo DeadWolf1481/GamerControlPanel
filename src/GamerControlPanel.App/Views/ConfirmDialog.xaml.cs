@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Threading;
 using GamerControlPanel.App.Interop;
 using GamerControlPanel.Core.Localization;
 
@@ -25,6 +26,33 @@ public partial class ConfirmDialog : Window
     {
         base.OnSourceInitialized(e);
         DarkMode.ApplyToWindow(this, AppHost.CaptionColor);
+    }
+
+    public void SetCancelText(string text) => CancelButton.Content = text;
+
+    /// <summary>Counts down in the message; at zero the dialog closes as "cancel".</summary>
+    public void StartCountdown(int seconds, Func<int, string> message)
+    {
+        var left = seconds;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) =>
+        {
+            left--;
+            if (left <= 0)
+            {
+                timer.Stop();
+                if (IsVisible)
+                {
+                    DialogResult = false;
+                }
+
+                return;
+            }
+
+            MessageText.Text = message(left);
+        };
+        Loaded += (_, _) => timer.Start();
+        Closed += (_, _) => timer.Stop();
     }
 
     private void OnConfirm(object sender, RoutedEventArgs e) => DialogResult = true;

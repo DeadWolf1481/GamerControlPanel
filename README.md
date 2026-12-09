@@ -73,6 +73,10 @@ overlay'i, tek tıkla "En İyi Mod", oyun oyun grafik önerileri ve oyun geçmi�
 - **Ekran ayarları:** parlaklık, kontrast, gamma, gece modu, doygunluk ve renk körlüğü filtreleri.
   Masaüstün hiç değişmez; ayarlar yalnızca oyun açıkken geçerli olur. **Ctrl+Alt+F9** hepsini
   kapatıp açar.
+- **Çözünürlük (4:3 uzatılmış):** oyuna girmeden önce monitörünün listelediği çözünürlüklerden
+  birini seç (16:9, 16:10, 4:3, 5:4...), görüntü uzatılmış ya da siyah bantlı olsun. Oyun kapanınca
+  masaüstün kendiliğinden eski haline döner; istersen Alt+Tab'da da döner. Windows'un ekran
+  ayarından çözünürlük değiştirmekle aynı şey: oyuna ve dosyalarına dokunulmaz.
 - **Oyun geçmişi:** son oyunun açık kaldığı ve önde olduğu süre, ortalama FPS, en yüksek GPU/CPU
   sıcaklığı, bugün ve son 7 günde oynanan süre, en çok oynanan oyunlar.
 - **Performans testi:** uygulamanın kendi işlemci ve bellek yükünü ölçer; sonuç "çok hafif /
@@ -106,6 +110,9 @@ Uygulama, anti-cheat'in sorun çıkarabileceği hiçbir şeyi yapmaz:
   dosyalarına yazmaz.
 - Hiçbir oyunun ayar dosyasına yazmaz. Grafik önerileri yalnızca gösterilir; ayarı oyunun içinden
   sen yaparsın.
+- Çözünürlük sayfası yalnızca Windows'un ekran ayarını geçici olarak değiştirir (Windows ayarlarından
+  ya da ekran kartı panelinden yapmakla aynı şey). Hiçbir anti-cheat bunu yasakladığını söylemedi,
+  bilinen bir ban vakası yok. Oyunun ayar dosyasını düzenleyerek uzatma yapılmaz.
 - Sürücü kurmaz. CPU sıcaklığı için gereken PawnIO sürücüsü varsayılan olarak kapalıdır; bazı
   anti-cheat'ler (ör. FACEIT) bu sürücü yüklüyken açılmayabilir, uygulama bunu açıkça söyler.
 
@@ -132,6 +139,12 @@ ekleyebilirsin.
 Varsayılan olarak kapalıdır. Açmak için PawnIO sürücüsü ve yönetici izni gerekir; Ayarlar'da
 adım adım anlatılır.
 
+**4:3 uzatılmış nasıl oynarım?**
+Çözünürlük sayfasında 4:3 bir çözünürlüğe (ör. 1280×960) tıkla, "Kalsın" de, sonra oyunu aç. Oyun
+"Tam ekran" moddaysa oyunun içinden de aynı çözünürlüğü seç. VALORANT ve Overwatch 2 4:3'te
+siyah bant koyar, uzatmaz. Bazı laptoplarda (ekranı dahili ekran kartı sürüyorsa) ekran kartı
+uzatmayı yapmayabilir; o zaman ekran kartı panelinde ölçeklendirmeyi "Tam ekran" yap.
+
 **Uygulama FPS'imi düşürür mü?**
 Oyun sırasında tepside, düşük öncelikte ve verimlilik modunda bekler (yaklaşık 3 MB bellek).
 Performans Testi sayfasından kendi bilgisayarında ölçebilirsin.
@@ -157,7 +170,8 @@ not the GPU: it never shares the graphics card with your game (and uses ~45 MB i
 while open).
 
 > Status: **all 8 stages done** (profiles, tray, TR/EN UI, game detection, display adjustments,
-> crosshair, FPS / temperature overlay, Best Mode, graphics tips, play history, performance test).
+> crosshair, FPS / temperature overlay, Best Mode, graphics tips, play history, performance test),
+> plus 4:3 stretched resolution switching.
 > See the roadmap.
 
 ### Download and install
@@ -312,6 +326,24 @@ Windows shows a download link when you start it.
 - The original gamma ramp is saved in the restore journal before any change; after a crash or
   power loss, the next start puts the screen back.
 
+### Resolution (4:3 stretched)
+
+- Pick a resolution before starting a game: every mode the monitor lists (16:9, 16:10, 4:3,
+  5:4, ...; nothing below 800×600, no custom resolutions), **Stretched** or **Black bars**. The
+  main screen is switched at once with `ChangeDisplaySettingsEx(CDS_FULLSCREEN)`: temporary,
+  never saved in Windows' settings, so desktop icons and windows are not rearranged.
+- Like Windows, the new mode must be confirmed within 15 seconds or it is undone.
+- The desktop resolution comes back when the game that was played with it closes, on exit, and
+  after a crash at the next start (the original mode is journaled first). Optionally it also
+  comes back while the player is Alt+Tabbed out (switched after a 1-second pause, so a quick
+  Alt+Tab does not flicker).
+- Stretching is only a request to the graphics card (`DMDFO_STRETCH`). Some setups ignore it
+  (hybrid-graphics laptops whose panel is driven by the integrated GPU, a second monitor,
+  some DSC monitors); the page then says the picture may have black bars.
+- Same as changing the resolution in Windows' display settings: the game, its files and its
+  anti-cheat are never touched. No anti-cheat vendor has said it forbids this and no ban for it
+  is known. Stretching through a game's config file is not offered.
+
 ### Safety principles
 
 - No code injection, no hooks into games, no DLLs in game processes. Overlays are separate,
@@ -433,6 +465,8 @@ All are included unmodified. Copyright lines and license texts:
 6. ✅ Game mode and FPS boost (safe, reversible)
 7. ✅ Per-game graphics recommendations (shown only)
 8. ✅ Performance overhead test and optimization, play history
+
+After the 8 stages: 51 built-in games (v0.9), resolution switching for 4:3 stretched (v0.10).
 
 ## License / Lisans
 

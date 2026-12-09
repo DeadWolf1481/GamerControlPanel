@@ -55,6 +55,7 @@ internal sealed class AppHost : IDisposable
     private readonly PerformanceOverlayCoordinator _overlay;
     private readonly SessionStatsCoordinator _stats;
     private readonly GameModeViewModel _gameMode;
+    private readonly ResolutionViewModel _resolution;
 
     private HotkeyService? _hotkeys;
     private TrayIcon? _tray;
@@ -86,7 +87,9 @@ internal sealed class AppHost : IDisposable
         var power = new PowerModeService(journal);
         var windowsGameMode = new WindowsGameModeSetting(journal);
         var priority = new ProcessPriorityService(journal);
-        _restore = new RestoreCoordinator(journal, [gamma, color, power, windowsGameMode, priority]);
+        // The smoke test must not switch the real screen: it gets a simulated one.
+        var displayModes = new DisplayModeService(journal, arguments.SmokeTestDirectory is null ? null : new SimulatedDisplayModeApi());
+        _restore = new RestoreCoordinator(journal, [gamma, color, power, windowsGameMode, priority, displayModes]);
         RecoverPreviousSession();
         var displayController = new DisplayController(gamma, color);
 
@@ -123,11 +126,14 @@ internal sealed class AppHost : IDisposable
         _overlay = new PerformanceOverlayCoordinator(_session, _watcher, profiles, _overlayState, _settings, MainWindowHandle);
         _stats = new SessionStatsCoordinator(_watcher, _overlay, _session, new PlayStatsStore(_paths.PlayStatsFile));
         _crosshair = new CrosshairCoordinator(new CrosshairOverlay(), _session, _watcher, profiles, _crosshairState, MainWindowHandle);
+        _resolution = new ResolutionViewModel(displayModes, _settings, _dialogs, () => _watcher.Current);
+        _watcher.ForegroundChanged += (_, window) => _resolution.OnForegroundChanged(window);
         _mainViewModel = new MainViewModel(
             new DashboardViewModel(_session, load, _gameMode, new PlayStatsViewModel(_stats, _dialogs)),
             profiles,
             new GamesViewModel(_games, profiles, _session, _dialogs, _watcher),
             _gameMode,
+            _resolution,
             new GraphicsViewModel(LoadGraphicsGuide, _games, profiles, _session, _settings, lastSessionFor: id => _stats.Store.LastFor(id)),
             new PerformanceTestViewModel(_stats, _crosshair, _overlay, _settings, () => _watcher.Current is not null),
             new SettingsViewModel(_settings, _paths, _displayState, _crosshairState, _overlayState, _access),
@@ -265,6 +271,7 @@ internal sealed class AppHost : IDisposable
         _stats.Dispose();     // a game still running: what was played so far is kept
         _overlay.Dispose();   // overlay window closed, FPS session and sensors released
         _gameMode.ShutDown();  // Best Mode changes reverted, closed apps started again (if chosen)
+        _resolution.Dispose(); // the resolution itself is put back by RestoreAll below
         _hotkeys?.Dispose();
         _hotkeys = null;
         _mainViewModel.Profiles.FlushPendingSaves();
@@ -358,6 +365,7 @@ internal sealed class AppHost : IDisposable
         // The display, crosshair and overlay coordinators follow ActiveProfile by themselves.
         // Best Mode turns on here if the profile asks for it (on a background thread).
         _gameMode.OnGameStarted(session.Game, session, profile);
+        _resolution.OnGameStarted(session);
     }
 
     private void OnGameStopped(object? sender, GameSession session)
@@ -369,6 +377,9 @@ internal sealed class AppHost : IDisposable
         // The display, crosshair and overlay coordinators switch back to the desktop profile by
         // themselves. Best Mode is reverted if it was turned on for this game.
         _gameMode.OnGameStopped(session.Game);
+
+        // A resolution picked for this game: the desktop resolution comes back.
+        _resolution.OnGameStopped(session);
 
         // Closing the sensors and the FPS session touches memory; give it back while in the tray.
         if (_window is null)

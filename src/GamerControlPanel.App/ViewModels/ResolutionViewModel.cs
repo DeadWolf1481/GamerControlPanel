@@ -1,0 +1,326 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using GamerControlPanel.App.Localization;
+using GamerControlPanel.App.Services;
+using GamerControlPanel.Core.Detection;
+using GamerControlPanel.Core.Display;
+using GamerControlPanel.Core.Localization;
+using GamerControlPanel.Core.Models;
+using GamerControlPanel.Core.Overlay;
+using GamerControlPanel.Core.Storage;
+
+namespace GamerControlPanel.App.ViewModels;
+
+/// <summary>One resolution button.</summary>
+public sealed partial class ResolutionItem : ObservableObject
+{
+    public ResolutionItem(ModeChoice choice) => Choice = choice;
+
+    public ModeChoice Choice { get; }
+
+    public string SizeText => Choice.SizeText;
+
+    public string RateText => $"{Choice.Mode.Frequency} Hz";
+
+    /// <summary>On screen now because the user picked it.</summary>
+    [ObservableProperty] private bool _isActive;
+
+    /// <summary>The user's normal desktop resolution.</summary>
+    [ObservableProperty] private bool _isDesktop;
+}
+
+/// <summary>The resolutions of one aspect ratio ("4:3": 1440×1080, 1280×960...).</summary>
+public sealed record ResolutionGroup(string AspectRatio, IReadOnlyList<ResolutionItem> Items);
+
+/// <summary>
+/// Resolution page: the player picks a resolution (e.g. 4:3 stretched) before starting a game.
+/// It is switched at once (temporary, main screen only), confirmed within 15 seconds like in
+/// Windows, and put back when the game closes, when the app exits, or after a crash at the next
+/// start. Optionally the desktop resolution comes back while the player is Alt+Tabbed out.
+/// Nothing touches the game: this is what Windows' display settings do.
+/// </summary>
+public sealed partial class ResolutionViewModel : ObservableObject, IDisposable
+{
+    public const int ConfirmSeconds = 15;
+    private static readonly TimeSpan AltTabDelay = TimeSpan.FromSeconds(1);
+
+    private readonly DisplayModeService _modes;
+    private readonly SettingsService _settings;
+    private readonly IDialogService _dialogs;
+    private readonly Func<GameSession?> _currentGame;
+    private readonly DispatcherTimer _altTabTimer;
+
+    /// <summary>The mode the player picked (kept while Alt+Tabbed out to the desktop).</summary>
+    private DisplayMode? _picked;
+
+    /// <summary>The game that is played with the picked mode; its end puts the desktop back.</summary>
+    private int? _gameProcessId;
+
+    private bool _outForAltTab;
+    private IntPtr _lastForeground;
+
+    [ObservableProperty] private string _currentText = "";
+    [ObservableProperty] private string _statusText = "";
+    [ObservableProperty] private bool _statusIsWarning;
+    [ObservableProperty] private bool _isChanged;
+
+    public ResolutionViewModel(DisplayModeService modes, SettingsService settings, IDialogService dialogs, Func<GameSession?> currentGame)
+    {
+        _modes = modes;
+        _settings = settings;
+        _dialogs = dialogs;
+        _currentGame = currentGame;
+        _altTabTimer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = AltTabDelay };
+        _altTabTimer.Tick += (_, _) =>
+        {
+            _altTabTimer.Stop();
+            FollowForeground();
+        };
+        _settings.Current.PropertyChanged += OnSettingsChanged;
+        Localizer.Instance.LanguageChanged += (_, _) => UpdateCurrentText();
+    }
+
+    public ObservableCollection<ResolutionGroup> Groups { get; } = [];
+
+    public bool HasNoModes => Groups.Count == 0;
+
+    public AppSettings Settings => _settings.Current;
+
+    public IReadOnlyList<OptionItem<ModeScaling>> ScalingChoices { get; } =
+    [
+        new(ModeScaling.Stretch, () => Localizer.Get("Resolution.Scaling.Stretch")),
+        new(ModeScaling.GpuDefault, () => Localizer.Get("Resolution.Scaling.GpuDefault")),
+    ];
+
+    public IReadOnlyList<OptionItem<bool>> AltTabChoices { get; } =
+    [
+        new(false, () => Localizer.Get("Resolution.AltTab.Keep")),
+        new(true, () => Localizer.Get("Resolution.AltTab.Desktop")),
+    ];
+
+    public bool DetectionOff => !_settings.Current.GameDetectionEnabled;
+
+    /// <summary>Asks the player to keep the new mode. Replaced by the smoke test.</summary>
+    public Func<bool>? ConfirmChange { get; set; }
+
+    /// <summary>The page was opened: read the modes again (a monitor may have been plugged in).</summary>
+    public void OnShown() => Reload();
+
+    [RelayCommand]
+    private void Apply(ResolutionItem? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        // The desktop's own size: back to normal (or nothing to do).
+        if (item.IsDesktop)
+        {
+            if (_modes.IsChanged || _picked is not null)
+            {
+                Revert();
+            }
+
+            return;
+        }
+
+        var result = _modes.Apply(item.Choice.Mode, _settings.Current.ResolutionScaling);
+        switch (result)
+        {
+            case ModeChangeResult.Applied or ModeChangeResult.AppliedWithoutStretch:
+                if (!(ConfirmChange ?? AskToKeep)())
+                {
+                    _picked = null;
+                    PutBack("Resolution.NotConfirmed");
+                    return;
+                }
+
+                _picked = item.Choice.Mode;
+                _outForAltTab = false;
+                var game = _currentGame();
+                _gameProcessId = game?.ProcessId;
+                if (result == ModeChangeResult.AppliedWithoutStretch)
+                {
+                    SetStatus(Localizer.Get("Resolution.NoStretch"), warning: true);
+                }
+                else
+                {
+                    SetStatus(Localizer.Format(game is null ? "Resolution.Applied" : "Resolution.AppliedInGame", item.SizeText), warning: game is not null);
+                }
+
+                break;
+            case ModeChangeResult.NotSupported:
+                SetStatus(Localizer.Get("Resolution.NotSupported"), warning: true);
+                break;
+            case ModeChangeResult.NeedsRestart:
+                SetStatus(Localizer.Get("Resolution.NeedsRestart"), warning: true);
+                break;
+            default:
+                SetStatus(Localizer.Get("Resolution.Failed"), warning: true);
+                break;
+        }
+
+        Reload();
+    }
+
+    [RelayCommand]
+    private void Revert()
+    {
+        _picked = null;
+        _outForAltTab = false;
+        _gameProcessId = null;
+        PutBack("Resolution.Reverted");
+    }
+
+    /// <summary>A game started: if a resolution was picked, this game is played with it.</summary>
+    public void OnGameStarted(GameSession session)
+    {
+        if (_picked is not null)
+        {
+            _gameProcessId = session.ProcessId;
+        }
+    }
+
+    /// <summary>The game closed: the desktop resolution comes back.</summary>
+    public void OnGameStopped(GameSession session)
+    {
+        _altTabTimer.Stop();
+        if (_picked is null || _gameProcessId != session.ProcessId)
+        {
+            return;
+        }
+
+        _picked = null;
+        _outForAltTab = false;
+        _gameProcessId = null;
+        PutBack("Resolution.RevertedGameClosed");
+    }
+
+    /// <summary>Any window came to the front (Alt+Tab). Acted on after a short pause, so a quick Alt+Tab does not flicker.</summary>
+    public void OnForegroundChanged(IntPtr window)
+    {
+        _lastForeground = window;
+        if (_picked is null || _gameProcessId is null || !_settings.Current.ResolutionDesktopOnAltTab)
+        {
+            return;
+        }
+
+        _altTabTimer.Stop();
+        _altTabTimer.Start();
+    }
+
+    public void Dispose()
+    {
+        _altTabTimer.Stop();
+        _settings.Current.PropertyChanged -= OnSettingsChanged;
+    }
+
+    private void FollowForeground()
+    {
+        if (_picked is not { } picked || _gameProcessId is not { } gamePid || !_settings.Current.ResolutionDesktopOnAltTab)
+        {
+            return;
+        }
+
+        var gameInFront = _lastForeground != IntPtr.Zero && ScreenGeometry.ProcessIdOf(_lastForeground) == gamePid;
+        if (!gameInFront && !_outForAltTab)
+        {
+            if (_modes.Revert())
+            {
+                _outForAltTab = true;
+                SetStatus(Localizer.Format("Resolution.OutForAltTab", Size(picked)), warning: false);
+            }
+        }
+        else if (gameInFront && _outForAltTab)
+        {
+            _outForAltTab = false;
+            var result = _modes.Apply(picked, _settings.Current.ResolutionScaling);
+            SetStatus(
+                result is ModeChangeResult.Applied or ModeChangeResult.AppliedWithoutStretch
+                    ? Localizer.Format("Resolution.BackInGame", Size(picked))
+                    : Localizer.Get("Resolution.Failed"),
+                warning: result is not ModeChangeResult.Applied);
+        }
+
+        Reload();
+    }
+
+    private void PutBack(string messageKey)
+    {
+        if (_modes.Revert())
+        {
+            SetStatus(Localizer.Get(messageKey), warning: false);
+        }
+        else
+        {
+            SetStatus(Localizer.Get("Resolution.RevertFailed"), warning: true);
+        }
+
+        Reload();
+    }
+
+    private bool AskToKeep() =>
+        _dialogs.ConfirmWithCountdown(
+            Localizer.Get("Resolution.ConfirmTitle"),
+            seconds => Localizer.Format("Resolution.ConfirmText", seconds),
+            Localizer.Get("Resolution.Keep"),
+            Localizer.Get("Resolution.Undo"),
+            ConfirmSeconds);
+
+    private void Reload()
+    {
+        var desktop = _modes.OriginalMode ?? _modes.CurrentMode;
+        var active = _modes.IsChanged ? _modes.CurrentMode : null;
+        Groups.Clear();
+        var choices = _modes.Choices();
+        var order = new[] { "16:9", "16:10", "4:3", "5:4", "21:9", "32:9", "3:2" };
+        foreach (var group in choices.GroupBy(c => c.AspectRatio)
+                     .OrderBy(g => Array.IndexOf(order, g.Key) is var i && i >= 0 ? i : order.Length))
+        {
+            Groups.Add(new ResolutionGroup(group.Key, group.Select(c => new ResolutionItem(c)
+            {
+                IsDesktop = desktop is { } d && c.Mode.SameSize(d),
+                IsActive = active is { } a && c.Mode.SameSize(a),
+            }).ToList()));
+        }
+
+        IsChanged = _modes.IsChanged;
+        OnPropertyChanged(nameof(HasNoModes));
+        UpdateCurrentText();
+    }
+
+    private void UpdateCurrentText()
+    {
+        var now = _modes.CurrentMode;
+        if (now is not { } mode)
+        {
+            CurrentText = "";
+            return;
+        }
+
+        var text = $"{Size(mode)} · {DisplayModeService.AspectRatio(mode.Width, mode.Height)} · {mode.Frequency} Hz";
+        CurrentText = _modes.OriginalMode is { } original
+            ? Localizer.Format("Resolution.NowChanged", text, Size(original))
+            : Localizer.Format("Resolution.NowDesktop", text);
+    }
+
+    private void SetStatus(string text, bool warning)
+    {
+        StatusText = text;
+        StatusIsWarning = warning;
+    }
+
+    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppSettings.GameDetectionEnabled))
+        {
+            OnPropertyChanged(nameof(DetectionOff));
+        }
+    }
+
+    private static string Size(DisplayMode mode) => $"{mode.Width}×{mode.Height}";
+}

@@ -41,3 +41,8 @@ public partial class PerformanceTestView : UserControl
 {
     public PerformanceTestView() => InitializeComponent();
 }
+
+public partial class ResolutionView : UserControl
+{
+    public ResolutionView() => InitializeComponent();
+}
