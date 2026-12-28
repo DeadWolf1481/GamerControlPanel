@@ -35,13 +35,16 @@ WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
 CloseApplications=no
-ShowLanguageDialog=auto
+; English for everyone; an update keeps the language of the installed copy (UsePreviousLanguage).
+; "/LANG=tr" still gives a Turkish setup.
+ShowLanguageDialog=no
+LanguageDetectionMethod=none
 OutputDir=..\artifacts\release
 OutputBaseFilename=GamerControlPanel-Setup-v{#AppVersion}
 
 [Languages]
-Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 
 [CustomMessages]
 tr.AppName=Oyuncu Kontrol Paneli

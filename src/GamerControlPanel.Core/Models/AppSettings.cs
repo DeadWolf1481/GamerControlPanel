@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using GamerControlPanel.Core.Localization;
 
 namespace GamerControlPanel.Core.Models;
 
@@ -7,8 +8,12 @@ public partial class AppSettings : ObservableObject
 {
     public int SchemaVersion { get; set; } = 1;
 
-    /// <summary>UI language code ("tr", "en", ...). Empty: follow the Windows display language.</summary>
-    [ObservableProperty] private string _language = "";
+    /// <summary>
+    /// UI language code ("tr", "en", ...). The first start is in English; the user changes it in
+    /// Settings. Empty: follow the Windows display language (also what older versions saved, so an
+    /// update never switches the language).
+    /// </summary>
+    [ObservableProperty] private string _language = Localizer.FallbackLanguage;
 
     [ObservableProperty] private bool _startWithWindows;
     [ObservableProperty] private bool _startMinimized;

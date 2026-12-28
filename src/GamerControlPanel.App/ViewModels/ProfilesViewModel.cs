@@ -58,7 +58,17 @@ public sealed partial class ProfilesViewModel : ObservableObject
 
         DefaultProfile = Profiles[0];
         _selected = DefaultProfile;
-        Localizer.Instance.LanguageChanged += (_, _) => RefreshResolutionChoices();
+        Localizer.Instance.LanguageChanged += (_, _) =>
+        {
+            RefreshResolutionChoices();
+
+            // The desktop profile was named in the language of the first start: unless the user
+            // renamed it, its name follows the language.
+            if (Localizer.Instance.TranslationsOf("Profiles.DefaultName").Contains(DefaultProfile.Name))
+            {
+                DefaultProfile.Name = Localizer.Get("Profiles.DefaultName");
+            }
+        };
     }
 
     public ObservableCollection<GameProfile> Profiles { get; }

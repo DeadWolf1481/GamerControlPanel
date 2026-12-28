@@ -112,6 +112,10 @@ public sealed class Localizer : INotifyPropertyChanged
     public void AddLanguage(LanguageInfo info, IReadOnlyDictionary<string, string> strings) =>
         _packs[info.Code] = (info, new Dictionary<string, string>(strings, StringComparer.Ordinal));
 
+    /// <summary>The text of a key in every language, for recognizing a standard name saved in another one.</summary>
+    public IEnumerable<string> TranslationsOf(string key) =>
+        _packs.Values.Where(p => p.Strings.ContainsKey(key)).Select(p => p.Strings[key]);
+
     public string Lookup(string key)
     {
         if (_current.TryGetValue(key, out var text) || _fallback.TryGetValue(key, out text))

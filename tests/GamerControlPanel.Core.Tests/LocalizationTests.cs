@@ -26,6 +26,15 @@ public class LocalizerTests
     }
 
     [Fact]
+    public void Translations_of_a_key_come_from_every_language_that_has_it()
+    {
+        var localizer = CreateWithSampleLanguages();
+        Assert.Equal(["Hello", "Merhaba"], localizer.TranslationsOf("Hello").Order());
+        Assert.Equal(["Fallback text"], localizer.TranslationsOf("OnlyEnglish"));
+        Assert.Empty(localizer.TranslationsOf("Nothing"));
+    }
+
+    [Fact]
     public void Missing_translation_falls_back_to_english_then_to_the_key()
     {
         var localizer = CreateWithSampleLanguages();

@@ -29,6 +29,18 @@ public class JsonFileTests
     }
 
     [Fact]
+    public void The_first_start_is_in_English_and_a_saved_language_is_kept()
+    {
+        using var temp = new TempFolder();
+        Assert.Equal("en", JsonFile.LoadOrCreate(temp.File("nope.json"), () => new AppSettings()).Language);
+
+        // Older versions saved "" (follow Windows): an update must not change the language.
+        var old = temp.File("settings.json");
+        File.WriteAllText(old, """{ "schemaVersion": 1, "language": "" }""");
+        Assert.Equal("", JsonFile.LoadOrCreate(old, () => new AppSettings()).Language);
+    }
+
+    [Fact]
     public void Corrupt_file_is_quarantined_and_defaults_are_used()
     {
         using var temp = new TempFolder();

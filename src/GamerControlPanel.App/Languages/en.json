@@ -402,7 +402,7 @@
     "Stats.Today": "Today",
     "Stats.Week": "Last 7 days",
     "Stats.TopGames": "Most played",
-    "Stats.Sessions": "{0} sessions",
+    "Stats.Sessions": "Sessions: {0}",
     "Stats.Live": "{0} is open: {1} (in front {2}) · highest GPU {3}",
     "Stats.Clear": "Clear history",
     "Stats.ClearTitle": "Delete play history?",

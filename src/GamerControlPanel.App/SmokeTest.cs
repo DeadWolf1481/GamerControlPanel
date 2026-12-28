@@ -23,10 +23,17 @@ internal static class SmokeTest
             var window = host.ShowMainWindow();
             var vm = host.MainViewModel;
             var originalLanguage = Localizer.Instance.CurrentLanguage;
+            var hasStandardName = vm.Profiles.DefaultProfile.Name == Localizer.Get("Profiles.DefaultName");
+            await File.WriteAllTextAsync(Path.Combine(outputDirectory, "language.txt"), "started in: " + originalLanguage);
 
             foreach (var language in new[] { "tr", "en" })
             {
                 Localizer.Instance.SetLanguage(language);
+                if (hasStandardName && vm.Profiles.DefaultProfile.Name != Localizer.Get("Profiles.DefaultName"))
+                {
+                    throw new InvalidOperationException("The desktop profile kept its name from another language: " + vm.Profiles.DefaultProfile.Name);
+                }
+
                 for (var i = 0; i < vm.NavItems.Count; i++)
                 {
                     vm.SelectedNav = vm.NavItems[i];

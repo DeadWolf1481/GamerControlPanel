@@ -1,212 +1,185 @@
 <div align="center">
 
-<img src="docs/images/logo.png" width="96" alt="Oyuncu Kontrol Paneli" />
+<img src="docs/images/logo.png" width="96" alt="Gamer Control Panel" />
 
-# Oyuncu Kontrol Paneli
+# Gamer Control Panel
 
-**Gamer Control Panel** · Windows 10 / 11
+**English** · [Türkçe](README.tr.md) · Windows 10 / 11
 
-Oyuncular için hafif bir yardımcı uygulama: oyun başına profiller, nişangah, FPS ve sıcaklık
-overlay'i, tek tıkla "En İyi Mod", oyun oyun grafik önerileri ve oyun geçmişi.<br/>
-**En önemli kural: sıfır FPS kaybı.**
+A lightweight companion app for PC gamers: per-game profiles, crosshair, FPS and temperature
+overlay, one-click "Best Mode", per-game graphics tips and play history.<br/>
+**Rule #1: zero FPS loss.**
 
-[![Son sürüm](https://img.shields.io/github/v/release/DeadWolf1481/GamerControlPanel?label=s%C3%BCr%C3%BCm&color=4f8cff)](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)
-[![İndirme](https://img.shields.io/github/downloads/DeadWolf1481/GamerControlPanel/total?label=indirme&color=4f8cff)](https://github.com/DeadWolf1481/GamerControlPanel/releases)
-[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-2ea44f)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/DeadWolf1481/GamerControlPanel?label=release&color=4f8cff)](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/DeadWolf1481/GamerControlPanel/total?label=downloads&color=4f8cff)](https://github.com/DeadWolf1481/GamerControlPanel/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6)
 
-### [⬇️ İndir (kurulum dosyası, 4 MB)](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)
+### [⬇️ Download (installer, 4 MB)](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)
 
-[Kurulum](#kurulum-2-dakika) · [Ekran görüntüleri](#ekran-görüntüleri) · [Neler yapar?](#neler-yapar) ·
-[Ban riski var mı?](#ban-riski-var-mı) · [Sık sorulan sorular](#sık-sorulan-sorular) · [English](#english)
+[Install](#install-2-minutes) · [Screenshots](#screenshots) · [Features](#features) ·
+[Can it get me banned?](#can-it-get-me-banned) · [FAQ](#faq) · [How it works](#how-it-works) ·
+[Build from source](#build-from-source)
 
 </div>
 
-## Kurulum (2 dakika)
+## Install (2 minutes)
 
-1. **[Son sürümün sayfasını aç](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)**,
-   sayfanın altındaki **Assets** bölümünde `GamerControlPanel-Setup-v….exe` dosyasına tıkla
-   (yaklaşık 4 MB).
-2. İndirilen dosyaya çift tıkla ve kurulumu bitir. Yönetici izni gerekmez.
-   - Bilgisayarda .NET 10 Masaüstü Çalışma Zamanı yoksa kurulum onu Microsoft'tan bir kez indirir
-     (yaklaşık 57 MB). Windows yalnızca bu adım için izin ister.
-3. **"Windows bilgisayarınızı korudu"** uyarısı çıkarsa **Ek bilgi → Yine de çalıştır**'a tıkla.
-   Uygulama yeni ve henüz dijital olarak imzalı olmadığı için bu uyarı çıkar.
-4. Başlat menüsünden **Oyuncu Kontrol Paneli**'ni aç. Desteklenen bir oyunu açtığında uygulama
-   onu kendisi tanır; oyun sırasında sistem tepsisinde (saatin yanında) bekler.
+1. **[Open the latest release](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)**
+   and click `GamerControlPanel-Setup-v….exe` under **Assets** (about 4 MB).
+2. Double-click the file and finish the setup. No administrator rights needed.
+   - If the PC does not have the .NET 10 Desktop Runtime yet, setup downloads it from Microsoft
+     once (about 57 MB). Windows asks for permission only for this step.
+3. If **"Windows protected your PC"** appears, click **More info → Run anyway**. It appears
+   because the app is new and not code-signed yet.
+4. Open **Gamer Control Panel** from the Start menu. It recognizes supported games by itself when
+   you start them, and waits in the system tray (next to the clock) while you play.
 
-> **Kurulum istemiyorsan:** aynı sayfadaki `GamerControlPanel-v…-portable.exe` dosyasını indirip
-> çalıştır. Bunun için .NET 10 Masaüstü Çalışma Zamanı gerekir; yoksa Windows indirme bağlantısını
-> gösterir.
+The app starts in English. To change the language: **Settings → Language** (English, Türkçe, or
+the same as Windows).
+
+> **No install:** download `GamerControlPanel-v…-portable.exe` from the same page and run it. It
+> needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); if that
+> is missing, Windows shows a download link.
 >
-> **Kaldırmak için:** Windows Ayarları → Uygulamalar → Oyuncu Kontrol Paneli → Kaldır. Uygulamanın
-> yaptığı her değişiklik kapanırken geri alınır.
+> **Uninstall:** Windows Settings → Apps → Gamer Control Panel → Uninstall. Everything the app
+> changed is undone when it closes.
 
-## Ekran görüntüleri
+## Screenshots
 
-| Ana panel ve oyun geçmişi | Oyun Modu ("En İyi Mod") |
+| Dashboard and play history | Game Mode ("Best Mode") |
 |---|---|
-| ![Ana panel](docs/images/dashboard.png) | ![Oyun Modu](docs/images/game-mode.png) |
-| **Grafik önerileri** | **Performans testi** |
-| ![Grafik önerileri](docs/images/graphics.png) | ![Performans testi](docs/images/performance-test.png) |
+| ![Dashboard](docs/images/dashboard.png) | ![Game Mode](docs/images/game-mode.png) |
+| **Graphics tips** | **Performance test** |
+| ![Graphics tips](docs/images/graphics.png) | ![Performance test](docs/images/performance-test.png) |
+| **Crosshair, hidden while scoped in** | **Sensitivity converter** |
+| ![Crosshair settings](docs/images/crosshair.png) | ![Sensitivity converter](docs/images/sensitivity.png) |
 
-## Neler yapar?
+## Features
 
-<img src="docs/images/overlay.png" align="right" width="200" alt="Performans overlay'i" />
+<img src="docs/images/overlay.png" align="right" width="200" alt="Performance overlay" />
 
-- **FPS ve sıcaklık overlay'i:** oyunun köşesinde FPS, CPU/GPU kullanımı, GPU sıcaklığı, RAM ve
-  uygulamanın kendi yükü. **Ctrl+Alt+F11** ile aç/kapat. FPS izni ve CPU sıcaklığı tamamen senin
-  tercihine bırakılır.
-- **Nişangah:** oyunun ortasında, tıklamayı geçiren ayrı bir pencere. Oyuna hiçbir şey eklenmez.
-  **Ctrl+Alt+F10** ile aç/kapat. İstersen dürbün açılınca kendiliğinden gizlenir: dürbün tuşunu
-  (sağ tık, sol tık ya da başka bir tuş) ve "basılı tut / bas-aç" seçimini oyun profilinden yaparsın.
-- **En İyi Mod:** tek tıkla güç modunu "En iyi performans"a alır, seçtiğin arka plan
-  uygulamalarının önceliğini düşürür veya kapatır, istersen geçici dosyaları temizler. Her
-  değişiklik önce kaydedilir, kapatınca geri alınır. Oyun profili isterse oyun açılınca
-  kendiliğinden açılır.
-- **Grafik önerileri:** 51 oyun için oyunun kendi ayar menüsünde neyi seçmen gerektiğini,
-  nedeniyle birlikte gösterir. Tercihin (FPS öncelikli / Dengeli / Kalite öncelikli) ve
-  bilgisayarının seviyesi dikkate alınır. Listede olmayan oyunlar için genel öneriler çıkar;
-  oyunda seçtiğin değerleri ve kendi ayar satırlarını yazabilir, son oyun oturumunu (FPS, sıcaklık,
-  süre) tek tıkla notlarına ekleyebilirsin.
-- **Oyun profilleri:** her oyuna ayrı nişangah, overlay, ekran ayarı ve En İyi Mod. Oyun
-  açılınca kendiliğinden uygulanır, kapanınca geri alınır.
-- **Ekran ayarları:** parlaklık, kontrast, gamma, gece modu, doygunluk ve renk körlüğü filtreleri.
-  Masaüstün hiç değişmez; ayarlar yalnızca oyun açıkken geçerli olur. **Ctrl+Alt+F9** hepsini
-  kapatıp açar.
-- **Çözünürlük (4:3 uzatılmış):** oyuna girmeden önce monitörünün listelediği çözünürlüklerden
-  birini seç (16:9, 16:10, 4:3, 5:4...), görüntü uzatılmış ya da siyah bantlı olsun. Oyun kapanınca
-  masaüstün kendiliğinden eski haline döner; istersen Alt+Tab'da da döner. Windows'un ekran
-  ayarından çözünürlük değiştirmekle aynı şey: oyuna ve dosyalarına dokunulmaz.
-  Her oyunun profilinde (Profiller → Çözünürlük sekmesi) kendi çözünürlüğü de seçilebilir; o oyun
-  açılınca kendiliğinden geçilir.
-- **Tek tıkla oyna:** Steam, Epic Games, Riot Client ve Ubisoft Connect'te yüklü oyunlar kendiliğinden bulunur
-  (yalnızca mağazanın kendi listesi okunur). "Oyna"ya basınca önce oyunun profili hazırlanır
-  (profilde çözünürlük seçtiysen hemen ona geçilir, oyun doğrudan onunla açılır), sonra oyun
-  mağazanın kendi "Oyna" düğmesiyle aynı şekilde başlatılır. Battle.net, EA app gibi başlatıcılar
-  için oyunun kısayolunu bir kez seçmen yeter.
-- **Hassasiyet çevirici:** bir oyundaki fare hassasiyetini başka bir oyuna çevirir (ör. CS2 →
-  VALORANT; 12 oyun); tüm oyunlardaki karşılığını, 360° dönüş mesafesini (cm/360) ve eDPI'ı da
-  gösterir.
-  Sadece hesaplama: değeri oyunun ayarlarına sen yazarsın.
-- **Oyun geçmişi:** son oyunun açık kaldığı ve önde olduğu süre, ortalama FPS, en yüksek GPU/CPU
-  sıcaklığı, bugün ve son 7 günde oynanan süre, en çok oynanan oyunlar.
-- **Performans testi:** uygulamanın kendi işlemci ve bellek yükünü ölçer; sonuç "çok hafif /
-  hafif / beklenenden yüksek" diye gösterilir.
-- **Türkçe ve İngilizce** arayüz.
+- **FPS and temperature overlay:** FPS, CPU/GPU usage, GPU temperature, RAM and the app's own load
+  in a corner of the game. **Ctrl+Alt+F11** turns it on and off. FPS permission and CPU
+  temperature are entirely your choice.
+- **Crosshair:** a separate, click-through window in the middle of the game. Nothing is added to
+  the game. **Ctrl+Alt+F10** turns it on and off. It can hide by itself while you are scoped in:
+  choose the scope key (right click, left click or any other key) and "hold" or "press once" in
+  the game's profile.
+- **Best Mode:** one click sets the power mode to "Best performance", lowers the priority of the
+  background apps you choose (or closes them) and, if you want, cleans temporary files. Every
+  change is saved first and undone when you turn it off. A game profile can turn it on by itself.
+- **Graphics tips:** for 51 games, what to choose in the game's own settings menu, and why. They
+  follow your preference (FPS first / Balanced / Quality first) and how strong your PC is. Games
+  not on the list get general tips; you can write down the values you chose, add your own rows, and
+  add your last session (FPS, temperature, time) to your notes with one click.
+- **Game profiles:** a separate crosshair, overlay, display setting and Best Mode for each game.
+  Applied when the game starts, undone when it closes.
+- **Display adjustments:** brightness, contrast, gamma, night mode, saturation and color-blindness
+  filters. Your desktop never changes; they apply only while the game is open. **Ctrl+Alt+F9**
+  turns them all off and on.
+- **Resolution (4:3 stretched):** before a game, pick any resolution your monitor lists (16:9,
+  16:10, 4:3, 5:4...), stretched or with black bars. Your desktop comes back when the game closes,
+  and optionally while you are Alt+Tabbed out. It is the same as changing the resolution in
+  Windows' display settings: the game and its files are not touched. Each game's profile can also
+  have its own resolution (Profiles → Resolution tab).
+- **One-click Play:** games installed with Steam, Epic Games, Riot Client and Ubisoft Connect are
+  found by themselves (only the store's own list is read). Play prepares the game's profile first
+  (so the game opens in the profile's resolution), then starts the game the same way as the
+  store's own Play button. For Battle.net, the EA app and others, pick the game's shortcut once.
+- **Sensitivity converter:** converts your mouse sensitivity from one game to another (such as
+  CS2 → VALORANT; 12 games), and shows the value in every game, the distance for a full turn
+  (cm/360) and eDPI. Arithmetic only: you type the value into the game yourself.
+- **Play history:** how long the last game was open and in front, average FPS, highest GPU/CPU
+  temperature, play time today and in the last 7 days, most played games.
+- **Performance test:** measures the app's own processor and memory load and rates it "very
+  light / light / higher than expected".
+- **English and Turkish** interface.
 
-**Tanıdığı oyunlar (51):** Steam, Epic ve kendi başlatıcılarında en çok oynananlar.
+**Built-in games (51):** the most played ones on Steam, Epic and their own launchers.
 
-- **Rekabetçi / nişancı:** Counter-Strike 2, VALORANT, Fortnite, PUBG: Battlegrounds, Apex Legends,
+- **Competitive / shooter:** Counter-Strike 2, VALORANT, Fortnite, PUBG: Battlegrounds, Apex Legends,
   Call of Duty, Overwatch, Rainbow Six Siege X, Marvel Rivals, THE FINALS, Battlefield 6,
   ARC Raiders, Escape from Tarkov, Delta Force, Arena Breakout: Infinite, Hunt: Showdown 1896,
   Deadlock, Team Fortress 2, War Thunder
-- **MOBA / spor / yarış:** League of Legends, Dota 2, Rocket League, EA SPORTS FC, Forza Horizon 6
-- **Aksiyon / co-op:** HELLDIVERS 2, Destiny 2, Warframe, NARAKA: BLADEPOINT, Dead by Daylight,
+- **MOBA / sports / racing:** League of Legends, Dota 2, Rocket League, EA SPORTS FC, Forza Horizon 6
+- **Action / co-op:** HELLDIVERS 2, Destiny 2, Warframe, NARAKA: BLADEPOINT, Dead by Daylight,
   Fall Guys
-- **Açık dünya / RPG:** GTA V, Red Dead Redemption 2, Cyberpunk 2077, ELDEN RING, Baldur's Gate 3,
+- **Open world / RPG:** GTA V, Red Dead Redemption 2, Cyberpunk 2077, ELDEN RING, Baldur's Gate 3,
   The Witcher 3, Monster Hunter Wilds, Path of Exile 2, Phantom Blade Zero, AION 2
 - **Gacha:** Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves
-- **Hayatta kalma / simülasyon:** Minecraft, Roblox, Rust, Palworld, Valheim, DayZ,
+- **Survival / simulation:** Minecraft, Roblox, Rust, Palworld, Valheim, DayZ,
   Euro Truck Simulator 2
 
-Listede olmayan bir oyunu Oyunlar sayfasından tek tıkla ekleyebilirsin.
+Any other game can be added from the Games page with one click.
 
-## Ban riski var mı?
+## Can it get me banned?
 
-Uygulama, anti-cheat'in sorun çıkarabileceği hiçbir şeyi yapmaz:
+The app does nothing that an anti-cheat should have a problem with:
 
-- Oyunun içine kod, hook veya DLL eklemez. Nişangah ve overlay ayrı pencerelerdir.
-- Makro veya tuş otomasyonu yoktur. "Dürbünde gizle" ayarı açıksa, oyun öndeyken yalnızca seçtiğin
-  tuşun basılı olup olmadığına bakılır: hiçbir tuş gönderilmez, engellenmez veya kaydedilmez.
-- Anti-cheat'li oyunlara hiç dokunmaz: oyunun işlemine erişmez, önceliğini değiştirmez,
-  dosyalarına yazmaz.
-- Hiçbir oyunun ayar dosyasına yazmaz. Grafik önerileri yalnızca gösterilir; ayarı oyunun içinden
-  sen yaparsın.
-- Çözünürlük sayfası yalnızca Windows'un ekran ayarını geçici olarak değiştirir (Windows ayarlarından
-  ya da ekran kartı panelinden yapmakla aynı şey). Hiçbir anti-cheat bunu yasakladığını söylemedi,
-  bilinen bir ban vakası yok. Oyunun ayar dosyasını düzenleyerek uzatma yapılmaz.
-- "Oyna" düğmesi oyunu Steam, Epic Games, Riot Client ya da Ubisoft Connect'in kendi bağlantısıyla (ya da senin
-  seçtiğin kısayolla) açar; oyunu mağazadan başlatmakla aynı şey. Yüklü oyunları bulmak için
-  yalnızca mağazanın kendi listesi okunur ve klasördeki dosya adlarına bakılır, hiçbir dosya açılmaz.
-- Hassasiyet çevirici yalnızca hesaplama yapar; oyuna ya da ayarlarına dokunmaz.
-- Sürücü kurmaz. CPU sıcaklığı için gereken PawnIO sürücüsü varsayılan olarak kapalıdır; bazı
-  anti-cheat'ler (ör. FACEIT) bu sürücü yüklüyken açılmayabilir, uygulama bunu açıkça söyler.
+- It adds no code, hook or DLL to the game. The crosshair and overlay are separate windows.
+- There are no macros and no key automation. If "hide while scoped in" is on, the app only looks
+  at whether the key you chose is down while the game is in front: no key is sent, blocked or
+  recorded.
+- It never touches games with anti-cheat: no access to the game's process, no priority change,
+  nothing written to its files.
+- It writes to no game's settings files. Graphics tips are only shown; you change the settings in
+  the game yourself.
+- The Resolution page only changes Windows' display setting for a while (the same as doing it in
+  Windows' settings or the graphics card's panel). No anti-cheat has said that it forbids this and
+  there is no known ban for it. Stretching is never done by editing a game's settings file.
+- "Play" opens the game with Steam's, Epic Games', Riot Client's or Ubisoft Connect's own link (or
+  the shortcut you chose), the same as starting it from the store. To find installed games, only
+  the store's own list and the file names in the folder are read; no file is opened.
+- The sensitivity converter only calculates; it does not touch the game or its settings.
+- It installs no driver. The PawnIO driver needed for CPU temperature is off by default; some
+  anti-cheats (such as FACEIT) may refuse to start while it is loaded, and the app says so.
 
-Oyun şirketlerinin kuralları zamanla değişebilir. Bir anti-cheat uyarısı görürsen ilgili özelliği
-kapat ve bir [Issue](https://github.com/DeadWolf1481/GamerControlPanel/issues) aç.
+Some competitive platforms and tournaments do not allow crosshair overlays: check the rules of the
+game you play. Game companies can also change their rules over time. If you see an anti-cheat
+warning, turn that feature off and open an
+[issue](https://github.com/DeadWolf1481/GamerControlPanel/issues).
 
-## Sık sorulan sorular
+## FAQ
 
-**Overlay'de FPS yerine "—" görünüyor.**
-Windows FPS verisini yalnızca yöneticilere ve "Performance Log Users" grubuna açar. Ayarlar → FPS
-izni → **Tek seferlik izin ver**'e tıkla, sonra Windows oturumunu bir kez kapatıp aç. OpenGL ve bazı
-Vulkan oyunlarında FPS gösterilemez.
+**The overlay shows "—" instead of FPS.**
+Windows gives FPS data only to administrators and the "Performance Log Users" group. Go to
+Settings → FPS permission → **Give permission once**, then sign out of Windows and in again. FPS
+cannot be shown in OpenGL games and some Vulkan games.
 
-**Nişangah veya overlay oyunda görünmüyor.**
-Oyunu **Kenarlıksız (Borderless)** ya da **Pencereli** modda çalıştır. Özel tam ekran (exclusive
-fullscreen) modunda ayrı pencereler oyunun üstünde görünemez.
+**The crosshair or overlay does not show in the game.**
+Run the game in **Borderless** or **Windowed** mode. Separate windows cannot show over a game in
+exclusive fullscreen.
 
-**Oyunum listede yok.**
-Oyunu aç, sonra uygulamada Oyunlar sayfasına dön: son açık program tek tıkla oyun olarak eklenir.
-Grafik Önerileri sayfasında bilgisayarına göre genel öneriler çıkar; kendi ayarlarını da
-ekleyebilirsin.
+**My game is not on the list.**
+Open the game, then go back to the app's Games page: the last open program can be added as a game
+with one click. The Graphics Tips page gives general tips for your PC, and you can add your own
+settings.
 
-**CPU sıcaklığı görünmüyor.**
-Varsayılan olarak kapalıdır. Açmak için PawnIO sürücüsü ve yönetici izni gerekir; Ayarlar'da
-adım adım anlatılır.
+**CPU temperature is missing.**
+It is off by default. It needs the PawnIO driver and administrator rights; Settings explains it
+step by step.
 
-**4:3 uzatılmış nasıl oynarım?**
-Çözünürlük sayfasında 4:3 bir çözünürlüğe (ör. 1280×960) tıkla, "Kalsın" de, sonra oyunu aç. Oyun
-"Tam ekran" moddaysa oyunun içinden de aynı çözünürlüğü seç. VALORANT ve Overwatch 2 4:3'te
-siyah bant koyar, uzatmaz. Bazı laptoplarda (ekranı dahili ekran kartı sürüyorsa) ekran kartı
-uzatmayı yapmayabilir; o zaman ekran kartı panelinde ölçeklendirmeyi "Tam ekran" yap.
+**How do I play 4:3 stretched?**
+On the Resolution page click a 4:3 resolution (such as 1280×960), choose "Keep", then start the
+game. If the game is in "Fullscreen" mode, choose the same resolution in the game too. VALORANT
+and Overwatch 2 show black bars at 4:3 instead of stretching. On some laptops (when the integrated
+graphics drives the screen) the graphics card may not stretch; then set scaling to "Full screen"
+in the graphics card's panel.
 
-**Uygulama FPS'imi düşürür mü?**
-Oyun sırasında tepside, düşük öncelikte ve verimlilik modunda bekler (yaklaşık 3 MB bellek).
-Performans Testi sayfasından kendi bilgisayarında ölçebilirsin.
+**Does the app lower my FPS?**
+While you play it waits in the tray with low priority and in efficiency mode (about 3 MB of
+memory). You can measure it on your own PC on the Performance Test page.
 
-**Verilerim bir yere gönderiliyor mu?**
-Hayır. Ayarlar, profiller ve oyun geçmişi yalnızca bilgisayarındaki
-`%APPDATA%\GamerControlPanel` klasöründe tutulur.
+**Is my data sent anywhere?**
+No. Settings, profiles and play history stay in `%APPDATA%\GamerControlPanel` on your PC.
 
----
+## How it works
 
-<a id="english"></a>
-
-## English
-
-A lightweight Windows companion app for gamers: per-game profiles, display adjustments,
-crosshair and performance overlays, a reversible "Best Mode", graphics setting tips and play
-history. The interface is in Turkish and English.
-
-**Rule #1: zero FPS cost.** The app sits in the tray while you play, runs at Below Normal
-priority with Windows 11 efficiency mode (EcoQoS), polls nothing when idle, and gives its memory
-back to Windows (about 3 MB in Task Manager while in the tray). Its window is drawn by the CPU,
-not the GPU: it never shares the graphics card with your game (and uses ~45 MB instead of ~190 MB
-while open).
-
-> Status: **all 8 stages done** (profiles, tray, TR/EN UI, game detection, display adjustments,
-> crosshair, FPS / temperature overlay, Best Mode, graphics tips, play history, performance test),
-> plus 4:3 stretched resolution switching, a Play button for installed games and a sensitivity
-> converter.
-> See the roadmap.
-
-### Download and install
-
-1. Open the **[latest release](https://github.com/DeadWolf1481/GamerControlPanel/releases/latest)**
-   and download `GamerControlPanel-Setup-vX.Y.Z.exe` under **Assets** (about 4 MB).
-2. Double-click it and follow the wizard (Turkish or English). No administrator rights needed.
-   If the PC does not have the .NET 10 Desktop Runtime yet, setup downloads it from Microsoft
-   (about 57 MB, once); only that step asks for administrator permission.
-3. Start it from the Start menu. Uninstall it from Windows Settings → Apps like any other app.
-
-Windows may show "Windows protected your PC" (SmartScreen) because the app is new and not
-code-signed yet: click **More info → Run anyway**.
-
-No-install option: `GamerControlPanel-vX.Y.Z-portable.exe` (about 8 MB). It needs the
-[.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); if that is missing,
-Windows shows a download link when you start it.
+**Zero FPS cost.** The app sits in the tray while you play, runs at Below Normal priority with
+Windows 11 efficiency mode (EcoQoS), polls nothing when idle, and gives its memory back to Windows
+(about 3 MB in Task Manager while in the tray). Its window is drawn by the CPU, not the GPU: it
+never shares the graphics card with your game (and uses ~45 MB instead of ~190 MB while open).
 
 ### Game Mode: "Best Mode" (one click, fully reversible)
 
@@ -487,8 +460,8 @@ User data lives in `%APPDATA%\GamerControlPanel\`:
 ### Game list
 
 The built-in list is [`src/GamerControlPanel.App/Data/games.json`](src/GamerControlPanel.App/Data/games.json)
-(51 of the most played games on Steam, Epic and their own launchers; the full list is in the
-Turkish section above), with its source and review date. Entries with `"confidence": "low"` have
+(51 of the most played games on Steam, Epic and their own launchers; the full list is under
+[Features](#features)), with its source and review date. Entries with `"confidence": "low"` have
 an exe name that still needs confirming on a real install. Exe names that other programs use too
 (for example Unreal Engine's `Client-Win64-Shipping.exe`) also need a word from the window title
 (`"windowTitleContains"`). `"antiCheat": false` is only set for games known to ship without one;
@@ -534,13 +507,10 @@ All are included unmodified. Copyright lines and license texts:
 7. ✅ Per-game graphics recommendations (shown only)
 8. ✅ Performance overhead test and optimization, play history
 
-After the 8 stages: 51 built-in games (v0.9), resolution switching for 4:3 stretched (v0.10), Play button
-and sensitivity converter (v0.10).
+After the 8 stages: 51 built-in games (v0.9); resolution switching for 4:3 stretched, Play button and
+sensitivity converter (v0.10); crosshair hidden while scoped in, English as the first language (v0.11).
 
-## License / Lisans
+## License
 
 [MIT](LICENSE) © 2026 DeadWolf1481. Anyone may use, change and share the app and its code, also
 commercially, as long as the copyright notice and the license text are kept.
-
-Herkes uygulamayı ve kodunu kullanabilir, değiştirebilir ve paylaşabilir; telif satırı ve lisans
-metni korunmak şartıyla.
