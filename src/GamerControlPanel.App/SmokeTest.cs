@@ -274,6 +274,36 @@ internal static class SmokeTest
             scopeProfile.ScopeMode = Core.Models.ScopeMode.Toggle;
             scopeProfile.ScopeKey = 0xBA;
             await Capture(window, outputDirectory, "crosshair-scope-toggle");
+
+            // Choosing the scope key: click the box, then press a button or key; Escape keeps the old one.
+            var keyBox = FindChild<Controls.ScopeKeyBox>(window) ?? throw new InvalidOperationException("The scope key box is missing.");
+            void Click(System.Windows.Input.MouseButton button) => keyBox.RaiseEvent(
+                new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, button) { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseDownEvent });
+            void Type(System.Windows.Input.Key key) => keyBox.RaiseEvent(
+                new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, System.Windows.PresentationSource.FromVisual(keyBox)!, 0, key) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+            var picked = new List<string>();
+            foreach (var press in new Action[]
+            {
+                () => Click(System.Windows.Input.MouseButton.Left),
+                () => Click(System.Windows.Input.MouseButton.XButton1),
+                () => Type(System.Windows.Input.Key.LeftShift),
+                () => Type(System.Windows.Input.Key.Escape),
+                () => Type(System.Windows.Input.Key.Q),
+            })
+            {
+                Click(System.Windows.Input.MouseButton.Left); // start choosing
+                press();
+                picked.Add($"{scopeProfile.ScopeKey} {keyBox.Text}");
+            }
+
+            Click(System.Windows.Input.MouseButton.Right); // not choosing: nothing changes
+            picked.Add($"{scopeProfile.ScopeKey} {keyBox.Text}");
+            await File.AppendAllTextAsync(Path.Combine(outputDirectory, "scope.txt"), Environment.NewLine + "picked: " + string.Join(" | ", picked));
+            if (!picked.Select(p => p.Split(' ')[0]).SequenceEqual(["1", "5", "16", "16", "81", "81"]))
+            {
+                throw new InvalidOperationException("Choosing the scope key went wrong: " + string.Join(" | ", picked));
+            }
+
             scopeProfile.ResetToDefaults();
 
             // Performance overlay: the test shows it with live values (sensors opened in the
