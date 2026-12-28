@@ -23,6 +23,13 @@ public partial class CrosshairSettings : ObservableObject
     [ObservableProperty] private int _offsetX;
     [ObservableProperty] private int _offsetY;
 
+    /// <summary>Hide the crosshair while the player looks through a scope (it has its own).</summary>
+    [ObservableProperty] private bool _hideWhenScoped;
+    [ObservableProperty] private ScopeMode _scopeMode = ScopeMode.Hold;
+
+    /// <summary>Virtual-key code, see <see cref="Models.ScopeKey"/>.</summary>
+    [ObservableProperty] private int _scopeKey = Models.ScopeKey.Default;
+
     public void Normalize()
     {
         if (!Enum.IsDefined(Shape))
@@ -37,6 +44,15 @@ public partial class CrosshairSettings : ObservableObject
         Opacity = Math.Clamp(Opacity, MinOpacity, MaxOpacity);
         OffsetX = Math.Clamp(OffsetX, -MaxOffset, MaxOffset);
         OffsetY = Math.Clamp(OffsetY, -MaxOffset, MaxOffset);
+        if (!Enum.IsDefined(ScopeMode))
+        {
+            ScopeMode = ScopeMode.Hold;
+        }
+
+        if (!Models.ScopeKey.IsValid(ScopeKey))
+        {
+            ScopeKey = Models.ScopeKey.Default;
+        }
     }
 
     public void ResetToDefaults()
@@ -52,5 +68,8 @@ public partial class CrosshairSettings : ObservableObject
         Outline = d.Outline;
         OffsetX = d.OffsetX;
         OffsetY = d.OffsetY;
+        HideWhenScoped = d.HideWhenScoped;
+        ScopeMode = d.ScopeMode;
+        ScopeKey = d.ScopeKey;
     }
 }

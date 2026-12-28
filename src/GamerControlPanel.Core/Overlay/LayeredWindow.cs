@@ -17,6 +17,7 @@ public sealed class LayeredWindow : IDisposable
     private static bool _classRegistered;
 
     private IntPtr _handle;
+    private byte _alpha = 255;
 
     public LayeredWindow(string title)
     {
@@ -63,7 +64,7 @@ public sealed class LayeredWindow : IDisposable
             var destination = new POINT { X = x, Y = y };
             var size = new SIZE { cx = width, cy = height };
             var source = new POINT();
-            var blend = new BLENDFUNCTION { BlendOp = 0, SourceConstantAlpha = 255, AlphaFormat = 1 }; // AC_SRC_OVER, AC_SRC_ALPHA
+            var blend = new BLENDFUNCTION { BlendOp = 0, SourceConstantAlpha = _alpha, AlphaFormat = 1 }; // AC_SRC_OVER, AC_SRC_ALPHA
             var ok = UpdateLayeredWindow(_handle, screen, ref destination, ref size, memory, ref source, 0, ref blend, ULW_ALPHA);
             if (!ok)
             {
@@ -87,6 +88,28 @@ public sealed class LayeredWindow : IDisposable
             DeleteDC(memory);
             ReleaseDC(IntPtr.Zero, screen);
         }
+    }
+
+    /// <summary>
+    /// Fades the whole window (0 = see-through, 255 = normal) without redrawing its content or
+    /// opening and closing the window.
+    /// </summary>
+    public bool SetAlpha(byte alpha)
+    {
+        if (_alpha == alpha)
+        {
+            return true;
+        }
+
+        var blend = new BLENDFUNCTION { BlendOp = 0, SourceConstantAlpha = alpha, AlphaFormat = 1 };
+        if (!UpdateLayeredWindowAlpha(_handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, 0, ref blend, ULW_ALPHA))
+        {
+            Log.Warn($"UpdateLayeredWindow (alpha) failed (error {Marshal.GetLastPInvokeError()}).");
+            return false;
+        }
+
+        _alpha = alpha;
+        return true;
     }
 
     public void Move(int x, int y) =>
@@ -265,6 +288,11 @@ public sealed class LayeredWindow : IDisposable
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr destinationDc, ref POINT destination, ref SIZE size,
         IntPtr sourceDc, ref POINT source, uint colorKey, ref BLENDFUNCTION blend, uint flags);
+
+    [DllImport("user32.dll", SetLastError = true, EntryPoint = "UpdateLayeredWindow")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UpdateLayeredWindowAlpha(IntPtr hwnd, IntPtr destinationDc, IntPtr destination, IntPtr size,
+        IntPtr sourceDc, IntPtr source, uint colorKey, ref BLENDFUNCTION blend, uint flags);
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetDC(IntPtr hwnd);

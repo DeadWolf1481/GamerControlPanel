@@ -45,6 +45,8 @@ public static class Options
 
     public static IReadOnlyList<OptionItem<CrosshairShape>> CrosshairShapes { get; } = ForEnum<CrosshairShape>("CrosshairShape");
 
+    public static IReadOnlyList<OptionItem<ScopeMode>> ScopeModes { get; } = ForEnum<ScopeMode>("ScopeMode");
+
     public static IReadOnlyList<OptionItem<OverlayPosition>> OverlayPositions { get; } = ForEnum<OverlayPosition>("OverlayPosition");
 
     public static IReadOnlyList<OptionItem<GraphicsPreset>> GraphicsPresets { get; } = ForEnum<GraphicsPreset>("GraphicsPreset");

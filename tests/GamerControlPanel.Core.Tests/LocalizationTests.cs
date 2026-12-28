@@ -175,7 +175,8 @@ public class LanguageFileTests
             .Concat(Enum.GetNames<GamePriorityLevel>().Select(n => "GamePriority." + n))
             .Concat(Enum.GetNames<Storage.AddGameError>().Where(n => n != "None").Select(n => "Games.Error." + n))
             .Concat(Enum.GetNames<Overlay.OverlayStatus>().Select(n => "CrosshairState." + n))
-            .Concat(Enum.GetNames<Overlay.OverlayStatus>().Select(n => "OverlayState." + n))
+            .Concat(Enum.GetNames<Overlay.OverlayStatus>().Select(n => "OverlayState." + n).Where(k => k != "OverlayState.Scoped")) // crosshair only
+            .Concat(Enum.GetNames<ScopeMode>().Select(n => "ScopeMode." + n))
             .Concat(Enum.GetNames<GpuVendorPreference>().Select(n => "GpuVendor." + n))
             .Concat(Enum.GetNames<BackgroundAppAction>().Select(n => "AppAction." + n))
             .Concat(Enum.GetNames<HardwareTier>().Select(n => "HardwareTier." + n))

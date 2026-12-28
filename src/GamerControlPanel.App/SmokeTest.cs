@@ -233,6 +233,49 @@ internal static class SmokeTest
 
             await File.WriteAllTextAsync(Path.Combine(outputDirectory, "crosshair.txt"), $"crosshair window: {bounds}");
 
+            // Hide while scoped: "hold" follows the key, "toggle" changes on each press. The key is
+            // simulated, nothing is pressed.
+            var keyDown = false;
+            var realKeys = host.Crosshair.Scope.IsKeyDown;
+            host.Crosshair.Scope.IsKeyDown = key => key == Core.Models.ScopeKey.LeftButton && keyDown;
+            var scopeSettings = new Core.Models.CrosshairSettings { Enabled = true, HideWhenScoped = true, ScopeKey = Core.Models.ScopeKey.LeftButton };
+            var scopeSteps = new List<bool>();
+            async Task Press(bool down)
+            {
+                keyDown = down;
+                await Task.Delay(80);
+                scopeSteps.Add(overlay.IsVisible && overlay.IsFaded);
+            }
+
+            host.Crosshair.ShowTest(scopeSettings);
+            await Press(false);
+            await Press(true);
+            await Press(false);
+            host.Crosshair.CancelTest();
+            scopeSettings.ScopeMode = Core.Models.ScopeMode.Toggle;
+            host.Crosshair.ShowTest(scopeSettings);
+            await Press(true);
+            await Press(false);
+            await Press(true);
+            await Press(false);
+            host.Crosshair.CancelTest();
+            host.Crosshair.Scope.IsKeyDown = realKeys;
+            bool[] expectedSteps = [false, true, false, true, true, false, false];
+            await File.WriteAllTextAsync(Path.Combine(outputDirectory, "scope.txt"), "hidden: " + string.Join(", ", scopeSteps));
+            if (!scopeSteps.SequenceEqual(expectedSteps) || overlay.IsVisible)
+            {
+                throw new InvalidOperationException("The crosshair did not follow the scope key: " + string.Join(", ", scopeSteps));
+            }
+
+            var scopeProfile = gameProfile.Crosshair;
+            scopeProfile.Enabled = true;
+            scopeProfile.HideWhenScoped = true;
+            await Capture(window, outputDirectory, "crosshair-scope-hold");
+            scopeProfile.ScopeMode = Core.Models.ScopeMode.Toggle;
+            scopeProfile.ScopeKey = 0xBA;
+            await Capture(window, outputDirectory, "crosshair-scope-toggle");
+            scopeProfile.ResetToDefaults();
+
             // Performance overlay: the test shows it with live values (sensors opened in the
             // background), then it must disappear and release everything again.
             profilePage.SelectedTab = 2;

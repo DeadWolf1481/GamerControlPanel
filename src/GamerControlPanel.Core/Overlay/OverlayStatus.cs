@@ -17,5 +17,8 @@ public enum OverlayStatus
 
     Suspended,
 
+    /// <summary>Crosshair only: hidden while the player looks through a scope.</summary>
+    Scoped,
+
     Testing,
 }

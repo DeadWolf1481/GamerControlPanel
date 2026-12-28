@@ -16,13 +16,20 @@ public sealed class CrosshairOverlay : IDisposable
 
     public bool IsVisible => _window?.IsVisible == true;
 
+    /// <summary>The window is there but see-through (the player is scoped in).</summary>
+    public bool IsFaded { get; private set; }
+
     /// <summary>False if Windows refused the last content update.</summary>
     public bool LastUpdateSucceeded { get; private set; } = true;
 
     public LayeredWindow? Window => _window;
 
-    /// <summary>Shows the crosshair with its aiming pixel at (centerX, centerY) plus the offsets.</summary>
-    public void Show(CrosshairSettings settings, int centerX, int centerY)
+    /// <summary>
+    /// Shows the crosshair with its aiming pixel at (centerX, centerY) plus the offsets.
+    /// <paramref name="faded"/> keeps the window in place but see-through: scoping in and out
+    /// happens many times a minute, so no window is opened or closed over the game for it.
+    /// </summary>
+    public void Show(CrosshairSettings settings, int centerX, int centerY, bool faded = false)
     {
         _window ??= new LayeredWindow("Gamer Control Panel crosshair");
 
@@ -46,6 +53,16 @@ public sealed class CrosshairOverlay : IDisposable
         }
 
         _position = position;
+        if (_window.SetAlpha(faded ? (byte)0 : (byte)255))
+        {
+            IsFaded = faded;
+        }
+        else if (faded)
+        {
+            _window.Hide(); // see-through was refused: hiding does the same job
+            return;
+        }
+
         if (!_window.IsVisible)
         {
             _window.Show();

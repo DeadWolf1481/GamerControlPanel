@@ -66,7 +66,8 @@ public sealed partial class PerformanceTestViewModel : ObservableObject
         _gameRunning = gameRunning;
         _stats.Store.Changed += (_, _) => RefreshLastSession();
 
-        var crosshairSettings = new CrosshairSettings { Enabled = true };
+        // With "hide when scoped" on: the most the crosshair ever does.
+        var crosshairSettings = new CrosshairSettings { Enabled = true, HideWhenScoped = true };
         var overlaySettings = new OverlaySettings
         {
             Enabled = true,

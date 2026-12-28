@@ -35,6 +35,41 @@
         </Grid>
 
         <StackPanel IsEnabled="{Binding Enabled}" Margin="0,14,0,0">
+            <!-- The scope has its own crosshair: hide ours while the player looks through it -->
+            <CheckBox Content="{l:Tr Crosshair.HideWhenScoped}" IsChecked="{Binding HideWhenScoped}" />
+            <StackPanel Margin="0,2,0,12" Visibility="{Binding HideWhenScoped, Converter={StaticResource BoolToVisibility}}">
+                <Grid Margin="0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                        <ColumnDefinition Width="280" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{l:Tr Crosshair.ScopeKey}" Style="{StaticResource FieldLabel}" />
+                    <c:ScopeKeyBox Grid.Column="1" VirtualKey="{Binding ScopeKey}" ToolTip="{l:Tr Crosshair.ScopeKeyTip}" />
+                </Grid>
+                <Grid Margin="0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />
+                        <ColumnDefinition Width="280" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{l:Tr Crosshair.ScopeMode}" Style="{StaticResource FieldLabel}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{x:Static l:Options.ScopeModes}"
+                              SelectedValuePath="Value" SelectedValue="{Binding ScopeMode}" />
+                </Grid>
+                <TextBlock Text="{l:Tr Crosshair.ScopeToggleHint}" TextWrapping="Wrap" Margin="0,4,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ScopeMode}" Value="Toggle">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Text="{l:Tr Crosshair.ScopeHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
+
             <Grid Margin="0,5">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="{StaticResource LabelColumnWidth}" />

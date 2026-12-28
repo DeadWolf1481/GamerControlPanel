@@ -58,7 +58,8 @@ overlay'i, tek tıkla "En İyi Mod", oyun oyun grafik önerileri ve oyun geçmi�
   uygulamanın kendi yükü. **Ctrl+Alt+F11** ile aç/kapat. FPS izni ve CPU sıcaklığı tamamen senin
   tercihine bırakılır.
 - **Nişangah:** oyunun ortasında, tıklamayı geçiren ayrı bir pencere. Oyuna hiçbir şey eklenmez.
-  **Ctrl+Alt+F10** ile aç/kapat.
+  **Ctrl+Alt+F10** ile aç/kapat. İstersen dürbün açılınca kendiliğinden gizlenir: dürbün tuşunu
+  (sağ tık, sol tık ya da başka bir tuş) ve "basılı tut / bas-aç" seçimini oyun profilinden yaparsın.
 - **En İyi Mod:** tek tıkla güç modunu "En iyi performans"a alır, seçtiğin arka plan
   uygulamalarının önceliğini düşürür veya kapatır, istersen geçici dosyaları temizler. Her
   değişiklik önce kaydedilir, kapatınca geri alınır. Oyun profili isterse oyun açılınca
@@ -116,7 +117,8 @@ Listede olmayan bir oyunu Oyunlar sayfasından tek tıkla ekleyebilirsin.
 Uygulama, anti-cheat'in sorun çıkarabileceği hiçbir şeyi yapmaz:
 
 - Oyunun içine kod, hook veya DLL eklemez. Nişangah ve overlay ayrı pencerelerdir.
-- Makro veya tuş otomasyonu yoktur.
+- Makro veya tuş otomasyonu yoktur. "Dürbünde gizle" ayarı açıksa, oyun öndeyken yalnızca seçtiğin
+  tuşun basılı olup olmadığına bakılır: hiçbir tuş gönderilmez, engellenmez veya kaydedilmez.
 - Anti-cheat'li oyunlara hiç dokunmaz: oyunun işlemine erişmez, önceliğini değiştirmez,
   dosyalarına yazmaz.
 - Hiçbir oyunun ayar dosyasına yazmaz. Grafik önerileri yalnızca gösterilir; ayarı oyunun içinden
@@ -283,7 +285,8 @@ Windows shows a download link when you start it.
 - The page also shows what was recorded during the last real game session (from Windows' own
   process CPU counter, read at the start and end of the game: no extra measuring in the game).
 - Measured on the development PC (20 logical processors, window open, software rendering):
-  idle 12–18 ms/s, crosshair 3–6 ms/s, overlay with sensors 22–28 ms/s, 55–75 MB, all
+  idle 3–18 ms/s, crosshair 6–12 ms/s (with "hide while scoped" on; the key check itself is about
+  3–4 ms/s), overlay with sensors 19–28 ms/s, 55–100 MB, all
   *very light*.
 
 ### Performance overlay (FPS, temperatures, usage)
@@ -322,6 +325,17 @@ Windows shows a download link when you start it.
   game. The settings preview uses real screen pixels, so it matches the game at any Windows
   display scaling.
 - Shows in borderless and windowed games, not in exclusive fullscreen.
+- **Hide while scoped** (per profile, off by default): the scope has its own crosshair, so ours
+  turns see-through while the player looks through it. The scope key can be any mouse button or
+  key (right click by default), held down or pressed once to open and again to close.
+  - The key's up/down state is read about 64 times a second with `GetAsyncKeyState`, only while
+    that game is in front. No input hook (so no added mouse delay); nothing is sent, blocked or
+    recorded.
+  - The game is never asked whether the scope is open. With "press once" the app counts presses,
+    so a scope that closes by itself (weapon switch, death) or has two zoom levels can get out of
+    step; hiding and showing the crosshair with its shortcut, or Alt+Tab, starts the count over.
+  - Windows does not report keys pressed in a game that runs as administrator, unless this app
+    runs as administrator too.
 
 ### Display adjustments
 
@@ -401,7 +415,8 @@ Windows shows a download link when you start it.
 
 - No code injection, no hooks into games, no DLLs in game processes. Overlays are separate,
   click-through windows.
-- No macros or input automation. Global hotkeys use `RegisterHotKey`, not keyboard hooks.
+- No macros or input automation. Global hotkeys use `RegisterHotKey`, not keyboard hooks. The
+  scope key ("hide while scoped") is only looked at with `GetAsyncKeyState`, never sent or blocked.
 - Game detection never opens a game's process: it uses Windows' foreground-window
   notification and the process list (the same list Task Manager shows). While a game runs, one
   check every 2 seconds sees whether its window still exists; with no game, nothing runs.

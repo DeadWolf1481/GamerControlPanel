@@ -114,11 +114,23 @@ public class CrosshairIntegrationTests
         Assert.True(overlay.LastUpdateSucceeded);
         Assert.True(overlay.IsVisible);
         var pixel = ReadScreenPixel(cx, cy);
+
+        // Scoped in: the window stays but nothing of it can be seen; then it comes back as it was.
+        overlay.Show(settings, cx, cy, faded: true);
+        Thread.Sleep(150);
+        Assert.True(overlay.IsVisible && overlay.IsFaded);
+        var fadedPixel = ReadScreenPixel(cx, cy);
+        overlay.Show(settings, cx, cy);
+        Thread.Sleep(150);
+        Assert.False(overlay.IsFaded);
+        var restoredPixel = ReadScreenPixel(cx, cy);
         overlay.Hide();
 
         // COLORREF is 0x00BBGGRR: magenta has high red and blue, low green.
         var (r, g, b) = (pixel & 0xFF, (pixel >> 8) & 0xFF, (pixel >> 16) & 0xFF);
         Assert.True(r > 200 && g < 60 && b > 200, $"expected magenta at the screen center, got R{r} G{g} B{b}");
+        Assert.NotEqual(pixel, fadedPixel);
+        Assert.Equal(pixel, restoredPixel);
 
         var exStyle = GetWindowLong(overlay.Window!.Handle, -20); // GWL_EXSTYLE
         Assert.NotEqual(0, exStyle & 0x20);       // WS_EX_TRANSPARENT: clicks go through
